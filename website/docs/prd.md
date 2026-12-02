@@ -5,7 +5,7 @@ sidebar_label: PRD
 description: What Tide must do to beat React Native for agent-built mobile apps, and how that is measured.
 ---
 
-**Version 0.2, 2026-12-02.** The headline target, the benchmark models and
+**Version 0.3, 2026-12-02.** The headline target, the benchmark models and
 the first release scope are decided. Targets still marked *proposed* are open.
 
 ## One sentence
@@ -135,13 +135,10 @@ The [verification page](./verification) lists the evidence for each.
 |---|---|
 | 2026-12-02 | R1 is half the tokens of the Expo median. |
 | 2026-12-02 | The benchmark runs on every popular coding model, not one. |
-| 2026-12-02 | The app is called Sudoku and ships under the maintainer's existing Apple and Google developer accounts. |
+| 2026-12-02 | The store listing is "Sudoku by Huber Software". The name under the icon is "Sudoku". |
+| 2026-12-02 | The bundle identifier and Android application ID are `com.hubersoftware.sudoku`, published under Huber Software. |
 | 2026-12-02 | The first release follows standard practice for a store puzzle app. The scope is on the [Sudoku page](./sudoku#first-release). |
 
 ## Open questions
 
-1. App Store names must be unique, and "Sudoku" alone is taken. The home screen
-   name can still be Sudoku. What is the store listing name?
-2. The bundle identifier and Android application ID. These are permanent once
-   published.
-3. Is 60% the right bar for dollar cost (R2)?
+1. Is 60% the right bar for dollar cost (R2)?

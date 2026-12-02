@@ -78,8 +78,14 @@ It runs in milliseconds with no simulator.
 
 ## First release
 
-The app is called Sudoku. Scope follows what a store puzzle app is expected to
-have on day one.
+Scope follows what a store puzzle app is expected to have on day one.
+
+| | |
+|---|---|
+| Store listing name | Sudoku by Huber Software |
+| Name under the icon | Sudoku |
+| Bundle identifier and application ID | `com.hubersoftware.sudoku` |
+| Publisher | Huber Software |
 
 ### Play
 
