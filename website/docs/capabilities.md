@@ -8,33 +8,36 @@ Tide's goal is every native capability React Native has. This page is the
 scoreboard for [requirement R18](./prd#capability-parity). The left column is
 React Native's own core, plus the device features most apps add through Expo.
 
-States: **done** (in the core and tested), **core only** (in the core, no
-renderer draws it yet), **planned** (designed or scheduled), **none**.
+States: **done** (drawn on both platforms), **Android** (drawn by the Compose
+renderer and seen working on the emulator, not on iOS), **core only** (in the
+core and tested, not yet seen on a device), **planned**, **none**.
 
 ## Summary
 
-| Area | React Native items | Tide done | Core only | Not yet |
-|---|---|---|---|---|
-| Components | 14 | 0 | 9 | 5 |
-| Layout and style | 6 | 0 | 2 | 4 |
-| Interaction | 6 | 0 | 3 | 3 |
-| Platform APIs | 14 | 0 | 0 | 14 |
-| Device features | 12 | 0 | 0 | 12 |
+| Area | React Native items | Tide done | Android | Core only | Not yet |
+|---|---|---|---|---|---|
+| Components | 14 | 0 | 4 | 5 | 5 |
+| Layout and style | 6 | 0 | 2 | 0 | 4 |
+| Interaction | 6 | 0 | 2 | 1 | 3 |
+| Platform APIs | 14 | 0 | 0 | 0 | 14 |
+| Device features | 12 | 0 | 0 | 0 | 12 |
 
-Nothing is **done** until a renderer draws it on a phone. That is milestone M2.
+Nothing is **done** until both renderers draw it. The Compose renderer also
+has code for the **core only** components, but Sudoku does not use them, so
+nobody has seen them work. `image` shows its label only: there is no loader.
 
 ## Components
 
 | React Native | Tide | State |
 |---|---|---|
-| `View` | `column`, `row` | core only |
-| `Text` | `text` | core only |
+| `View` | `column`, `row` | Android |
+| `Text` | `text` | Android |
 | `Image` | `image` | core only |
 | `TextInput` | `text_field` | core only |
 | `ScrollView` | `list` | core only |
 | `FlatList`, `SectionList` | `list`, without recycling | core only |
-| `Pressable`, `Button` | `button` | core only |
-| `Switch` | `toggle` | core only |
+| `Pressable`, `Button` | `button` | Android |
+| `Switch` | `toggle` | Android |
 | spacing views | `spacer` | core only |
 | `Modal` | | none |
 | `ActivityIndicator` | | none |
@@ -46,8 +49,8 @@ Nothing is **done** until a renderer draws it on a phone. That is milestone M2.
 
 | React Native | Tide | State |
 |---|---|---|
-| Flexbox rows and columns | `row`, `column`, `spacing` | core only |
-| Semantic color and weight | `tone` | core only |
+| Flexbox rows and columns | `row`, `column`, `spacing` | Android |
+| Semantic color and weight | `tone` | Android |
 | Sizing, alignment, weight | | none |
 | Grids | needed for Sudoku | planned |
 | Custom colors, fonts, borders | themes, not per-node styles | planned |
@@ -57,9 +60,9 @@ Nothing is **done** until a renderer draws it on a phone. That is milestone M2.
 
 | React Native | Tide | State |
 |---|---|---|
-| Press | `Tap` | core only |
+| Press | `Tap` | Android |
 | Text change | `Input` | core only |
-| Value change | `Switch` | core only |
+| Value change | `Switch` | Android |
 | Long press, swipe, drag | | none |
 | `Animated`, layout animation | | none |
 | Navigation stacks and tabs | | none |
@@ -108,7 +111,7 @@ will reach them through the same effect mechanism, one binding per platform.
 
 ## How parity gets closed
 
-1. Renderers turn every **core only** row into **done**.
+1. Renderers turn every **core only** and **Android** row into **done**.
 2. Effects (M4) open the platform API rows.
 3. Each remaining row is one small binding per platform, written when an app
    needs it. An agent can write a binding on demand; the cost is counted in the

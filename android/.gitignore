@@ -1,0 +1,5 @@
+.gradle/
+build/
+local.properties
+# Built by scripts/android-build.sh from the MoonBit core.
+app/src/main/jniLibs/

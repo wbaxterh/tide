@@ -78,7 +78,7 @@ target reading and retries, not syntax.
 
 | ID | Requirement | Target | Status |
 |---|---|---|---|
-| R8 | Controls are the platform's own (SwiftUI, Jetpack Compose) | every component | not built |
+| R8 | Controls are the platform's own (SwiftUI, Jetpack Compose) | every component | Compose: 4 of 9 components seen on the emulator; SwiftUI not built |
 | R9 | Accessibility labels, dynamic type, dark mode | on by default | not built |
 | R10 | Cold start and install size | no worse than the Expo build of the same app | not measured |
 | R11 | Scrolling and input | no dropped frames on a mid-range phone | not measured |
@@ -90,13 +90,13 @@ target reading and retries, not syntax.
 | R12 | Signed Android bundle and iOS archive | one command each | not built |
 | R13 | Sudoku live on Google Play and the App Store | both | not started |
 | R14 | Calling a native API the core does not cover | one file per platform | not designed |
-| R20 | The core runs as a native library behind a two-function C interface | same JSON in and out on every platform | met on Linux; `scripts/native-smoke.sh` |
+| R20 | The core runs as a native library behind a two-function C interface | same JSON in and out on every platform | met on Linux (`scripts/native-smoke.sh`) and on Android arm64 and x86_64 (`scripts/android-build.sh`) |
 
 ### Capability parity
 
 | ID | Requirement | Target | Status |
 |---|---|---|---|
-| R18 | Every native capability React Native has: its core components and APIs, plus the device features apps add through Expo | every row on the [capabilities page](./capabilities) is done | 14 of 52 rows are in the core; none are drawn on a phone yet |
+| R18 | Every native capability React Native has: its core components and APIs, plus the device features apps add through Expo | every row on the [capabilities page](./capabilities) is done | 14 of 52 rows are in the core; 8 of those are drawn on Android; none on iOS |
 | R19 | A capability Tide lacks never blocks an app | reachable through R14 in one file per platform | not designed |
 
 ### Correctness
@@ -123,8 +123,8 @@ The [verification page](./verification) lists the evidence for each.
 |---|---|---|---|
 | M0 | Core library | the app shape and text snapshots work | done |
 | M1 | Sudoku logic, proofs, protocol model | verification fits in the gate | done |
-| M2 | Compose renderer, Android build | R8, R12 on Android | next |
-| M3 | SwiftUI renderer, iOS build | R8, R12 on iOS | |
+| M2 | Compose renderer, Android build | R8, R12 on Android | debug build runs on the emulator; signed bundle remains |
+| M3 | SwiftUI renderer, iOS build | R8, R12 on iOS | next |
 | M4 | Effects: storage, timers, network | a real app can persist and fetch | |
 | M5 | Benchmark against Expo | R1 to R4 | |
 | M6 | Sudoku in both stores | R13 | |
@@ -134,7 +134,7 @@ The [verification page](./verification) lists the evidence for each.
 | Risk | Why it matters | Mitigation |
 |---|---|---|
 | Models know little MoonBit | more failed builds than in React | short primer, fast checks, `moon fix` |
-| MoonBit on phones is unofficial | no supported iOS or Android target | C backend plus the platform toolchains; prove it in M2 before building more |
+| MoonBit on phones is unofficial | no supported iOS or Android target | C backend plus the platform toolchains; proved on Android in M2 (minimum Android 9, because the runtime needs `getentropy`); iOS unproved |
 | The benchmark goes against Tide | the thesis is wrong | publish the result either way; R1 is the product |
 | Closed component set is too small | real apps need more | R14, and grow the set only with both renderers |
 

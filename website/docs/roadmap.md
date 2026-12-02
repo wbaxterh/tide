@@ -20,8 +20,8 @@ flowchart LR
 |---|---|---|
 | M0 Core library | done | view tree, diff, runtime, text snapshots |
 | M1 Sudoku logic, proofs, protocol model | done | 22 tests, 5 proof goals, Quint model in the gate |
-| M2 Compose renderer and Android build | next | first proof that MoonBit runs on a phone through its C backend |
-| M3 SwiftUI renderer and iOS build | | needs a Mac |
+| M2 Compose renderer and Android build | debug build done | Sudoku runs on the Android 15 emulator; signed release bundle and a CI build remain |
+| M3 SwiftUI renderer and iOS build | next | needs a Mac |
 | M4 Effects: storage, timers, network | | |
 | M5 Benchmark against Expo | | decides requirements R1 to R4 |
 | M6 Sudoku in both stores | | |
@@ -32,6 +32,11 @@ flowchart LR
 - The Sudoku core builds as a native library and is driven from C on Linux.
 - 5 of 5 proof goals are discharged.
 - The protocol model holds with the version check and breaks without it.
-- No renderer exists. Nothing installs on a phone.
+- Sudoku installs and plays on the Android 15 emulator (x86_64), drawn by a
+  Jetpack Compose renderer. `scripts/android-build.sh` builds it.
+- Not yet: a physical device, a signed release bundle, an Android build in CI,
+  anything on iOS.
+
+![Sudoku running on the Android emulator](/img/sudoku-android.png)
 
 Requirements and their status are in the [PRD](./prd#requirements).

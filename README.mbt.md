@@ -72,7 +72,7 @@ drift from the code.
 |---|---|---|
 | App code | `init`, `update`, `view` | your package |
 | Core | lowers the view to plain data, diffs it, routes events | this repo |
-| Renderer | draws the tree with SwiftUI or Jetpack Compose | not built yet |
+| Renderer | draws the tree with SwiftUI or Jetpack Compose | Compose in `android/`; SwiftUI not built yet |
 
 The core hands a renderer the first screen as JSON, then a list of patches
 after every event. `moon run cmd/main` prints that stream for the todo
