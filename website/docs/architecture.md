@@ -60,6 +60,28 @@ indexes from the root:
 Patch kinds: `Replace`, `SetProp`, `RemoveProp`, `SetEvents`, `Insert`,
 `Remove`. `moon run cmd/main` prints a real stream for the todo example.
 
+## The native interface
+
+On a phone the core is a native library with two C functions. Both take and
+return UTF-8 JSON, so every platform shares one contract:
+
+| Function | Does |
+|---|---|
+| `tide_first_frame()` | returns the first screen and its version |
+| `tide_handle(request)` | takes one event, returns patches or an error |
+
+```json
+{"version":0,"path":[1,2],"event":"Tap"}
+```
+
+```json
+{"version":1,"patches":[["SetProp",{"path":[1,2],"name":"tone","value":["Str","accent"]}]]}
+```
+
+A refused event comes back as `{"version":1,"error":"stale"}` and the renderer
+keeps its screen. `scripts/native-smoke.sh` builds the Sudoku core this way and
+drives it from C.
+
 ## Event versioning
 
 A path only means something on the screen the user was looking at. If patches

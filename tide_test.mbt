@@ -120,3 +120,65 @@ test "patches rebuild the next tree for 2000 random pairs" {
     assert_eq(@tide.diff(next, next), [])
   }
 }
+
+///|
+test "the JSON bridge carries a whole conversation" {
+  let app : @tide.App[String, String] = {
+    init: "",
+    update: fn(_, typed) { typed },
+    view: fn(name) {
+      @tide.column([
+        @tide.text("Hello \{name}"),
+        @tide.text_field(name, on_input=fn(typed) { typed }),
+      ])
+    },
+  }
+  let rt = @tide.Runtime::start(app)
+  inspect(
+    rt.first_frame(),
+    content=(
+      #|{"version":0,"tree":{"kind":"Column","props":{"spacing":["Num",0]},"events":[],"children":[{"kind":"Text","props":{"text":["Str","Hello "]},"events":[],"children":[]},{"kind":"TextField","props":{"value":["Str",""],"placeholder":["Str",""]},"events":["Input"],"children":[]}]}}
+    ),
+  )
+  inspect(
+    rt.handle(
+      "{\"version\":0,\"path\":[1],\"event\":\"Input\",\"text\":\"Wes\"}",
+    ),
+    content=(
+      #|{"version":1,"patches":[["SetProp",{"path":[0],"name":"text","value":["Str","Hello Wes"]}],["SetProp",{"path":[1],"name":"value","value":["Str","Wes"]}]]}
+    ),
+  )
+  inspect(
+    rt.handle(
+      "{\"version\":0,\"path\":[1],\"event\":\"Input\",\"text\":\"late\"}",
+    ),
+    content=(
+      #|{"version":1,"error":"stale"}
+    ),
+  )
+  inspect(
+    rt.handle("{\"version\":1,\"path\":[0],\"event\":\"Tap\"}"),
+    content=(
+      #|{"version":1,"error":"not listening"}
+    ),
+  )
+  inspect(
+    rt.handle("{\"version\":1,\"path\":[1],\"event\":\"Input\"}"),
+    content=(
+      #|{"version":1,"error":"wrong payload"}
+    ),
+  )
+  inspect(
+    rt.handle("not json"),
+    content=(
+      #|{"version":1,"error":"bad request: not JSON"}
+    ),
+  )
+  inspect(
+    rt.handle("{\"version\":1,\"path\":[1],\"event\":\"Shake\"}"),
+    content=(
+      #|{"version":1,"error":"bad request: event"}
+    ),
+  )
+  assert_eq(rt.model(), "Wes")
+}

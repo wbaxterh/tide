@@ -72,6 +72,7 @@ repository README, where the toolchain compiles and runs it.
 |---|---|
 | [PRD](./prd) | the requirements Tide must meet to beat React Native |
 | [Architecture](./architecture) | layers, wire format, event versioning |
+| [Capabilities](./capabilities) | React Native's native capabilities, and Tide's state on each |
 | [Verification](./verification) | every claim, how it is checked, how strong the check is |
 | [Sudoku](./sudoku) | the example app that ships to the stores |
 | [Roadmap](./roadmap) | milestones and current state |

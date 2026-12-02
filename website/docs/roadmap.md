@@ -19,7 +19,7 @@ flowchart LR
 | Milestone | State | Notes |
 |---|---|---|
 | M0 Core library | done | view tree, diff, runtime, text snapshots |
-| M1 Sudoku logic, proofs, protocol model | done | 21 tests, 5 proof goals, Quint model in the gate |
+| M1 Sudoku logic, proofs, protocol model | done | 22 tests, 5 proof goals, Quint model in the gate |
 | M2 Compose renderer and Android build | next | first proof that MoonBit runs on a phone through its C backend |
 | M3 SwiftUI renderer and iOS build | | needs a Mac |
 | M4 Effects: storage, timers, network | | |
@@ -28,7 +28,8 @@ flowchart LR
 
 ## Today
 
-- 21 tests pass on the Wasm, JS and native targets.
+- 22 tests pass on the Wasm, JS and native targets.
+- The Sudoku core builds as a native library and is driven from C on Linux.
 - 5 of 5 proof goals are discharged.
 - The protocol model holds with the version check and breaks without it.
 - No renderer exists. Nothing installs on a phone.

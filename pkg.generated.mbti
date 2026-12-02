@@ -37,6 +37,7 @@ pub(all) suberror DispatchError {
   WrongPayload(Event, Payload)
   NotFound(String)
   Stale(sent~ : Int32, current~ : Int32)
+  BadRequest(String)
 }
 
 // Types and methods
@@ -125,6 +126,8 @@ pub struct Runtime[Model, Msg] {
 }
 pub fn[Model, Msg] Runtime::dispatch(Self[Model, Msg], Array[Int32], Event, version~ : Int32, payload? : Payload) -> Array[Patch] raise DispatchError
 pub fn[Model, Msg] Runtime::element(Self[Model, Msg]) -> Element
+pub fn[Model, Msg] Runtime::first_frame(Self[Model, Msg]) -> String
+pub fn[Model, Msg] Runtime::handle(Self[Model, Msg], String) -> String
 pub fn[Model, Msg] Runtime::model(Self[Model, Msg]) -> Model
 pub fn[Model, Msg] Runtime::read(Self[Model, Msg], String) -> String raise DispatchError
 pub fn[Model, Msg] Runtime::send(Self[Model, Msg], Msg) -> Array[Patch]

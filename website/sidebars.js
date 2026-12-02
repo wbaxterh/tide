@@ -6,6 +6,7 @@ const sidebars = {
     'intro',
     'prd',
     'architecture',
+    'capabilities',
     'verification',
     'sudoku',
     'roadmap',

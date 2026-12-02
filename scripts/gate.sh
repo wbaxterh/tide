@@ -37,4 +37,7 @@ if quint run spec/protocol.qnt --main=unversioned --invariant=routed \
   exit 1
 fi
 
+# The core as a native library, driven from C like a renderer would.
+scripts/native-smoke.sh
+
 echo "gate passed"

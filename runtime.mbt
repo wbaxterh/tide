@@ -24,6 +24,7 @@ pub(all) suberror DispatchError {
   WrongPayload(Event, Payload)
   NotFound(String)
   Stale(sent~ : Int32, current~ : Int32)
+  BadRequest(String)
 }
 
 ///|

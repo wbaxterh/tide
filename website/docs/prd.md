@@ -5,7 +5,7 @@ sidebar_label: PRD
 description: What Tide must do to beat React Native for agent-built mobile apps, and how that is measured.
 ---
 
-**Version 0.3, 2026-12-02.** The headline target, the benchmark models and
+**Version 0.4, 2026-12-02.** The headline target, the benchmark models and
 the first release scope are decided. Targets still marked *proposed* are open.
 
 ## One sentence
@@ -90,6 +90,14 @@ target reading and retries, not syntax.
 | R12 | Signed Android bundle and iOS archive | one command each | not built |
 | R13 | Sudoku live on Google Play and the App Store | both | not started |
 | R14 | Calling a native API the core does not cover | one file per platform | not designed |
+| R20 | The core runs as a native library behind a two-function C interface | same JSON in and out on every platform | met on Linux; `scripts/native-smoke.sh` |
+
+### Capability parity
+
+| ID | Requirement | Target | Status |
+|---|---|---|---|
+| R18 | Every native capability React Native has: its core components and APIs, plus the device features apps add through Expo | every row on the [capabilities page](./capabilities) is done | 14 of 52 rows are in the core; none are drawn on a phone yet |
+| R19 | A capability Tide lacks never blocks an app | reachable through R14 in one file per platform | not designed |
 
 ### Correctness
 
@@ -106,7 +114,8 @@ The [verification page](./verification) lists the evidence for each.
 - Web and desktop targets.
 - Games that draw their own pixels.
 - Over-the-air code updates.
-- Matching React Native's library ecosystem. Native APIs are reached through R14.
+- Matching React Native's third-party library ecosystem package for package.
+  Capabilities are in scope (R18); individual community packages are not.
 
 ## Milestones
 
@@ -137,6 +146,7 @@ The [verification page](./verification) lists the evidence for each.
 | 2026-12-02 | The benchmark runs on every popular coding model, not one. |
 | 2026-12-02 | The store listing is "Sudoku by Huber Software". The name under the icon is "Sudoku". |
 | 2026-12-02 | The bundle identifier and Android application ID are `com.hubersoftware.sudoku`, published under Huber Software. |
+| 2026-12-02 | Capability parity with React Native is a requirement (R18), tracked on a public scoreboard. |
 | 2026-12-02 | The first release follows standard practice for a store puzzle app. The scope is on the [Sudoku page](./sudoku#first-release). |
 
 ## Open questions
