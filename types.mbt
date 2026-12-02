@@ -15,6 +15,18 @@ pub(all) enum Kind {
 }
 
 ///|
+/// What a piece of text or a button means, not how it looks. Each
+/// renderer maps a tone to its platform's own colors and weights.
+#derive(Eq, Debug)
+pub(all) enum Tone {
+  Plain
+  Strong
+  Muted
+  Accent
+  Danger
+}
+
+///|
 #derive(Eq, Debug, ToJson)
 pub(all) enum Prop {
   Str(String)

@@ -9,7 +9,7 @@ import {
 // Values
 pub fn apply(Element, Array[Patch]) -> Element
 
-pub fn[Msg] button(String, on_tap~ : Msg, key? : String) -> Node[Msg]
+pub fn[Msg] button(String, on_tap~ : Msg, tone? : Tone, key? : String) -> Node[Msg]
 
 pub fn[Msg] column(Array[Node[Msg]], spacing? : Double, key? : String) -> Node[Msg]
 
@@ -23,7 +23,7 @@ pub fn[Msg] row(Array[Node[Msg]], spacing? : Double, key? : String) -> Node[Msg]
 
 pub fn[Msg] spacer() -> Node[Msg]
 
-pub fn[Msg] text(String, key? : String) -> Node[Msg]
+pub fn[Msg] text(String, tone? : Tone, key? : String) -> Node[Msg]
 
 pub fn[Msg] text_field(String, on_input~ : (String) -> Msg, placeholder? : String, key? : String) -> Node[Msg]
 
@@ -36,6 +36,7 @@ pub(all) suberror DispatchError {
   NotListening(Array[Int32], Event)
   WrongPayload(Event, Payload)
   NotFound(String)
+  Stale(sent~ : Int32, current~ : Int32)
 }
 
 // Types and methods
@@ -120,15 +121,28 @@ pub struct Runtime[Model, Msg] {
   mut model : Model
   mut node : Node[Msg]
   mut element : Element
+  mut version : Int32
 }
-pub fn[Model, Msg] Runtime::dispatch(Self[Model, Msg], Array[Int32], Event, payload? : Payload) -> Array[Patch] raise DispatchError
+pub fn[Model, Msg] Runtime::dispatch(Self[Model, Msg], Array[Int32], Event, version~ : Int32, payload? : Payload) -> Array[Patch] raise DispatchError
 pub fn[Model, Msg] Runtime::element(Self[Model, Msg]) -> Element
 pub fn[Model, Msg] Runtime::model(Self[Model, Msg]) -> Model
+pub fn[Model, Msg] Runtime::read(Self[Model, Msg], String) -> String raise DispatchError
 pub fn[Model, Msg] Runtime::send(Self[Model, Msg], Msg) -> Array[Patch]
 pub fn[Model, Msg] Runtime::start(App[Model, Msg]) -> Self[Model, Msg]
 pub fn[Model, Msg] Runtime::switch(Self[Model, Msg], String, Bool) -> Unit raise DispatchError
 pub fn[Model, Msg] Runtime::tap(Self[Model, Msg], String) -> Unit raise DispatchError
+pub fn[Model, Msg] Runtime::tone_of(Self[Model, Msg], String) -> String raise DispatchError
 pub fn[Model, Msg] Runtime::type_text(Self[Model, Msg], String, String) -> Unit raise DispatchError
+pub fn[Model, Msg] Runtime::version(Self[Model, Msg]) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Tone {
+  Plain
+  Strong
+  Muted
+  Accent
+  Danger
+}
 
 // Type aliases
 

@@ -67,7 +67,12 @@ test "adding with an empty draft does nothing" {
 test "typing sends one patch, not a new screen" {
   let rt = @tide.Runtime::start(@todo.app)
   let path = rt.element().find(fn(el) { el.key == Some("draft") }).unwrap()
-  let patches = rt.dispatch(path, Input, payload=TextPayload("a"))
+  let patches = rt.dispatch(
+    path,
+    Input,
+    version=rt.version(),
+    payload=TextPayload("a"),
+  )
   debug_inspect(
     patches,
     content=(

@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "wbaxterh/tide/examples/sudoku/rules"
+
+// Values
+pub fn can_place(FixedArray[Int32], Int32, Int32, Int32, Int32, Int32) -> Bool
+
+pub fn find_in_box(FixedArray[Int32], Int32, Int32, Int32) -> Int32?
+
+pub fn find_in_col(FixedArray[Int32], Int32, Int32) -> Int32?
+
+pub fn find_in_row(FixedArray[Int32], Int32, Int32) -> Int32?
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

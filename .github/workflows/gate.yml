@@ -21,6 +21,15 @@ jobs:
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$version"
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
 
+      - name: Install pinned Z3
+        run: |
+          version="$(sed -n 's/^z3=//p' toolchain.lock)"
+          name="z3-$version-x64-glibc-2.39"
+          curl -fsSL -o z3.zip "https://github.com/Z3Prover/z3/releases/download/z3-$version/$name.zip"
+          unzip -q z3.zip -d "$RUNNER_TEMP"
+          rm z3.zip
+          echo "$RUNNER_TEMP/$name/bin" >> "$GITHUB_PATH"
+
       - name: Gate
         run: scripts/gate.sh
 

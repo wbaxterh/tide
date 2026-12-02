@@ -35,25 +35,50 @@ pub fn[Msg] list(children : Array[Node[Msg]], key? : String) -> Node[Msg] {
 }
 
 ///|
-pub fn[Msg] text(content : String, key? : String) -> Node[Msg] {
+pub fn[Msg] text(
+  content : String,
+  tone~ : Tone = Plain,
+  key? : String,
+) -> Node[Msg] {
   {
     kind: Text,
     key,
-    props: [("text", Str(content))],
+    props: with_tone([("text", Str(content))], tone),
     handlers: [],
     children: [],
   }
 }
 
 ///|
-pub fn[Msg] button(label : String, on_tap~ : Msg, key? : String) -> Node[Msg] {
+pub fn[Msg] button(
+  label : String,
+  on_tap~ : Msg,
+  tone~ : Tone = Plain,
+  key? : String,
+) -> Node[Msg] {
   {
     kind: Button,
     key,
-    props: [("text", Str(label))],
+    props: with_tone([("text", Str(label))], tone),
     handlers: [(Tap, Fire(on_tap))],
     children: [],
   }
+}
+
+///|
+fn with_tone(
+  props : Array[(String, Prop)],
+  tone : Tone,
+) -> Array[(String, Prop)] {
+  let name = match tone {
+    Plain => return props
+    Strong => "strong"
+    Muted => "muted"
+    Accent => "accent"
+    Danger => "danger"
+  }
+  props.push(("tone", Str(name)))
+  props
 }
 
 ///|

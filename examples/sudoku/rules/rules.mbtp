@@ -1,0 +1,100 @@
+///|
+/// A board is 81 cells, row by row. 0 is empty, 1 to 9 are digits.
+predicate is_board(board : FixedArray[Int32]) {
+  board.length() == 81
+}
+
+///|
+predicate in_nine(n : Int32) {
+  (0 <= n) && (n < 9)
+}
+
+///|
+predicate in_three(n : Int32) {
+  (0 <= n) && (n < 3)
+}
+
+///|
+predicate row_search_ok(
+  board : FixedArray[Int32],
+  row : Int32,
+  digit : Int32,
+  result : Option[Int32]
+) {
+  match result {
+    None => ∀ c : Int32, in_nine(c) → board[row * 9 + c] != digit
+    Some(c) => in_nine(c) && board[row * 9 + c] == digit
+  }
+}
+
+///|
+predicate col_search_ok(
+  board : FixedArray[Int32],
+  col : Int32,
+  digit : Int32,
+  result : Option[Int32]
+) {
+  match result {
+    None => ∀ r : Int32, in_nine(r) → board[r * 9 + col] != digit
+    Some(r) => in_nine(r) && board[r * 9 + col] == digit
+  }
+}
+
+///|
+/// `band` and `stack` name one of the nine 3x3 boxes.
+predicate box_free(
+  board : FixedArray[Int32],
+  band : Int32,
+  stack : Int32,
+  digit : Int32
+) {
+  ∀ i : Int32, ∀ j : Int32,
+    in_three(i) && in_three(j) →
+    board[(band * 3 + i) * 9 + stack * 3 + j] != digit
+}
+
+///|
+predicate box_search_ok(
+  board : FixedArray[Int32],
+  band : Int32,
+  stack : Int32,
+  digit : Int32,
+  result : Option[Int32]
+) {
+  match result {
+    None => box_free(board, band, stack, digit)
+    Some(index) => (0 <= index) && (index < 81) && board[index] == digit
+  }
+}
+
+///|
+/// What `can_place` promises when it says yes.
+predicate placement_safe(
+  board : FixedArray[Int32],
+  row : Int32,
+  col : Int32,
+  band : Int32,
+  stack : Int32,
+  digit : Int32
+) {
+  (∀ c : Int32, in_nine(c) → board[row * 9 + c] != digit) &&
+  (∀ r : Int32, in_nine(r) → board[r * 9 + col] != digit) &&
+  box_free(board, band, stack, digit)
+}
+
+///|
+predicate box_row_search_ok(
+  board : FixedArray[Int32],
+  band : Int32,
+  stack : Int32,
+  digit : Int32,
+  i : Int32,
+  result : Option[Int32]
+) {
+  match result {
+    None =>
+      ∀ b : Int32, in_three(b) →
+        board[(band * 3 + i) * 9 + stack * 3 + b] != digit
+    Some(index) => (0 <= index) && (index < 81) && board[index] == digit
+  }
+}

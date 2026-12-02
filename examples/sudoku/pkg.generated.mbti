@@ -1,0 +1,50 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "wbaxterh/tide/examples/sudoku"
+
+import {
+  "moonbitlang/core/debug",
+  "wbaxterh/tide",
+}
+
+// Values
+pub let app : @tide.App[Model, Msg]
+
+pub fn board_text(Array[Int32]) -> String
+
+pub fn conflicts(Array[Int32], Int32) -> Bool
+
+pub fn generate(Int32, clues? : Int32) -> Array[Int32]
+
+pub fn is_solved(Model) -> Bool
+
+pub fn is_unique(Array[Int32]) -> Bool
+
+pub fn new_game(Int32) -> Model
+
+pub fn solve(Array[Int32]) -> Array[Int32]?
+
+pub fn update(Model, Msg) -> Model
+
+pub fn view(Model) -> @tide.Node[Msg]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Model {
+  seed : Int32
+  puzzle : Array[Int32]
+  cells : Array[Int32]
+  selected : Int32?
+}
+
+pub(all) enum Msg {
+  CellTapped(Int32)
+  DigitTapped(Int32)
+  EraseTapped
+  NewGameTapped
+}
+
+// Type aliases
+
+// Traits

@@ -86,7 +86,7 @@ pub fn[Model, Msg] Runtime::tap(
   self : Runtime[Model, Msg],
   target : String,
 ) -> Unit raise DispatchError {
-  self.dispatch(self.locate(target), Tap) |> ignore
+  self.dispatch(self.locate(target), Tap, version=self.version) |> ignore
 }
 
 ///|
@@ -95,7 +95,12 @@ pub fn[Model, Msg] Runtime::type_text(
   target : String,
   value : String,
 ) -> Unit raise DispatchError {
-  self.dispatch(self.locate(target), Input, payload=TextPayload(value))
+  self.dispatch(
+    self.locate(target),
+    Input,
+    version=self.version,
+    payload=TextPayload(value),
+  )
   |> ignore
 }
 
@@ -105,7 +110,13 @@ pub fn[Model, Msg] Runtime::switch(
   target : String,
   on : Bool,
 ) -> Unit raise DispatchError {
-  self.dispatch(self.locate(target), Switch, payload=FlagPayload(on)) |> ignore
+  self.dispatch(
+    self.locate(target),
+    Switch,
+    version=self.version,
+    payload=FlagPayload(on),
+  )
+  |> ignore
 }
 
 ///|
@@ -123,5 +134,45 @@ fn[Model, Msg] Runtime::locate(
   match by_label {
     Some(path) => path
     None => raise NotFound(target)
+  }
+}
+
+///|
+/// The text of the first node with this key, for assertions.
+pub fn[Model, Msg] Runtime::read(
+  self : Runtime[Model, Msg],
+  key : String,
+) -> String raise DispatchError {
+  let path = match self.element.find(fn(el) { el.key == Some(key) }) {
+    Some(path) => path
+    None => raise NotFound(key)
+  }
+  let mut el = self.element
+  for i in path {
+    el = el.children[i]
+  }
+  match el.props.get("text") {
+    Some(Str(text)) => text
+    _ => raise NotFound(key)
+  }
+}
+
+///|
+/// The tone of the first node with this key, `"plain"` when none is set.
+pub fn[Model, Msg] Runtime::tone_of(
+  self : Runtime[Model, Msg],
+  key : String,
+) -> String raise DispatchError {
+  let path = match self.element.find(fn(el) { el.key == Some(key) }) {
+    Some(path) => path
+    None => raise NotFound(key)
+  }
+  let mut el = self.element
+  for i in path {
+    el = el.children[i]
+  }
+  match el.props.get("tone") {
+    Some(Str(tone)) => tone
+    _ => "plain"
   }
 }

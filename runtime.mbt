@@ -13,6 +13,7 @@ pub struct Runtime[Model, Msg] {
   mut model : Model
   mut node : Node[Msg]
   mut element : Element
+  mut version : Int32
 }
 
 ///|
@@ -22,12 +23,13 @@ pub(all) suberror DispatchError {
   NotListening(Array[Int32], Event)
   WrongPayload(Event, Payload)
   NotFound(String)
+  Stale(sent~ : Int32, current~ : Int32)
 }
 
 ///|
 pub fn[Model, Msg] Runtime::start(app : App[Model, Msg]) -> Runtime[Model, Msg] {
   let node = (app.view)(app.init)
-  { app, model: app.init, node, element: node.lower(), }
+  { app, model: app.init, node, element: node.lower(), version: 0, }
 }
 
 ///|
@@ -39,6 +41,14 @@ pub fn[Model, Msg] Runtime::model(self : Runtime[Model, Msg]) -> Model {
 /// The current screen as plain data.
 pub fn[Model, Msg] Runtime::element(self : Runtime[Model, Msg]) -> Element {
   self.element
+}
+
+///|
+/// How many times the screen has been re-rendered. A renderer learns it
+/// with the first screen, adds one per patch batch, and sends it back with
+/// every event so the core can tell which screen the user was looking at.
+pub fn[Model, Msg] Runtime::version(self : Runtime[Model, Msg]) -> Int32 {
+  self.version
 }
 
 ///|
@@ -54,17 +64,24 @@ pub fn[Model, Msg] Runtime::send(
   let patches = diff(self.element, element)
   self.node = node
   self.element = element
+  self.version = self.version + 1
   patches
 }
 
 ///|
 /// The entry point a native renderer calls when the user does something.
+/// `path` only means something on the screen the user saw, so an event
+/// sent from an older `version` is refused instead of being misrouted.
 pub fn[Model, Msg] Runtime::dispatch(
   self : Runtime[Model, Msg],
   path : Array[Int32],
   event : Event,
+  version~ : Int32,
   payload~ : Payload = NoPayload,
 ) -> Array[Patch] raise DispatchError {
+  if version != self.version {
+    raise Stale(sent=version, current=self.version)
+  }
   let mut target = self.node
   for i in path {
     if i < 0 || i >= target.children.length() {

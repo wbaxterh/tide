@@ -44,7 +44,9 @@ test "dispatch rejects a path that is not on screen" {
     view: fn(n) { @tide.button("Count \{n}", on_tap=()) },
   }
   let rt = @tide.Runtime::start(app)
-  let result = Ok(rt.dispatch([4], Tap)) catch { e => Err(e) }
+  let result = Ok(rt.dispatch([4], Tap, version=rt.version())) catch {
+    e => Err(e)
+  }
   debug_inspect(
     result,
     content=(
@@ -53,4 +55,68 @@ test "dispatch rejects a path that is not on screen" {
   )
   rt.tap("Count 0")
   assert_eq(rt.model(), 1)
+}
+
+///|
+test "an event from an older screen is refused" {
+  let app : @tide.App[Int32, Unit] = {
+    init: 0,
+    update: fn(n, _) { n + 1 },
+    view: fn(n) { @tide.button("Count \{n}", on_tap=()) },
+  }
+  let rt = @tide.Runtime::start(app)
+  let seen = rt.version()
+  rt.tap("Count 0")
+  let late = Ok(rt.dispatch([], Tap, version=seen)) catch { e => Err(e) }
+  debug_inspect(
+    late,
+    content=(
+      #|Err(Stale(sent=0, current=1))
+    ),
+  )
+  assert_eq(rt.model(), 1)
+}
+
+///|
+priv struct Dice {
+  mut state : Int64
+}
+
+///|
+fn Dice::roll(self : Dice, bound : Int32) -> Int32 {
+  self.state = (self.state * 1103515245L + 12345L) & 0x7fffffffL
+  ((self.state >> 8) % bound.to_int64()).to_int()
+}
+
+///|
+fn Dice::node(self : Dice, depth : Int32) -> @tide.Node[Unit] {
+  let label = "t\{self.roll(3)}"
+  let key : String? = if self.roll(4) == 0 {
+    Some("k\{self.roll(2)}")
+  } else {
+    None
+  }
+  match self.roll(if depth > 2 { 3 } else { 5 }) {
+    0 => @tide.text(label, key?)
+    1 => @tide.button(label, on_tap=(), key?)
+    2 => @tide.toggle(label, on=self.roll(2) == 0, on_switch=fn(_) { () }, key?)
+    3 => @tide.column(self.children(depth), key?)
+    _ => @tide.row(self.children(depth), spacing=self.roll(2).to_double(), key?)
+  }
+}
+
+///|
+fn Dice::children(self : Dice, depth : Int32) -> Array[@tide.Node[Unit]] {
+  Array::makei(self.roll(4), fn(_) { self.node(depth + 1) })
+}
+
+///|
+test "patches rebuild the next tree for 2000 random pairs" {
+  let dice = Dice::{ state: 7L, }
+  for _ in 0..<2000 {
+    let prev = dice.node(0).lower()
+    let next = dice.node(0).lower()
+    check_round_trip(prev, next)
+    assert_eq(@tide.diff(next, next), [])
+  }
 }

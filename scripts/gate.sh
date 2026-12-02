@@ -2,7 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-want="v$(sed -n 's/^moonbit=//p' toolchain.lock)"
+pin() { sed -n "s/^$1=//p" toolchain.lock; }
+
+want="v$(pin moonbit)"
 have="$(moonc -v | awk '{print $1}')"
 if [ "$want" != "$have" ]; then
   echo "toolchain mismatch: toolchain.lock wants $want, moonc is $have" >&2
@@ -19,4 +21,20 @@ if ! git diff --quiet; then
 fi
 moon test --target wasm
 moon test --target js
+
+# Proofs: every proof-enabled package must discharge all goals.
+moon prove
+
+# Protocol model. `versioned` must hold; `unversioned` must break, which
+# shows the model can see the bug the version check prevents.
+quint() { npx --yes "@informalsystems/quint@$(pin quint)" "$@"; }
+quint typecheck spec/protocol.qnt
+quint run spec/protocol.qnt --main=versioned --invariant=safe \
+  --max-steps=40 --max-samples=20000
+if quint run spec/protocol.qnt --main=unversioned --invariant=routed \
+  --max-steps=40 --max-samples=20000 >/dev/null 2>&1; then
+  echo "the unversioned model no longer breaks; the model lost its teeth" >&2
+  exit 1
+fi
+
 echo "gate passed"
