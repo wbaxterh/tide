@@ -3,6 +3,7 @@
 /// the two functions below. Everything crosses as UTF-8 JSON.
 let runtime : @tide.Runtime[@sudoku.Model, @sudoku.Msg] = @tide.Runtime::start(
   @sudoku.app,
+  effects=@sudoku.effects,
 )
 
 ///|

@@ -1,4 +1,21 @@
 ///|
+/// Answers the oldest unanswered call named `name`, as the phone would.
+pub fn[Model, Msg] Runtime::answer(
+  self : Runtime[Model, Msg],
+  name : String,
+  result : Result[Json, String],
+) -> Unit raise DispatchError {
+  let mut oldest : Int32? = None
+  for id, entry in self.waiting {
+    if entry.0 == name && oldest.unwrap_or(id) >= id {
+      oldest = Some(id)
+    }
+  }
+  guard oldest is Some(id) else { raise NotFound(name) }
+  self.resolve(id, result) |> ignore
+}
+
+///|
 /// A compact text rendering of a screen, one node per line. Snapshot this
 /// in tests instead of launching a simulator.
 pub fn Element::outline(self : Element) -> String {

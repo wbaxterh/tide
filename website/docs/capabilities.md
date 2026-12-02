@@ -19,8 +19,8 @@ core and tested, not yet seen on a device), **planned**, **none**.
 | Components | 14 | 0 | 4 | 5 | 5 |
 | Layout and style | 6 | 0 | 2 | 0 | 4 |
 | Interaction | 6 | 0 | 2 | 1 | 3 |
-| Platform APIs | 14 | 0 | 0 | 0 | 14 |
-| Device features | 12 | 0 | 0 | 0 | 12 |
+| Platform APIs | 14 | 0 | 1 | 0 | 13 |
+| Device features | 12 | 0 | 1 | 0 | 11 |
 
 Nothing is **done** until both renderers draw it. The Compose renderer also
 has code for the **core only** components, but Sudoku does not use them, so
@@ -87,16 +87,18 @@ platform for something and get a message back.
 | `AccessibilityInfo` | none |
 | `BackHandler`, `ToastAndroid`, `PermissionsAndroid` | none |
 | `Platform` | none |
-| Native modules (Turbo Modules) | planned: [R14](./prd#shipping) |
+| Native modules (Turbo Modules) | Android: [calls](./architecture#reaching-the-phone) |
 
 ## Device features
 
 React Native reaches these through community packages or Expo modules. Tide
-will reach them through the same effect mechanism, one binding per platform.
+reaches them through [calls](./architecture#reaching-the-phone): one module
+per platform. Every **none** below is a module nobody has written yet, not
+something the design cannot do.
 
 | Feature | State |
 |---|---|
-| Key-value and file storage | planned (M4) |
+| Key-value and file storage | Android: key-value only (`storage`) |
 | Secure storage (Keychain, Keystore) | none |
 | Haptics | none |
 | Local and push notifications | none |

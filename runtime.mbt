@@ -14,6 +14,10 @@ pub struct Runtime[Model, Msg] {
   mut node : Node[Msg]
   mut element : Element
   mut version : Int32
+  effects : Effects[Model, Msg]?
+  waiting : Map[Int32, (String, (Result[Json, String]) -> Msg?)]
+  outbox : Array[Request]
+  mut next_call : Int32
 }
 
 ///|
@@ -25,12 +29,75 @@ pub(all) suberror DispatchError {
   NotFound(String)
   Stale(sent~ : Int32, current~ : Int32)
   BadRequest(String)
+  NoSuchCall(Int32)
 }
 
 ///|
-pub fn[Model, Msg] Runtime::start(app : App[Model, Msg]) -> Runtime[Model, Msg] {
+pub fn[Model, Msg] Runtime::start(
+  app : App[Model, Msg],
+  effects? : Effects[Model, Msg],
+) -> Runtime[Model, Msg] {
   let node = (app.view)(app.init)
-  { app, model: app.init, node, element: node.lower(), version: 0, }
+  let runtime = {
+    app,
+    model: app.init,
+    node,
+    element: node.lower(),
+    version: 0,
+    effects,
+    waiting: Map([]),
+    outbox: [],
+    next_call: 0,
+  }
+  if effects is Some(effects) {
+    runtime.queue(effects.at_start)
+  }
+  runtime
+}
+
+///|
+fn[Model, Msg] Runtime::queue(
+  self : Runtime[Model, Msg],
+  calls : Array[Call[Msg]],
+) -> Unit {
+  for call in calls {
+    let id = self.next_call
+    self.next_call = id + 1
+    if call.reply is Some(reply) {
+      self.waiting.set(id, (call.name, reply))
+    }
+    self.outbox.push({
+      id,
+      name: call.name,
+      args: call.args,
+      wants_reply: call.reply is Some(_),
+    })
+  }
+}
+
+///|
+/// The calls made since the last time this was asked. The host runs them.
+pub fn[Model, Msg] Runtime::take_calls(
+  self : Runtime[Model, Msg],
+) -> Array[Request] {
+  let calls = self.outbox.copy()
+  self.outbox.clear()
+  calls
+}
+
+///|
+/// Delivers the host's answer to a call. Each call is answered once.
+pub fn[Model, Msg] Runtime::resolve(
+  self : Runtime[Model, Msg],
+  id : Int32,
+  result : Result[Json, String],
+) -> Array[Patch] raise DispatchError {
+  guard self.waiting.get(id) is Some((_, reply)) else { raise NoSuchCall(id) }
+  self.waiting.remove(id)
+  match reply(result) {
+    Some(msg) => self.send(msg)
+    None => []
+  }
 }
 
 ///|
@@ -60,6 +127,9 @@ pub fn[Model, Msg] Runtime::send(
   msg : Msg,
 ) -> Array[Patch] {
   self.model = (self.app.update)(self.model, msg)
+  if self.effects is Some(effects) {
+    self.queue((effects.after)(self.model, msg))
+  }
   let node = (self.app.view)(self.model)
   let element = node.lower()
   let patches = diff(self.element, element)

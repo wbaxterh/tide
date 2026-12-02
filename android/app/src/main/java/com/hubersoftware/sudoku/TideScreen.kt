@@ -1,5 +1,7 @@
 package com.hubersoftware.sudoku
 
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -20,16 +22,21 @@ class TideNode(val kind: String, val key: String?) {
     fun flag(name: String): Boolean = props[name] as? Boolean ?: false
 }
 
-/** The renderer's copy of the screen. It changes only by applying patches from the core. */
-class TideScreen {
+/**
+ * The renderer's copy of the screen. It changes only by applying patches from the core.
+ * Use it from the main thread: the core is single threaded.
+ */
+class TideScreen(private val modules: Map<String, TideModule> = emptyMap()) {
     var root by mutableStateOf<TideNode?>(null)
         private set
     private var version = 0
+    private val main = Handler(Looper.getMainLooper())
 
     fun start() {
         val frame = JSONObject(String(TideCore.firstFrame(), Charsets.UTF_8))
         version = frame.getInt("version")
         root = parseNode(frame.getJSONObject("tree"))
+        runCalls(frame)
     }
 
     fun send(path: List<Int>, event: String, text: String? = null, flag: Boolean? = null) {
@@ -39,17 +46,47 @@ class TideScreen {
             .put("event", event)
         if (text != null) request.put("text", text)
         if (flag != null) request.put("flag", flag)
+        exchange(request)
+    }
 
+    private fun exchange(request: JSONObject) {
         val bytes = TideCore.handle(request.toString().toByteArray(Charsets.UTF_8))
         val reply = JSONObject(String(bytes, Charsets.UTF_8))
         version = reply.getInt("version")
         if (reply.has("error")) {
-            Log.w("Tide", "event refused: ${reply.getString("error")}")
-            return
+            Log.w("Tide", "refused: ${reply.getString("error")}")
+        } else {
+            val patches = reply.getJSONArray("patches")
+            for (i in 0 until patches.length()) {
+                apply(patches.getJSONArray(i))
+            }
         }
-        val patches = reply.getJSONArray("patches")
-        for (i in 0 until patches.length()) {
-            apply(patches.getJSONArray(i))
+        runCalls(reply)
+    }
+
+    /** Runs the calls the core asked for and sends each answer back as a message. */
+    private fun runCalls(message: JSONObject) {
+        val calls = message.optJSONArray("calls") ?: return
+        for (i in 0 until calls.length()) {
+            val call = calls.getJSONObject(i)
+            val id = call.getInt("id")
+            val name = call.getString("name")
+            val wantsReply = call.getBoolean("reply")
+            var answered = false
+            fun answer(result: JSONObject) {
+                if (!wantsReply || answered) return
+                answered = true
+                if (Looper.myLooper() == Looper.getMainLooper()) exchange(result) else main.post { exchange(result) }
+            }
+            try {
+                val module = modules[name.substringBefore('.')] ?: error("no module for $name")
+                module.call(name.substringAfter('.'), call.getJSONObject("args")) { value ->
+                    answer(JSONObject().put("result", id).put("ok", value))
+                }
+            } catch (failure: Exception) {
+                Log.w("Tide", "$name failed", failure)
+                answer(JSONObject().put("result", id).put("error", failure.message ?: failure.toString()))
+            }
         }
     }
 

@@ -1,4 +1,5 @@
 import {
   "wbaxterh/tide",
   "wbaxterh/tide/examples/sudoku/rules",
+  "moonbitlang/core/json",
 }

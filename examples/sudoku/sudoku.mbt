@@ -56,6 +56,8 @@ pub(all) enum Msg {
   NotesSwitched(Bool)
   DifficultyTapped(Difficulty)
   NewGameTapped
+  /// A saved game came back from the phone's storage.
+  Restored(String)
 }
 
 ///|
@@ -83,6 +85,11 @@ pub fn update(model : Model, msg : Msg) -> Model {
     NotesSwitched(noting) => { ..model, noting, }
     DifficultyTapped(difficulty) => new_game(model.seed + 1, difficulty~)
     NewGameTapped => new_game(model.seed + 1, difficulty=model.difficulty)
+    Restored(text) =>
+      match restore(text) {
+        Some(saved) => saved
+        None => model
+      }
   }
 }
 
@@ -256,6 +263,81 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
 
 ///|
 pub let app : @tide.App[Model, Msg] = { init: new_game(1), update, view, }
+
+///|
+/// The game as text for the phone's storage. Undo history is not kept.
+pub fn save(model : Model) -> String {
+  let saved : Json = {
+    "seed": ToJson::to_json(model.seed),
+    "difficulty": ToJson::to_json(model.difficulty.name()),
+    "cells": ToJson::to_json(model.cells),
+    "notes": ToJson::to_json(model.notes),
+  }
+  saved.stringify()
+}
+
+///|
+/// Reads a saved game. Anything that is not a legal continuation of the
+/// puzzle its seed generates is refused, so stored text is never trusted.
+pub fn restore(text : String) -> Model? {
+  let json = @json.parse(text) catch { _ => return None }
+  guard json is Object(fields) else { return None }
+  guard fields.get("seed") is Some(Number(seed, ..)) else { return None }
+  let difficulty = match fields.get("difficulty") {
+    Some(String("Easy")) => Easy
+    Some(String("Medium")) => Medium
+    Some(String("Hard")) => Hard
+    _ => return None
+  }
+  guard board_of(fields.get("cells"), 9) is Some(cells) else { return None }
+  guard board_of(fields.get("notes"), 1022) is Some(notes) else { return None }
+  let fresh = new_game(seed.to_int(), difficulty~)
+  for index in 0..<81 {
+    if fresh.puzzle[index] != 0 && cells[index] != fresh.puzzle[index] {
+      return None
+    }
+  }
+  Some({ ..fresh, cells, notes, })
+}
+
+///|
+/// 81 whole numbers from 0 to `most`, or nothing.
+fn board_of(json : Json?, most : Int32) -> Array[Int32]? {
+  guard json is Some(Array(items)) && items.length() == 81 else { return None }
+  let out = []
+  for item in items {
+    guard item is Number(n, ..) && n >= 0 && n <= most.to_double() else {
+      return None
+    }
+    out.push(n.to_int())
+  }
+  Some(out)
+}
+
+///|
+/// Loads the saved game at launch and saves after every change to the board.
+pub let effects : @tide.Effects[Model, Msg] = {
+  at_start: [
+    @tide.call("storage.get", { "key": "game" }, reply=fn(result) {
+      match result {
+        Ok(String(text)) => Some(Restored(text))
+        _ => None
+      }
+    }),
+  ],
+  after: fn(model, msg) {
+    match msg {
+      Restored(_) | CellTapped(_) | NotesSwitched(_) => []
+      _ =>
+        [
+          @tide.tell("storage.set", {
+            "key": "game",
+            "value": ToJson::to_json(save(model)),
+          }),
+        ]
+    }
+  },
+}
 
 ///|
 /// Nine lines of nine characters, `.` for an empty cell.

@@ -11,6 +11,8 @@ pub fn apply(Element, Array[Patch]) -> Element
 
 pub fn[Msg] button(String, on_tap~ : Msg, tone? : Tone, key? : String) -> Node[Msg]
 
+pub fn[Msg] call(String, @json.Json, reply~ : (Result[@json.Json, String]) -> Msg?) -> Call[Msg]
+
 pub fn[Msg] column(Array[Node[Msg]], spacing? : Double, key? : String) -> Node[Msg]
 
 pub fn diff(Element, Element) -> Array[Patch]
@@ -22,6 +24,8 @@ pub fn[Msg] list(Array[Node[Msg]], key? : String) -> Node[Msg]
 pub fn[Msg] row(Array[Node[Msg]], spacing? : Double, key? : String) -> Node[Msg]
 
 pub fn[Msg] spacer() -> Node[Msg]
+
+pub fn[Msg] tell(String, @json.Json) -> Call[Msg]
 
 pub fn[Msg] text(String, tone? : Tone, key? : String) -> Node[Msg]
 
@@ -38,6 +42,7 @@ pub(all) suberror DispatchError {
   NotFound(String)
   Stale(sent~ : Int32, current~ : Int32)
   BadRequest(String)
+  NoSuchCall(Int32)
 }
 
 // Types and methods
@@ -45,6 +50,17 @@ pub(all) struct App[Model, Msg] {
   init : Model
   update : (Model, Msg) -> Model
   view : (Model) -> Node[Msg]
+}
+
+pub(all) struct Call[Msg] {
+  name : String
+  args : @json.Json
+  reply : ((Result[@json.Json, String]) -> Msg?)?
+}
+
+pub(all) struct Effects[Model, Msg] {
+  at_start : Array[Call[Msg]]
+  after : (Model, Msg) -> Array[Call[Msg]]
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
@@ -117,22 +133,37 @@ pub(all) enum Prop {
   Flag(Bool)
 }
 
+pub(all) struct Request {
+  id : Int32
+  name : String
+  args : @json.Json
+  wants_reply : Bool
+}
+pub impl @json.ToJson for Request
+
 pub struct Runtime[Model, Msg] {
   app : App[Model, Msg]
   mut model : Model
   mut node : Node[Msg]
   mut element : Element
   mut version : Int32
+  effects : Effects[Model, Msg]?
+  waiting : Map[Int32, (String, (Result[@json.Json, String]) -> Msg?)]
+  outbox : Array[Request]
+  mut next_call : Int32
 }
+pub fn[Model, Msg] Runtime::answer(Self[Model, Msg], String, Result[@json.Json, String]) -> Unit raise DispatchError
 pub fn[Model, Msg] Runtime::dispatch(Self[Model, Msg], Array[Int32], Event, version~ : Int32, payload? : Payload) -> Array[Patch] raise DispatchError
 pub fn[Model, Msg] Runtime::element(Self[Model, Msg]) -> Element
 pub fn[Model, Msg] Runtime::first_frame(Self[Model, Msg]) -> String
 pub fn[Model, Msg] Runtime::handle(Self[Model, Msg], String) -> String
 pub fn[Model, Msg] Runtime::model(Self[Model, Msg]) -> Model
 pub fn[Model, Msg] Runtime::read(Self[Model, Msg], String) -> String raise DispatchError
+pub fn[Model, Msg] Runtime::resolve(Self[Model, Msg], Int32, Result[@json.Json, String]) -> Array[Patch] raise DispatchError
 pub fn[Model, Msg] Runtime::send(Self[Model, Msg], Msg) -> Array[Patch]
-pub fn[Model, Msg] Runtime::start(App[Model, Msg]) -> Self[Model, Msg]
+pub fn[Model, Msg] Runtime::start(App[Model, Msg], effects? : Effects[Model, Msg]) -> Self[Model, Msg]
 pub fn[Model, Msg] Runtime::switch(Self[Model, Msg], String, Bool) -> Unit raise DispatchError
+pub fn[Model, Msg] Runtime::take_calls(Self[Model, Msg]) -> Array[Request]
 pub fn[Model, Msg] Runtime::tap(Self[Model, Msg], String) -> Unit raise DispatchError
 pub fn[Model, Msg] Runtime::tone_of(Self[Model, Msg], String) -> String raise DispatchError
 pub fn[Model, Msg] Runtime::type_text(Self[Model, Msg], String, String) -> Unit raise DispatchError

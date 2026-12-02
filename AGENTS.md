@@ -29,6 +29,7 @@ Report what the gate printed. A step that did not run has not passed.
 | `diff.mbt` | `diff` and `apply` |
 | `runtime.mbt` | `App`, `Runtime`, `dispatch` |
 | `bridge.mbt` | `first_frame` and `handle`: the JSON a renderer speaks |
+| `effects.mbt` | `call`, `tell`, `Effects`: how an app asks the phone for something |
 | `testing.mbt` | `outline`, `find`, `tap`, `type_text`, `switch` |
 | `examples/todo` | a full app and its tests |
 | `examples/sudoku` | the app that ships; `rules/` is the proved package |

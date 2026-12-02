@@ -89,15 +89,15 @@ target reading and retries, not syntax.
 |---|---|---|---|
 | R12 | Signed Android bundle and iOS archive | one command each | not built |
 | R13 | Sudoku live on Google Play and the App Store | both | not started |
-| R14 | Calling a native API the core does not cover | one file per platform | not designed |
+| R14 | Calling a native API the core does not cover | one file per platform | met on Android: a `TideModule` class; iOS not built |
 | R20 | The core runs as a native library behind a two-function C interface | same JSON in and out on every platform | met on Linux (`scripts/native-smoke.sh`) and on Android arm64 and x86_64 (`scripts/android-build.sh`) |
 
 ### Capability parity
 
 | ID | Requirement | Target | Status |
 |---|---|---|---|
-| R18 | Every native capability React Native has: its core components and APIs, plus the device features apps add through Expo | every row on the [capabilities page](./capabilities) is done | 14 of 52 rows are in the core; 8 of those are drawn on Android; none on iOS |
-| R19 | A capability Tide lacks never blocks an app | reachable through R14 in one file per platform | not designed |
+| R18 | Every native capability React Native has: its core components and APIs, plus the device features apps add through Expo | every row on the [capabilities page](./capabilities) is done | 10 of 52 rows work on Android, 6 more are in the core only; none on iOS |
+| R19 | A capability Tide lacks never blocks an app | reachable through R14 in one file per platform | true on Android for anything that is a call; native views are not built |
 
 ### Correctness
 
@@ -125,7 +125,7 @@ The [verification page](./verification) lists the evidence for each.
 | M1 | Sudoku logic, proofs, protocol model | verification fits in the gate | done |
 | M2 | Compose renderer, Android build | R8, R12 on Android | debug build runs on the emulator; signed bundle remains |
 | M3 | SwiftUI renderer, iOS build | R8, R12 on iOS | next |
-| M4 | Effects: storage, timers, network | a real app can persist and fetch | |
+| M4 | Effects: storage, timers, network | a real app can persist and fetch | started: calls and Android storage work |
 | M5 | Benchmark against Expo | R1 to R4 | |
 | M6 | Sudoku in both stores | R13 | |
 

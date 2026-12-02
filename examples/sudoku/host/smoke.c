@@ -38,6 +38,10 @@ int main(void) {
                  "{\"version\":1,\"patches\":[");
   ok &= exchange("{\"version\":0,\"path\":[1,2],\"event\":\"Tap\"}",
                  "{\"version\":1,\"error\":\"stale\"}");
+  // The app asked for its saved game in the first frame. There is none.
+  ok &= exchange("{\"result\":0,\"ok\":null}", "{\"version\":1,\"patches\":[]}");
+  ok &= exchange("{\"result\":0,\"ok\":null}",
+                 "{\"version\":1,\"error\":\"no such call\"}");
   ok &= exchange("garbage", "{\"version\":1,\"error\":\"bad request: not JSON\"}");
 
   puts(ok ? "native smoke passed" : "native smoke FAILED");

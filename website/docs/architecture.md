@@ -95,8 +95,34 @@ instead of routing it to the wrong node.
 This rule came out of the [protocol model](./verification#protocol-model),
 which finds the misrouted tap in two steps when the check is removed.
 
+## Reaching the phone
+
+The core cannot touch the device. It asks the host to, by name:
+
+```moonbit
+@tide.call("storage.get", { "key": "game" }, reply=fn(result) { ... })
+@tide.tell("storage.set", { "key": "game", "value": saved })
+```
+
+An app lists its calls in `Effects`: `at_start` runs once at launch, and
+`after(model, msg)` runs after every message. `update` stays pure.
+
+Calls leave in the reply as `"calls":[{"id":0,"name":"storage.get",...}]`.
+The host finds the module named before the dot, runs real Kotlin or Swift,
+and answers with `{"result":0,"ok":...}` or `{"result":0,"error":"..."}`.
+The answer becomes an ordinary message.
+
+A module is one small class per platform (`TideModule` on Android), so any
+API the platform language can call is reachable. Tests answer calls with
+`rt.answer("storage.get", Ok(...))`, with no phone involved.
+
+Two limits. Work that must happen every frame (gestures, animation, camera
+frames) belongs on the native side, not across this bridge. And a node
+drawn entirely by native code (a map, a camera preview) is not built yet.
+
 ## Known gaps
 
 - Children are diffed by position. There are no keyed moves yet.
-- There are no effects: no storage, timers or network.
+- Only one module exists: `storage`, on Android. No timers or network yet.
+- There are no native views: a node cannot hand its drawing to the host.
 - There is no navigation between screens.

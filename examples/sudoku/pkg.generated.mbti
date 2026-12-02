@@ -13,6 +13,8 @@ pub fn board_text(Array[Int32]) -> String
 
 pub fn conflicts(Array[Int32], Int32) -> Bool
 
+pub let effects : @tide.Effects[Model, Msg]
+
 pub fn generate(Int32, clues? : Int32) -> Array[Int32]
 
 pub fn is_solved(Model) -> Bool
@@ -20,6 +22,10 @@ pub fn is_solved(Model) -> Bool
 pub fn is_unique(Array[Int32]) -> Bool
 
 pub fn new_game(Int32, difficulty? : Difficulty) -> Model
+
+pub fn restore(String) -> Model?
+
+pub fn save(Model) -> String
 
 pub fn solve(Array[Int32]) -> Array[Int32]?
 
@@ -58,6 +64,7 @@ pub(all) enum Msg {
   NotesSwitched(Bool)
   DifficultyTapped(Difficulty)
   NewGameTapped
+  Restored(String)
 }
 
 #derive(Eq, @debug.Debug)

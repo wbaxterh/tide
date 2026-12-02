@@ -1,28 +1,36 @@
 ///|
-/// The first message a renderer receives: the screen and its version.
+/// The first message a renderer receives: the screen, its version, and
+/// any calls the app makes at launch.
 pub fn[Model, Msg] Runtime::first_frame(self : Runtime[Model, Msg]) -> String {
-  let frame : Json = {
+  self.message({
     "version": ToJson::to_json(self.version),
     "tree": ToJson::to_json(self.element),
-  }
-  frame.stringify()
+  })
 }
 
 ///|
-/// One event in, one reply out, both JSON. This is the whole surface a
-/// native renderer needs, so it is the only thing that crosses the FFI.
+/// One message in, one reply out, both JSON. This is the whole surface a
+/// native host needs, so it is the only thing that crosses the FFI.
 ///
-/// Request: `{"version":0,"path":[1,0],"event":"Tap"}`, plus `"text"` for
+/// An event: `{"version":0,"path":[1,0],"event":"Tap"}`, plus `"text"` for
 /// `Input` or `"flag"` for `Switch`.
+/// An answer to a call: `{"result":3,"ok":<json>}` or
+/// `{"result":3,"error":"why"}`.
+///
 /// Reply: `{"version":1,"patches":[...]}`, or `{"version":1,"error":"..."}`
-/// when the event was refused. The renderer keeps its screen on an error.
+/// when the message was refused. The renderer keeps its screen on an error.
+/// Either reply may carry `"calls":[{"id":3,"name":"storage.get",
+/// "args":{...},"reply":true}]` for the host to run.
 pub fn[Model, Msg] Runtime::handle(
   self : Runtime[Model, Msg],
   request : String,
 ) -> String {
-  let reply : Json = try {
-    let (version, path, event, payload) = parse_request(request)
-    let patches = self.dispatch(path, event, version~, payload~)
+  let reply : Map[String, Json] = try {
+    let patches = match parse_request(request) {
+      Acted(version~, path~, event~, payload~) =>
+        self.dispatch(path, event, version~, payload~)
+      Answered(id, result) => self.resolve(id, result)
+    }
     {
       "version": ToJson::to_json(self.version),
       "patches": ToJson::to_json(patches),
@@ -34,7 +42,19 @@ pub fn[Model, Msg] Runtime::handle(
         "error": ToJson::to_json(error_name(error)),
       }
   }
-  reply.stringify()
+  self.message(reply)
+}
+
+///|
+fn[Model, Msg] Runtime::message(
+  self : Runtime[Model, Msg],
+  fields : Map[String, Json],
+) -> String {
+  let calls = self.take_calls()
+  if calls.length() > 0 {
+    fields["calls"] = ToJson::to_json(calls)
+  }
+  Json::object(fields).stringify()
 }
 
 ///|
@@ -46,17 +66,34 @@ fn error_name(error : DispatchError) -> String {
     WrongPayload(_, _) => "wrong payload"
     NotFound(_) => "not found"
     BadRequest(what) => "bad request: \{what}"
+    NoSuchCall(_) => "no such call"
   }
 }
 
 ///|
-fn parse_request(
-  request : String,
-) -> (Int32, Array[Int32], Event, Payload) raise DispatchError {
+priv enum Incoming {
+  Acted(
+    version~ : Int32,
+    path~ : Array[Int32],
+    event~ : Event,
+    payload~ : Payload,
+  )
+  Answered(Int32, Result[Json, String])
+}
+
+///|
+fn parse_request(request : String) -> Incoming raise DispatchError {
   let json = @json.parse(request) catch { _ => raise BadRequest("not JSON") }
   let fields = match json {
     Object(fields) => fields
     _ => raise BadRequest("not an object")
+  }
+  if fields.get("result") is Some(Number(id, ..)) {
+    return match (fields.get("ok"), fields.get("error")) {
+      (_, Some(String(why))) => Answered(id.to_int(), Err(why))
+      (Some(value), _) => Answered(id.to_int(), Ok(value))
+      _ => raise BadRequest("result needs ok or error")
+    }
   }
   let version = match fields.get("version") {
     Some(Number(n, ..)) => n.to_int()
@@ -85,5 +122,5 @@ fn parse_request(
     (_, Some(False)) => FlagPayload(false)
     _ => NoPayload
   }
-  (version, path, event, payload)
+  Acted(version~, path~, event~, payload~)
 }

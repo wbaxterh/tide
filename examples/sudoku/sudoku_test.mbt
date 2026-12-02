@@ -156,3 +156,66 @@ test "each difficulty deals a unique puzzle with fewer givens" {
   rt.tap("level-Medium")
   assert_eq(rt.read("status"), "47 to go")
 }
+
+///|
+test "a saved game restores, tampered saves are refused" {
+  let rt = @tide.Runtime::start(@sudoku.app)
+  rt.tap("level-Hard")
+  rt.tap("cell-0")
+  rt.tap("digit-7")
+  let played = rt.model()
+  let restored = @sudoku.restore(@sudoku.save(played)).unwrap()
+  assert_eq(restored.cells, played.cells)
+  assert_eq(restored.puzzle, played.puzzle)
+  assert_eq(restored.difficulty, Hard)
+  assert_true(@sudoku.restore("not json") is None)
+  assert_true(@sudoku.restore("{\"seed\":1}") is None)
+  // Changing a given cell is not a legal continuation of the puzzle.
+  let given = played.puzzle.search_by(fn(cell) { cell != 0 }).unwrap()
+  let forged = played.cells.copy()
+  forged[given] = forged[given] % 9 + 1
+  assert_true(
+    @sudoku.restore(@sudoku.save({ ..played, cells: forged, })) is None,
+  )
+}
+
+///|
+test "the game loads from storage at launch and saves after each move" {
+  let rt = @tide.Runtime::start(@sudoku.app, effects=@sudoku.effects)
+  let first = rt.take_calls()
+  assert_eq(first.map(fn(call) { call.name }), ["storage.get"])
+  assert_eq(first[0].args.stringify(), "{\"key\":\"game\"}")
+  let earlier = @tide.Runtime::start(@sudoku.app)
+  earlier.tap("level-Medium")
+  rt.answer("storage.get", Ok(ToJson::to_json(@sudoku.save(earlier.model()))))
+  assert_eq(rt.model().difficulty, Medium)
+  assert_eq(rt.tone_of("level-Medium"), "accent")
+  // Selecting a cell changes nothing worth saving. Placing a digit does.
+  let empty = rt.model().cells.search(0).unwrap()
+  rt.tap("cell-\{empty}")
+  assert_eq(rt.take_calls().length(), 0)
+  rt.tap("digit-1")
+  let calls = rt.take_calls()
+  assert_eq(calls.map(fn(call) { call.name }), ["storage.set"])
+  assert_true(calls[0].wants_reply == false)
+}
+
+///|
+test "an answer is delivered once, over the JSON bridge" {
+  let rt = @tide.Runtime::start(@sudoku.app, effects=@sudoku.effects)
+  assert_true(
+    rt.first_frame().contains("\"calls\":[{\"id\":0,\"name\":\"storage.get\""),
+  )
+  inspect(
+    rt.handle("{\"result\":0,\"ok\":null}"),
+    content=(
+      #|{"version":0,"patches":[]}
+    ),
+  )
+  inspect(
+    rt.handle("{\"result\":0,\"ok\":null}"),
+    content=(
+      #|{"version":0,"error":"no such call"}
+    ),
+  )
+}
