@@ -1,0 +1,130 @@
+---
+id: prd
+title: Product requirements
+sidebar_label: PRD
+description: What Tide must do to beat React Native for agent-built mobile apps, and how that is measured.
+---
+
+**Version 0.1, 2026-12-02. Draft, not ratified.** Targets marked *proposed*
+are starting numbers to argue with, not commitments.
+
+## One sentence
+
+A coding agent ships a store-quality iOS and Android app in Tide for half the
+tokens it needs in React Native, with no loss in quality.
+
+## Who it is for
+
+| User | Needs |
+|---|---|
+| A developer directing agents | an app in both stores without reading two native codebases |
+| The agent doing the work | fast, exact feedback and one way to do each thing |
+
+## Why React Native costs agents tokens
+
+| Cost | Cause in React Native | Tide's answer |
+|---|---|---|
+| Device round trips | errors show up at runtime on a simulator | screens are text snapshots, checked in `moon test` |
+| Invisible rules | hook ordering and dependency arrays pass the type checker | no hooks: `update` and `view` are pure functions |
+| Build surface | Metro, Babel, CocoaPods, Gradle, version matrices | one CLI owns the native projects; the agent never reads them |
+| Choice | several navigation, state and styling libraries | one app shape, one closed component set |
+| Reading | large projects must be read before they can be changed | the API is one generated interface file |
+
+## The benchmark that decides it
+
+One app spec, built twice by the same model in the same harness: once in Tide,
+once in Expo (React Native). The spec is the [Sudoku app](./sudoku).
+
+```mermaid
+flowchart LR
+  spec["App spec and hidden acceptance tests"] --> tide["Agent builds in Tide"]
+  spec --> expo["Agent builds in Expo"]
+  tide --> score["Tokens, cost, time, quality"]
+  expo --> score
+  score --> verdict["Requirements R1 to R4"]
+```
+
+- **Start:** an empty repository plus the framework's primer.
+- **Done:** hidden acceptance tests pass and both store builds are accepted by a test track.
+- **Trials:** at least three per stack, medians compared.
+- **Counted:** every input and output token, including the primer on every session.
+
+The design follows the published MoonBit versus Rust agent benchmark, where
+input tokens outweighed output about 25 to 1. That is why the requirements
+target reading and retries, not syntax.
+
+## Requirements
+
+### Agent cost
+
+| ID | Requirement | Target | Status |
+|---|---|---|---|
+| R1 | Total tokens to done, against the Expo median | at most 50% *(proposed)* | not measured |
+| R2 | Dollar cost to done, against the Expo median | at most 60% *(proposed)* | not measured |
+| R3 | Simulator or device launches needed to get logic and layout right | zero | met for logic; layout needs renderers |
+| R4 | Hidden acceptance tests passed | at least the Expo arm's rate | not measured |
+| R5 | Primer size: `AGENTS.md` plus the generated interface | at most 3,000 tokens | about 1,300 today |
+| R6 | Type check of the example app | under 3 seconds | about 2 seconds |
+| R7 | Full gate, including proofs and the protocol model | under 60 seconds | about 9 seconds locally |
+
+### App quality
+
+| ID | Requirement | Target | Status |
+|---|---|---|---|
+| R8 | Controls are the platform's own (SwiftUI, Jetpack Compose) | every component | not built |
+| R9 | Accessibility labels, dynamic type, dark mode | on by default | not built |
+| R10 | Cold start and install size | no worse than the Expo build of the same app | not measured |
+| R11 | Scrolling and input | no dropped frames on a mid-range phone | not measured |
+
+### Shipping
+
+| ID | Requirement | Target | Status |
+|---|---|---|---|
+| R12 | Signed Android bundle and iOS archive | one command each | not built |
+| R13 | Sudoku live on Google Play and the App Store | both | not started |
+| R14 | Calling a native API the core does not cover | one file per platform | not designed |
+
+### Correctness
+
+| ID | Requirement | Target | Status |
+|---|---|---|---|
+| R15 | Proof goals in proof-enabled packages | all discharged, gate fails otherwise | met: 5 of 5 |
+| R16 | Renderer protocol model | invariants hold; the unversioned variant must fail | met in simulation |
+| R17 | `apply(prev, diff(prev, next)) == next` | holds for random trees | met: 2,000 cases per run |
+
+The [verification page](./verification) lists the evidence for each.
+
+## Not in scope
+
+- Web and desktop targets.
+- Games that draw their own pixels.
+- Over-the-air code updates.
+- Matching React Native's library ecosystem. Native APIs are reached through R14.
+
+## Milestones
+
+| ID | Milestone | Proves | State |
+|---|---|---|---|
+| M0 | Core library | the app shape and text snapshots work | done |
+| M1 | Sudoku logic, proofs, protocol model | verification fits in the gate | done |
+| M2 | Compose renderer, Android build | R8, R12 on Android | next |
+| M3 | SwiftUI renderer, iOS build | R8, R12 on iOS | |
+| M4 | Effects: storage, timers, network | a real app can persist and fetch | |
+| M5 | Benchmark against Expo | R1 to R4 | |
+| M6 | Sudoku in both stores | R13 | |
+
+## Risks
+
+| Risk | Why it matters | Mitigation |
+|---|---|---|
+| Models know little MoonBit | more failed builds than in React | short primer, fast checks, `moon fix` |
+| MoonBit on phones is unofficial | no supported iOS or Android target | C backend plus the platform toolchains; prove it in M2 before building more |
+| The benchmark goes against Tide | the thesis is wrong | publish the result either way; R1 is the product |
+| Closed component set is too small | real apps need more | R14, and grow the set only with both renderers |
+
+## Open questions
+
+1. Is half the tokens the right bar for R1, or should it be stricter?
+2. Which model and harness run the benchmark?
+3. Store listing: app name, bundle identifier, and which developer accounts.
+4. Does Sudoku need hints, notes and a timer for store quality, or is the core loop enough for a first release?

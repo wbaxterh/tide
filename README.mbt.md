@@ -1,10 +1,15 @@
+![Tide](website/static/img/banner.svg)
+
 # Tide
 
 An agent-first way to build iOS and Android apps, written in
 [MoonBit](https://www.moonbitlang.com).
 
-**Status: early.** The core library runs and is tested. The native renderers
-do not exist yet, so nothing here produces an app you can install.
+**Status: early.** The core library, a Sudoku example and a verification gate
+work today. The native renderers do not exist yet, so nothing here produces an
+app you can install.
+
+Docs, the PRD and the roadmap: **https://wbaxterh.github.io/tide/**
 
 ## Why
 
@@ -73,20 +78,21 @@ The core hands a renderer the first screen as JSON, then a list of patches
 after every event. `moon run cmd/main` prints that stream for the todo
 example in `examples/todo`.
 
-## Roadmap
+## What is checked
 
-1. Core library: view tree, diff, runtime, text snapshots. **Done.**
-2. Jetpack Compose renderer on an Android emulator.
-3. SwiftUI renderer.
-4. Benchmark: one app spec, built by an agent in Tide and in Expo, tokens
-   compared.
+| Claim | How | Strength |
+|---|---|---|
+| Sudoku placement rules are sound | `moon prove` with Z3 | proved |
+| Patches rebuild the next screen | 2,000 random tree pairs per run | tested |
+| A tap never reaches a node the user did not see | Quint model of the renderer protocol | simulated |
 
-Known gaps in the core: children are diffed by position (no keyed moves), and
-there is no way yet to run effects such as network calls or storage.
+The full list, and what is not verified, is on the
+[verification page](https://wbaxterh.github.io/tide/verification).
 
 ## Working on it
 
-The toolchain version is pinned in `toolchain.lock`.
+Tool versions are pinned in `toolchain.lock`. The gate needs MoonBit, Z3 on
+`PATH`, and Node for Quint.
 
 ```sh
 curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "1.0.0-rc1+3c0520448"

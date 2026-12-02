@@ -1,0 +1,36 @@
+---
+id: roadmap
+title: Roadmap
+description: Milestones and what is true today.
+---
+
+Last updated 2026-12-02.
+
+```mermaid
+flowchart LR
+  m0["M0 Core"] --> m1["M1 Sudoku logic and proofs"]
+  m1 --> m2["M2 Compose renderer"]
+  m2 --> m3["M3 SwiftUI renderer"]
+  m3 --> m4["M4 Effects"]
+  m4 --> m5["M5 Benchmark against Expo"]
+  m5 --> m6["M6 Sudoku in both stores"]
+```
+
+| Milestone | State | Notes |
+|---|---|---|
+| M0 Core library | done | view tree, diff, runtime, text snapshots |
+| M1 Sudoku logic, proofs, protocol model | done | 17 tests, 5 proof goals, Quint model in the gate |
+| M2 Compose renderer and Android build | next | first proof that MoonBit runs on a phone through its C backend |
+| M3 SwiftUI renderer and iOS build | | needs a Mac |
+| M4 Effects: storage, timers, network | | |
+| M5 Benchmark against Expo | | decides requirements R1 to R4 |
+| M6 Sudoku in both stores | | |
+
+## Today
+
+- 17 tests pass on the Wasm, JS and native targets.
+- 5 of 5 proof goals are discharged.
+- The protocol model holds with the version check and breaks without it.
+- No renderer exists. Nothing installs on a phone.
+
+Requirements and their status are in the [PRD](./prd#requirements).

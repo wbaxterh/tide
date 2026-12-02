@@ -1,0 +1,14 @@
+/*
+ * The --ifm-color-primary ramp is not defined here on purpose. PokeDocs
+ * compiles it from `branding.brandColor` in docusaurus.config.js.
+ */
+
+:root {
+  --ifm-code-font-size: 95%;
+}
+
+/* Brand page: keep the mark and icon at a readable size. */
+img[alt='Mark'],
+img[alt='Icon'] {
+  width: 96px;
+}

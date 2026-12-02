@@ -1,0 +1,80 @@
+---
+id: architecture
+title: Architecture
+description: How app code, the core and the native renderers fit together.
+---
+
+## Layers
+
+```mermaid
+flowchart LR
+  app["App code: init, update, view"] --> core["Core: lower, diff, dispatch"]
+  core -- "first screen, then patches" --> renderer["Renderer: SwiftUI or Compose"]
+  renderer -- "events with a version" --> core
+```
+
+| Layer | What it does | State |
+|---|---|---|
+| App code | `init`, `update`, `view` in MoonBit | works |
+| Core | turns the view into plain data, diffs it, routes events | works |
+| Renderer | draws the tree with the platform's own controls | not built |
+
+## The app shape
+
+```moonbit
+pub(all) struct App[Model, Msg] {
+  init : Model
+  update : (Model, Msg) -> Model
+  view : (Model) -> Node[Msg]
+}
+```
+
+State lives in the model. Logic lives in `update`. `view` is pure. There is no
+other place to put any of them.
+
+## Components
+
+The set is closed: `column`, `row`, `list`, `text`, `button`, `text_field`,
+`toggle`, `image`, `spacer`. A new kind has to be drawn by every renderer, so
+adding one is a design change.
+
+Text and buttons take a `tone`: `Plain`, `Strong`, `Muted`, `Accent` or
+`Danger`. A tone says what something means. Each renderer maps it to the
+platform's own colors and weights.
+
+## Wire format
+
+The core sends a renderer the first screen as JSON:
+
+```json
+{"kind":"Button","key":"erase","props":{"text":["Str","Erase"]},"events":["Tap"],"children":[]}
+```
+
+After every event it sends a list of patches. A `path` is the list of child
+indexes from the root:
+
+```json
+[["SetProp",{"path":[1,0],"name":"value","value":["Str","Wax the board"]}]]
+```
+
+Patch kinds: `Replace`, `SetProp`, `RemoveProp`, `SetEvents`, `Insert`,
+`Remove`. `moon run cmd/main` prints a real stream for the todo example.
+
+## Event versioning
+
+A path only means something on the screen the user was looking at. If patches
+are still in flight when the user taps, the path can point at a different node
+on the core's newer screen.
+
+So every screen has a version. The renderer sends the version it has drawn with
+each event, and the core refuses an event from an older screen with `Stale`
+instead of routing it to the wrong node.
+
+This rule came out of the [protocol model](./verification#protocol-model),
+which finds the misrouted tap in two steps when the check is removed.
+
+## Known gaps
+
+- Children are diffed by position. There are no keyed moves yet.
+- There are no effects: no storage, timers or network.
+- There is no navigation between screens.

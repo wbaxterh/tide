@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="t">
+  <title id="t">Tide: agent-first mobile apps in MoonBit</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1026"/>
+      <stop offset="1" stop-color="#1A1446"/>
+    </linearGradient>
+    <linearGradient id="moon" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#E6E0FF"/>
+      <stop offset="1" stop-color="#8B6DFF"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8B6DFF"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <mask id="crescent">
+      <rect width="360" height="360" fill="#000"/>
+      <circle cx="180" cy="138" r="86" fill="#fff"/>
+      <circle cx="219" cy="113" r="73" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="1200" height="360" rx="28" fill="url(#sky)"/>
+  <g fill="#E6E0FF">
+    <circle cx="470" cy="62" r="2.5" opacity="0.7"/>
+    <circle cx="820" cy="44" r="2" opacity="0.5"/>
+    <circle cx="1040" cy="96" r="3" opacity="0.6"/>
+    <circle cx="930" cy="282" r="2" opacity="0.4"/>
+    <circle cx="1130" cy="230" r="2.5" opacity="0.5"/>
+    <circle cx="640" cy="300" r="2" opacity="0.4"/>
+  </g>
+  <g transform="translate(40 -6)">
+    <rect width="360" height="360" fill="url(#moon)" mask="url(#crescent)"/>
+    <path d="M233 80l7 17 17 7-17 7-7 17-7-17-17-7 17-7z" fill="#22D3EE"/>
+    <g fill="none" stroke="url(#sea)" stroke-width="20" stroke-linecap="round">
+      <path d="M60 250q30-29 60 0t60 0 60 0 60 0"/>
+      <path d="M90 288q30-29 60 0t60 0 60 0" opacity="0.7"/>
+      <path d="M120 326q30-29 60 0t60 0" opacity="0.4"/>
+    </g>
+  </g>
+  <text x="440" y="196" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="132" font-weight="700" letter-spacing="-4" fill="#F4F1FF">tide</text>
+  <text x="446" y="254" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="30" fill="#A99BFF">Agent-first mobile apps in MoonBit</text>
+</svg>
