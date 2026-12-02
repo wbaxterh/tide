@@ -39,5 +39,6 @@ fi
 
 # The core as a native library, driven from C like a renderer would.
 scripts/native-smoke.sh
+python3 scripts/spec.py check
 
 echo "gate passed"

@@ -41,4 +41,19 @@ flowchart LR
 
 ![Sudoku running on the Android emulator](/img/sudoku-android.png)
 
+## Releases
+
+The milestones above got the project to a running app. From here work is
+planned by release, and every item is a row in the
+[functional spec](./spec) with its own GitHub issue.
+
+| Release | Means |
+|---|---|
+| 0.1 Sudoku ships | one real app in both stores, built only from Tide |
+| 0.2 Real apps | navigation, lists, network, forms, the `tide` command, hot reload |
+| 0.3 Device parity | every device feature React Native apps commonly use |
+| 1.0 Stable | the app API and the bridge protocol are frozen |
+
+Progress is the [milestone view on GitHub](https://github.com/wbaxterh/tide/milestones).
+
 Requirements and their status are in the [PRD](./prd#requirements).

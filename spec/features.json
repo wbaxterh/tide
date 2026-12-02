@@ -1,0 +1,1186 @@
+{
+  "areas": [
+    {
+      "prefix": "C",
+      "name": "Components",
+      "about": "What an app can put on screen. Each is drawn with the platform's own control."
+    },
+    {
+      "prefix": "L",
+      "name": "Layout and style",
+      "about": "How a screen is arranged and themed."
+    },
+    {
+      "prefix": "I",
+      "name": "Interaction",
+      "about": "How the user's actions reach the app, and how the screen moves."
+    },
+    {
+      "prefix": "N",
+      "name": "Navigation",
+      "about": "Moving between screens."
+    },
+    {
+      "prefix": "P",
+      "name": "Platform services",
+      "about": "What the operating system offers every app. Reached through calls."
+    },
+    {
+      "prefix": "D",
+      "name": "Device features",
+      "about": "Hardware and system features. One native module per platform each."
+    },
+    {
+      "prefix": "T",
+      "name": "Tooling",
+      "about": "What a developer or an agent uses to build, run and ship."
+    },
+    {
+      "prefix": "V",
+      "name": "Verification and performance",
+      "about": "Evidence that the framework is correct and fast."
+    },
+    {
+      "prefix": "G",
+      "name": "Adoption",
+      "about": "What makes this a project others can depend on."
+    },
+    {
+      "prefix": "S",
+      "name": "Sudoku",
+      "about": "The first app in both stores."
+    }
+  ],
+  "features": [
+    {
+      "id": "C-01",
+      "title": "Containers: column and row",
+      "react_native": "View",
+      "done_when": "Rows and columns nest and draw on both platforms.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "android",
+      "issue": 1
+    },
+    {
+      "id": "C-02",
+      "title": "Text",
+      "react_native": "Text",
+      "done_when": "Sizes, weights, alignment, line limits, truncation, selectable text and inline spans of mixed style.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "android",
+      "issue": 2
+    },
+    {
+      "id": "C-03",
+      "title": "Button",
+      "react_native": "Pressable, Button",
+      "done_when": "Tap, disabled state, icon plus label, pressed feedback.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "android",
+      "issue": 3
+    },
+    {
+      "id": "C-04",
+      "title": "Text field",
+      "react_native": "TextInput",
+      "done_when": "Keyboard types, secure entry, multiline, focus, submit action, max length, autofill hints.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "core",
+      "issue": 4
+    },
+    {
+      "id": "C-05",
+      "title": "Toggle",
+      "react_native": "Switch",
+      "done_when": "On and off with a label, disabled state.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "android",
+      "issue": 5
+    },
+    {
+      "id": "C-06",
+      "title": "Image",
+      "react_native": "Image, expo-image",
+      "done_when": "Bundled and network images, caching, placeholder, fit modes, accessibility label.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "core",
+      "issue": 6
+    },
+    {
+      "id": "C-07",
+      "title": "Scroll view",
+      "react_native": "ScrollView, RefreshControl",
+      "done_when": "Vertical and horizontal scrolling, pull to refresh, scroll to a child.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "core",
+      "issue": 7
+    },
+    {
+      "id": "C-08",
+      "title": "Virtualized list",
+      "react_native": "FlatList, SectionList",
+      "done_when": "10,000 rows scroll at the display's frame rate; sections, sticky headers, end-reached event.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "core",
+      "issue": 8
+    },
+    {
+      "id": "C-09",
+      "title": "Grid",
+      "react_native": "none built in",
+      "done_when": "Fixed columns with gaps and per-cell borders. Sudoku's board uses it.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "open",
+      "issue": 9
+    },
+    {
+      "id": "C-10",
+      "title": "Spacer and divider",
+      "react_native": "View",
+      "done_when": "Fixed and flexible gaps, a hairline divider.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "core",
+      "issue": 10
+    },
+    {
+      "id": "C-11",
+      "title": "Modal and bottom sheet",
+      "react_native": "Modal",
+      "done_when": "A screen-covering modal and a draggable sheet, dismissed by gesture or back.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 11
+    },
+    {
+      "id": "C-12",
+      "title": "Progress and activity indicators",
+      "react_native": "ActivityIndicator",
+      "done_when": "Spinner and determinate bar.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 12
+    },
+    {
+      "id": "C-13",
+      "title": "Dialogs and action sheets",
+      "react_native": "Alert, ActionSheetIOS",
+      "done_when": "Native alert with buttons and a native choice sheet, answered as a message.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 13
+    },
+    {
+      "id": "C-14",
+      "title": "Form controls",
+      "react_native": "community: Slider, Picker, DateTimePicker",
+      "done_when": "Slider, picker, date and time picker, checkbox, radio group, segmented control.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 14
+    },
+    {
+      "id": "C-15",
+      "title": "Safe areas and keyboard avoidance",
+      "react_native": "SafeAreaView, KeyboardAvoidingView",
+      "done_when": "Content stays clear of notches, system bars and the keyboard without app code.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "android",
+      "issue": 15
+    },
+    {
+      "id": "C-16",
+      "title": "Status bar and system bars",
+      "react_native": "StatusBar",
+      "done_when": "Style and visibility set from the view.",
+      "release": "0.2",
+      "priority": "P2",
+      "state": "open",
+      "issue": 16
+    },
+    {
+      "id": "C-17",
+      "title": "Icons and vector graphics",
+      "react_native": "react-native-svg, vector-icons",
+      "done_when": "A bundled icon set by name, plus SVG paths.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 17
+    },
+    {
+      "id": "C-18",
+      "title": "Native view",
+      "react_native": "native components (Fabric)",
+      "done_when": "A node whose drawing is handed to Kotlin or Swift, with props in and events out. One file per platform.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 18
+    },
+    {
+      "id": "C-19",
+      "title": "Web view",
+      "react_native": "react-native-webview",
+      "done_when": "Loads a URL or HTML, reports navigation, exchanges messages with the page.",
+      "release": "0.3",
+      "priority": "P2",
+      "state": "open",
+      "issue": 19
+    },
+    {
+      "id": "C-20",
+      "title": "Canvas",
+      "react_native": "react-native-skia",
+      "done_when": "Custom drawing from a list of shapes, for charts and games.",
+      "release": "0.3",
+      "priority": "P2",
+      "state": "open",
+      "issue": 20
+    },
+    {
+      "id": "L-01",
+      "title": "Flex layout",
+      "react_native": "Flexbox",
+      "done_when": "Alignment, distribution, weights, wrapping, padding, minimum and maximum sizes, aspect ratio.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "android",
+      "issue": 21
+    },
+    {
+      "id": "L-02",
+      "title": "Themes and tones",
+      "react_native": "StyleSheet, useColorScheme",
+      "done_when": "An app defines a palette and type scale once; tones map to it; light and dark both work.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "android",
+      "issue": 22
+    },
+    {
+      "id": "L-03",
+      "title": "Custom fonts",
+      "react_native": "expo-font",
+      "done_when": "Bundled font files usable by name.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 23
+    },
+    {
+      "id": "L-04",
+      "title": "Surface styling",
+      "react_native": "style props",
+      "done_when": "Background, border, corner radius, shadow or elevation, opacity.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 24
+    },
+    {
+      "id": "L-05",
+      "title": "Transforms",
+      "react_native": "transform",
+      "done_when": "Rotate, scale and translate a node.",
+      "release": "0.3",
+      "priority": "P2",
+      "state": "open",
+      "issue": 25
+    },
+    {
+      "id": "L-06",
+      "title": "Responsive layout",
+      "react_native": "Dimensions, useWindowDimensions",
+      "done_when": "The view learns width class, orientation and font scale, and re-renders when they change.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 26
+    },
+    {
+      "id": "L-07",
+      "title": "Right-to-left and localization",
+      "react_native": "I18nManager, expo-localization",
+      "done_when": "Mirrored layouts, locale, plural and date formatting, string tables.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 27
+    },
+    {
+      "id": "I-01",
+      "title": "Tap",
+      "react_native": "onPress",
+      "done_when": "A tap reaches the node the user saw, never another.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "android",
+      "issue": 28
+    },
+    {
+      "id": "I-02",
+      "title": "Text input events",
+      "react_native": "onChangeText",
+      "done_when": "Typing keeps cursor position and composition (IME) intact.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "core",
+      "issue": 29
+    },
+    {
+      "id": "I-03",
+      "title": "Value change",
+      "react_native": "onValueChange",
+      "done_when": "Toggles, sliders and pickers report their new value.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "android",
+      "issue": 30
+    },
+    {
+      "id": "I-04",
+      "title": "Long press and press states",
+      "react_native": "onLongPress, onPressIn",
+      "done_when": "Long press event; pressed and hovered visuals.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 31
+    },
+    {
+      "id": "I-05",
+      "title": "Gestures",
+      "react_native": "react-native-gesture-handler",
+      "done_when": "Pan, swipe, pinch and drag run on the native side at frame rate and report results as messages.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 32
+    },
+    {
+      "id": "I-06",
+      "title": "Animation",
+      "react_native": "Animated, Reanimated, LayoutAnimation",
+      "done_when": "Declared transitions for appear, disappear, move and prop change, run natively.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 33
+    },
+    {
+      "id": "I-07",
+      "title": "Keyed diffing",
+      "react_native": "key",
+      "done_when": "Reordering keyed children moves native views instead of rebuilding them.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 34
+    },
+    {
+      "id": "I-08",
+      "title": "Focus and keyboard",
+      "react_native": "Keyboard, focus()",
+      "done_when": "The app can move focus, dismiss the keyboard and learn its height.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 35
+    },
+    {
+      "id": "I-09",
+      "title": "Accessibility",
+      "react_native": "accessibility props, AccessibilityInfo",
+      "done_when": "Labels, roles, states and custom actions on every component; TalkBack and VoiceOver pass a scripted audit.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "open",
+      "issue": 36
+    },
+    {
+      "id": "N-01",
+      "title": "Stack navigation",
+      "react_native": "React Navigation stack",
+      "done_when": "Push and pop with native transitions, system back and swipe back, titles and bar buttons.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 37
+    },
+    {
+      "id": "N-02",
+      "title": "Tabs and drawers",
+      "react_native": "React Navigation tabs",
+      "done_when": "Bottom tabs with badges; a side drawer.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 38
+    },
+    {
+      "id": "N-03",
+      "title": "Deep links",
+      "react_native": "Linking",
+      "done_when": "URLs and universal links open the right screen, cold or warm.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 39
+    },
+    {
+      "id": "N-04",
+      "title": "State restoration",
+      "react_native": "none built in",
+      "done_when": "After the system kills the app, it reopens on the same screen with the same state.",
+      "release": "0.3",
+      "priority": "P2",
+      "state": "open",
+      "issue": 40
+    },
+    {
+      "id": "P-01",
+      "title": "Calls to native modules",
+      "react_native": "Turbo Modules",
+      "done_when": "An app calls native code by name and gets the answer as a message. One class per platform.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "android",
+      "issue": 41
+    },
+    {
+      "id": "P-02",
+      "title": "Subscriptions",
+      "react_native": "NativeEventEmitter",
+      "done_when": "A module can send a stream of messages (sensor readings, lifecycle changes) until the app stops listening.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "open",
+      "issue": 42
+    },
+    {
+      "id": "P-03",
+      "title": "Timers",
+      "react_native": "setTimeout, setInterval",
+      "done_when": "One-shot and repeating timers that pause with the app.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "open",
+      "issue": 43
+    },
+    {
+      "id": "P-04",
+      "title": "App lifecycle",
+      "react_native": "AppState",
+      "done_when": "Foreground, background and termination arrive as messages.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "open",
+      "issue": 44
+    },
+    {
+      "id": "P-05",
+      "title": "HTTP",
+      "react_native": "fetch",
+      "done_when": "Requests with headers, bodies, timeouts and cancellation; JSON and bytes.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 45
+    },
+    {
+      "id": "P-06",
+      "title": "WebSocket",
+      "react_native": "WebSocket",
+      "done_when": "Open, send, receive and close as messages.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 46
+    },
+    {
+      "id": "P-07",
+      "title": "Appearance",
+      "react_native": "Appearance",
+      "done_when": "Light or dark, and changes to it.",
+      "release": "0.1",
+      "priority": "P1",
+      "state": "open",
+      "issue": 47
+    },
+    {
+      "id": "P-08",
+      "title": "Open URLs and other apps",
+      "react_native": "Linking.openURL",
+      "done_when": "Open a URL, the settings page, mail, phone and maps.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 48
+    },
+    {
+      "id": "P-09",
+      "title": "Share sheet",
+      "react_native": "Share",
+      "done_when": "Share text, links and files.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 49
+    },
+    {
+      "id": "P-10",
+      "title": "Haptics and vibration",
+      "react_native": "Vibration, expo-haptics",
+      "done_when": "Impact, selection and notification feedback.",
+      "release": "0.1",
+      "priority": "P1",
+      "state": "open",
+      "issue": 50
+    },
+    {
+      "id": "P-11",
+      "title": "Clipboard",
+      "react_native": "expo-clipboard",
+      "done_when": "Read and write text.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 51
+    },
+    {
+      "id": "P-12",
+      "title": "Permissions",
+      "react_native": "PermissionsAndroid",
+      "done_when": "Check and request any runtime permission with one call; results as messages.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 52
+    },
+    {
+      "id": "P-13",
+      "title": "Back handling",
+      "react_native": "BackHandler",
+      "done_when": "The app can intercept system back.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 53
+    },
+    {
+      "id": "P-14",
+      "title": "Toasts and snackbars",
+      "react_native": "ToastAndroid",
+      "done_when": "A brief message on both platforms.",
+      "release": "0.2",
+      "priority": "P2",
+      "state": "open",
+      "issue": 54
+    },
+    {
+      "id": "P-15",
+      "title": "Device and app info",
+      "react_native": "Platform, expo-device, expo-application",
+      "done_when": "Platform, OS version, model, app version, locale and time zone.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 55
+    },
+    {
+      "id": "P-16",
+      "title": "Network status",
+      "react_native": "NetInfo",
+      "done_when": "Online or offline, connection type, and changes.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 56
+    },
+    {
+      "id": "D-01",
+      "title": "Key-value storage",
+      "react_native": "AsyncStorage",
+      "done_when": "Get, set and remove small strings that survive restarts.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "android",
+      "issue": 57
+    },
+    {
+      "id": "D-02",
+      "title": "File system",
+      "react_native": "expo-file-system",
+      "done_when": "Read, write, list and delete files in the app's directories; download to a file.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 58
+    },
+    {
+      "id": "D-03",
+      "title": "Secure storage",
+      "react_native": "expo-secure-store",
+      "done_when": "Secrets in Keychain and Keystore.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 59
+    },
+    {
+      "id": "D-04",
+      "title": "SQLite",
+      "react_native": "expo-sqlite",
+      "done_when": "Queries and transactions against a local database.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 60
+    },
+    {
+      "id": "D-05",
+      "title": "Camera",
+      "react_native": "expo-camera",
+      "done_when": "Live preview as a native view, photo and video capture, barcode scanning.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 61
+    },
+    {
+      "id": "D-06",
+      "title": "Photo library and pickers",
+      "react_native": "expo-image-picker, expo-document-picker",
+      "done_when": "Pick photos, videos and documents with the system pickers.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 62
+    },
+    {
+      "id": "D-07",
+      "title": "Location",
+      "react_native": "expo-location",
+      "done_when": "One-shot and continuous position, foreground and background.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 63
+    },
+    {
+      "id": "D-08",
+      "title": "Local notifications",
+      "react_native": "expo-notifications",
+      "done_when": "Schedule, cancel and respond to notifications.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 64
+    },
+    {
+      "id": "D-09",
+      "title": "Push notifications",
+      "react_native": "expo-notifications",
+      "done_when": "Register for APNs and FCM, receive in foreground and background, open from a tap.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 65
+    },
+    {
+      "id": "D-10",
+      "title": "Biometrics",
+      "react_native": "expo-local-authentication",
+      "done_when": "Face and fingerprint prompts.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 66
+    },
+    {
+      "id": "D-11",
+      "title": "Sensors",
+      "react_native": "expo-sensors",
+      "done_when": "Accelerometer, gyroscope, magnetometer, barometer and pedometer as subscriptions.",
+      "release": "0.3",
+      "priority": "P2",
+      "state": "open",
+      "issue": 67
+    },
+    {
+      "id": "D-12",
+      "title": "Audio",
+      "react_native": "expo-audio",
+      "done_when": "Play, record, background playback and lock-screen controls.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 68
+    },
+    {
+      "id": "D-13",
+      "title": "Video",
+      "react_native": "expo-video",
+      "done_when": "Playback as a native view with controls, picture in picture.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 69
+    },
+    {
+      "id": "D-14",
+      "title": "Maps",
+      "react_native": "react-native-maps",
+      "done_when": "A native map view with markers, regions and gestures.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 70
+    },
+    {
+      "id": "D-15",
+      "title": "Bluetooth Low Energy",
+      "react_native": "react-native-ble-plx",
+      "done_when": "Scan, connect, read, write and subscribe.",
+      "release": "0.3",
+      "priority": "P2",
+      "state": "open",
+      "issue": 71
+    },
+    {
+      "id": "D-16",
+      "title": "Contacts and calendar",
+      "react_native": "expo-contacts, expo-calendar",
+      "done_when": "Read and write with permission.",
+      "release": "0.3",
+      "priority": "P2",
+      "state": "open",
+      "issue": 72
+    },
+    {
+      "id": "D-17",
+      "title": "In-app purchases",
+      "react_native": "react-native-iap",
+      "done_when": "Products, purchases, subscriptions and restore on both stores.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 73
+    },
+    {
+      "id": "D-18",
+      "title": "Background tasks",
+      "react_native": "expo-background-task",
+      "done_when": "Periodic and deferred work while the app is closed.",
+      "release": "0.3",
+      "priority": "P2",
+      "state": "open",
+      "issue": 74
+    },
+    {
+      "id": "D-19",
+      "title": "Sign-in",
+      "react_native": "expo-auth-session, Apple and Google sign-in",
+      "done_when": "Browser-based OAuth, Sign in with Apple, Google sign-in.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 75
+    },
+    {
+      "id": "D-20",
+      "title": "NFC",
+      "react_native": "react-native-nfc-manager",
+      "done_when": "Read and write NDEF tags.",
+      "release": "0.3",
+      "priority": "P2",
+      "state": "open",
+      "issue": 76
+    },
+    {
+      "id": "D-21",
+      "title": "Store review and updates",
+      "react_native": "expo-store-review",
+      "done_when": "Ask for a rating; detect that a newer store version exists.",
+      "release": "0.3",
+      "priority": "P2",
+      "state": "open",
+      "issue": 77
+    },
+    {
+      "id": "D-22",
+      "title": "Speech",
+      "react_native": "expo-speech",
+      "done_when": "Text to speech and speech recognition.",
+      "release": "0.3",
+      "priority": "P2",
+      "state": "open",
+      "issue": 78
+    },
+    {
+      "id": "T-01",
+      "title": "SwiftUI renderer and iOS build",
+      "react_native": "iOS support",
+      "done_when": "Sudoku runs in the iOS Simulator and on a device from the same core.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "open",
+      "issue": 79
+    },
+    {
+      "id": "T-02",
+      "title": "The tide command",
+      "react_native": "Expo CLI",
+      "done_when": "tide new, tide run android, tide run ios and tide build, with no hand-edited native project.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 80
+    },
+    {
+      "id": "T-03",
+      "title": "Native projects are generated",
+      "react_native": "Expo prebuild",
+      "done_when": "The Android and iOS projects are produced from one manifest (name, id, icons, permissions) and are not checked in.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 81
+    },
+    {
+      "id": "T-04",
+      "title": "Hot reload",
+      "react_native": "Fast Refresh",
+      "done_when": "A saved change shows on the device in under two seconds with state kept.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 82
+    },
+    {
+      "id": "T-05",
+      "title": "Web preview, both platforms side by side",
+      "react_native": "Expo web, Snack",
+      "done_when": "The Wasm core runs in a browser and draws the screen in an iOS skin and an Android skin next to each other.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 83
+    },
+    {
+      "id": "T-06",
+      "title": "Signed release builds",
+      "react_native": "EAS Build",
+      "done_when": "One command produces a signed Android bundle and a signed iOS archive.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "open",
+      "issue": 84
+    },
+    {
+      "id": "T-07",
+      "title": "Android build in CI",
+      "react_native": "none",
+      "done_when": "Every push builds the APK and runs a scripted emulator check.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "open",
+      "issue": 85
+    },
+    {
+      "id": "T-08",
+      "title": "Device UI tests",
+      "react_native": "Detox, Maestro",
+      "done_when": "The same key-based test script drives the core, the emulator and the simulator.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 86
+    },
+    {
+      "id": "T-09",
+      "title": "Inspector",
+      "react_native": "React DevTools",
+      "done_when": "A live log of messages, calls and patches, with the model at each step.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 87
+    },
+    {
+      "id": "T-10",
+      "title": "Crash and error reporting",
+      "react_native": "ErrorBoundary, Sentry",
+      "done_when": "A core failure is caught, shown as an error screen in debug, and reported with a readable trace.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 88
+    },
+    {
+      "id": "T-11",
+      "title": "Over-the-air updates",
+      "react_native": "EAS Update",
+      "done_when": "A new core ships without a store release, within both stores' rules.",
+      "release": "1.0",
+      "priority": "P2",
+      "state": "open",
+      "issue": 89
+    },
+    {
+      "id": "T-12",
+      "title": "Module kit",
+      "react_native": "create-expo-module",
+      "done_when": "A template, a guide and a naming rule so anyone can publish a native module as a package.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 90
+    },
+    {
+      "id": "T-13",
+      "title": "Development on macOS, Linux and Windows",
+      "react_native": "none",
+      "done_when": "The documented setup works on all three; iOS builds need macOS.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 91
+    },
+    {
+      "id": "V-01",
+      "title": "Benchmark against Expo",
+      "react_native": "none",
+      "done_when": "The token and cost comparison in the PRD is run across models and published with its harness.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 92
+    },
+    {
+      "id": "V-02",
+      "title": "Calls and subscriptions in the protocol model",
+      "react_native": "none",
+      "done_when": "The Quint model covers calls, answers and streams, and the gate checks it.",
+      "release": "0.1",
+      "priority": "P1",
+      "state": "open",
+      "issue": 93
+    },
+    {
+      "id": "V-03",
+      "title": "Exhaustive model checking",
+      "react_native": "none",
+      "done_when": "The gate runs Apalache, not only random simulation.",
+      "release": "0.2",
+      "priority": "P2",
+      "state": "open",
+      "issue": 94
+    },
+    {
+      "id": "V-04",
+      "title": "Renderer conformance suite",
+      "react_native": "none",
+      "done_when": "One set of patch sequences that every renderer must apply identically, run on Android, iOS and web.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 95
+    },
+    {
+      "id": "V-05",
+      "title": "Performance budgets",
+      "react_native": "none",
+      "done_when": "Cold start, frame time, memory and app size are measured in CI against stated budgets and against an Expo baseline.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 96
+    },
+    {
+      "id": "V-06",
+      "title": "Binary bridge",
+      "react_native": "JSI",
+      "done_when": "Messages cross the bridge in a compact binary form when JSON is the measured bottleneck.",
+      "release": "0.3",
+      "priority": "P2",
+      "state": "open",
+      "issue": 97
+    },
+    {
+      "id": "V-07",
+      "title": "Proved core invariants",
+      "react_native": "none",
+      "done_when": "Diff and apply round-trip is proved, not only tested, when the prover supports the types involved.",
+      "release": "1.0",
+      "priority": "P2",
+      "state": "open",
+      "issue": 98
+    },
+    {
+      "id": "G-01",
+      "title": "Getting started in ten minutes",
+      "react_native": "Expo docs",
+      "done_when": "A new user goes from nothing to an app on an emulator by following one page.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 99
+    },
+    {
+      "id": "G-02",
+      "title": "API reference",
+      "react_native": "reactnative.dev",
+      "done_when": "Every public function is documented with a tested example, generated from the code.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 100
+    },
+    {
+      "id": "G-03",
+      "title": "Agent kit",
+      "react_native": "none",
+      "done_when": "A project template with AGENTS.md, an llms.txt, and a skill that teaches an agent the whole API in one read.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 101
+    },
+    {
+      "id": "G-04",
+      "title": "Published package and versioning",
+      "react_native": "npm, semver",
+      "done_when": "Tide is on the MoonBit registry with semantic versions and a changelog.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 102
+    },
+    {
+      "id": "G-05",
+      "title": "Contribution and governance",
+      "react_native": "none",
+      "done_when": "CONTRIBUTING, code of conduct, security policy, issue and PR templates, and a written decision process.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 103
+    },
+    {
+      "id": "G-06",
+      "title": "Stability promise",
+      "react_native": "none",
+      "done_when": "1.0 freezes the app API and the bridge protocol; changes after that follow a deprecation policy.",
+      "release": "1.0",
+      "priority": "P0",
+      "state": "open",
+      "issue": 104
+    },
+    {
+      "id": "G-07",
+      "title": "Example apps",
+      "react_native": "none",
+      "done_when": "Three apps beyond Sudoku: a list with network data, a form-heavy app, and one that uses the camera.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 105
+    },
+    {
+      "id": "G-08",
+      "title": "Migration guide from React Native",
+      "react_native": "none",
+      "done_when": "A component-by-component and API-by-API map for teams and agents porting an app.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 106
+    },
+    {
+      "id": "G-09",
+      "title": "Upstream MoonBit mobile support",
+      "react_native": "none",
+      "done_when": "Android and iOS issues found here are reported upstream; the runtime's needs are tracked per MoonBit release.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 107
+    },
+    {
+      "id": "S-01",
+      "title": "Board as a real grid with box borders",
+      "react_native": "none",
+      "done_when": "Nine by nine cells with thick lines between boxes.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "open",
+      "issue": 108
+    },
+    {
+      "id": "S-02",
+      "title": "Highlight row, column, box and matching digits",
+      "react_native": "none",
+      "done_when": "Selecting a cell shows its peers and every equal digit.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "open",
+      "issue": 109
+    },
+    {
+      "id": "S-03",
+      "title": "Timer and statistics",
+      "react_native": "none",
+      "done_when": "A timer that pauses in the background; games won and best times per level.",
+      "release": "0.1",
+      "priority": "P1",
+      "state": "open",
+      "issue": 110
+    },
+    {
+      "id": "S-04",
+      "title": "Screen reader support",
+      "react_native": "none",
+      "done_when": "Every cell announces its position, value and state.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "open",
+      "issue": 111
+    },
+    {
+      "id": "S-05",
+      "title": "Store assets and listings",
+      "react_native": "none",
+      "done_when": "Icon, screenshots, description, privacy answers and age rating for both stores.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "open",
+      "issue": 112
+    },
+    {
+      "id": "S-06",
+      "title": "Release to both stores",
+      "react_native": "none",
+      "done_when": "Sudoku by Huber Software is live on the App Store and Google Play after a staged rollout.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "open",
+      "issue": 113
+    }
+  ]
+}

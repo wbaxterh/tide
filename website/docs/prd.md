@@ -146,6 +146,7 @@ The [verification page](./verification) lists the evidence for each.
 | 2026-12-02 | The benchmark runs on every popular coding model, not one. |
 | 2026-12-02 | The store listing is "Sudoku by Huber Software". The name under the icon is "Sudoku". |
 | 2026-12-02 | The bundle identifier and Android application ID are `com.hubersoftware.sudoku`, published under Huber Software. |
+| 2026-12-02 | Work is planned as four releases (0.1, 0.2, 0.3, 1.0). Every feature is a row in the [functional spec](./spec) and a GitHub issue. |
 | 2026-12-02 | Capability parity with React Native is a requirement (R18), tracked on a public scoreboard. |
 | 2026-12-02 | The first release follows standard practice for a store puzzle app. The scope is on the [Sudoku page](./sudoku#first-release). |
 

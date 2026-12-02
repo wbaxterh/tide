@@ -12,6 +12,9 @@ States: **done** (drawn on both platforms), **Android** (drawn by the Compose
 renderer and seen working on the emulator, not on iOS), **core only** (in the
 core and tested, not yet seen on a device), **planned**, **none**.
 
+The work list behind this page, one issue per feature, is the
+[functional spec](./spec).
+
 ## Summary
 
 | Area | React Native items | Tide done | Android | Core only | Not yet |
