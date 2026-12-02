@@ -21,6 +21,7 @@ be installed on a phone until the renderers exist.
 | Solver and uniqueness check | `examples/sudoku/board.mbt` | tests |
 | Puzzle generator, seeded | same file | tests |
 | Model, update, view | `examples/sudoku/sudoku.mbt` | tests through the runtime |
+| Difficulty levels, notes, undo | same file | tests through the runtime |
 
 ## The app
 
@@ -29,6 +30,8 @@ flowchart LR
   tap["Cell tapped"] --> select["selected = cell"]
   digit["Digit tapped"] --> write["write digit unless the cell is a given"]
   erase["Erase tapped"] --> write
+  undo["Undo tapped"] --> restore["restore the last snapshot"]
+  restore --> view
   fresh["New game tapped"] --> deal["generate(seed + 1)"]
   select --> view["view: board, pad, status"]
   write --> view
@@ -36,22 +39,23 @@ flowchart LR
 ```
 
 Cells carry a tone so each renderer can style them: `Strong` for givens,
-`Accent` for the selected cell, `Danger` for a digit that clashes.
+`Accent` for the selected cell, `Danger` for a digit that clashes, `Muted`
+for a cell that only holds notes.
 
 ## A generated puzzle
 
-Seed 1 always deals this board, with 36 givens and one solution:
+Seed 1 on Easy always deals this board, with 40 givens and one solution:
 
 ```text
 .2...96..
 1..5.294.
-3.4....57
+3.48...57
 2.1.95..6
-..3.2.5..
-9...6.812
+..312.5..
+9...64812
 51..47.6.
 ..62...94
-47.......
+47.6.....
 ```
 
 ## A test that plays the whole game
@@ -72,10 +76,43 @@ test "entering the solution wins the game" {
 
 It runs in milliseconds with no simulator.
 
-## Before it can ship
+## First release
 
-1. A grid component, so the board is a real 9 by 9 grid and not rows of buttons.
-2. Storage, so a game survives the app closing.
-3. Notes, undo and a difficulty choice.
-4. The Compose and SwiftUI renderers.
-5. Store assets: icon, screenshots, listing text, privacy details.
+The app is called Sudoku. Scope follows what a store puzzle app is expected to
+have on day one.
+
+### Play
+
+| Feature | State |
+|---|---|
+| Three difficulty levels: 40, 34 and 28 givens | done |
+| Every puzzle has exactly one solution | done |
+| Notes, cleared automatically when a digit is placed nearby | done |
+| Undo | done |
+| Clashing digits are flagged | done |
+| Given cells cannot be changed | done |
+| Game survives closing the app | needs storage (M4) |
+| Timer that pauses in the background | needs timers (M4) |
+| Statistics: games won, best times | needs storage (M4) |
+| Real 9 by 9 grid with box borders | needs a grid component |
+| Highlight the selected row, column, box and matching digits | not started |
+
+### Platform
+
+| Requirement | State |
+|---|---|
+| Native controls on both platforms | needs renderers (M2, M3) |
+| Screen reader labels for every cell | not started |
+| Dark mode and large text | needs renderers |
+| Works offline, no account | by design |
+| No ads, no tracking, no data collected | by design |
+
+### Store
+
+| Item | State |
+|---|---|
+| Icon and screenshots for each device size | not started |
+| Listing text, category, age rating | not started |
+| Privacy policy page and the stores' data forms | not started |
+| TestFlight and Play internal testing before release | not started |
+| Staged rollout on Google Play | not started |

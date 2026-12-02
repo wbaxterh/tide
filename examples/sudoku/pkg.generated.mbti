@@ -19,7 +19,7 @@ pub fn is_solved(Model) -> Bool
 
 pub fn is_unique(Array[Int32]) -> Bool
 
-pub fn new_game(Int32) -> Model
+pub fn new_game(Int32, difficulty? : Difficulty) -> Model
 
 pub fn solve(Array[Int32]) -> Array[Int32]?
 
@@ -31,18 +31,39 @@ pub fn view(Model) -> @tide.Node[Msg]
 
 // Types and methods
 #derive(Eq, @debug.Debug)
+pub(all) enum Difficulty {
+  Easy
+  Medium
+  Hard
+}
+pub fn Difficulty::clues(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Model {
   seed : Int32
+  difficulty : Difficulty
   puzzle : Array[Int32]
   cells : Array[Int32]
+  notes : Array[Int32]
   selected : Int32?
+  noting : Bool
+  history : Array[Snapshot]
 }
 
 pub(all) enum Msg {
   CellTapped(Int32)
   DigitTapped(Int32)
   EraseTapped
+  UndoTapped
+  NotesSwitched(Bool)
+  DifficultyTapped(Difficulty)
   NewGameTapped
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Snapshot {
+  cells : Array[Int32]
+  notes : Array[Int32]
 }
 
 // Type aliases

@@ -5,8 +5,8 @@ sidebar_label: PRD
 description: What Tide must do to beat React Native for agent-built mobile apps, and how that is measured.
 ---
 
-**Version 0.1, 2026-12-02. Draft, not ratified.** Targets marked *proposed*
-are starting numbers to argue with, not commitments.
+**Version 0.2, 2026-12-02.** The headline target, the benchmark models and
+the first release scope are decided. Targets still marked *proposed* are open.
 
 ## One sentence
 
@@ -32,8 +32,8 @@ tokens it needs in React Native, with no loss in quality.
 
 ## The benchmark that decides it
 
-One app spec, built twice by the same model in the same harness: once in Tide,
-once in Expo (React Native). The spec is the [Sudoku app](./sudoku).
+One app spec, built twice by each model: once in Tide, once in Expo (React
+Native). The spec is the [Sudoku app](./sudoku).
 
 ```mermaid
 flowchart LR
@@ -46,7 +46,14 @@ flowchart LR
 
 - **Start:** an empty repository plus the framework's primer.
 - **Done:** hidden acceptance tests pass and both store builds are accepted by a test track.
-- **Trials:** at least three per stack, medians compared.
+- **Models:** the current flagship coding model from each major vendor, plus
+  one open-weight model. The exact list is fixed on the day the benchmark runs
+  and recorded with the results.
+- **Harness:** each model runs in its own vendor's coding agent, since that is
+  how it is used in practice. The harness and version are recorded.
+- **Trials:** at least three per stack and model, medians compared.
+- **Verdict:** R1 must hold on a majority of the models, and results for every
+  model are published.
 - **Counted:** every input and output token, including the primer on every session.
 
 The design follows the published MoonBit versus Rust agent benchmark, where
@@ -59,7 +66,7 @@ target reading and retries, not syntax.
 
 | ID | Requirement | Target | Status |
 |---|---|---|---|
-| R1 | Total tokens to done, against the Expo median | at most 50% *(proposed)* | not measured |
+| R1 | Total tokens to done, against the Expo median | at most 50% | not measured |
 | R2 | Dollar cost to done, against the Expo median | at most 60% *(proposed)* | not measured |
 | R3 | Simulator or device launches needed to get logic and layout right | zero | met for logic; layout needs renderers |
 | R4 | Hidden acceptance tests passed | at least the Expo arm's rate | not measured |
@@ -122,9 +129,19 @@ The [verification page](./verification) lists the evidence for each.
 | The benchmark goes against Tide | the thesis is wrong | publish the result either way; R1 is the product |
 | Closed component set is too small | real apps need more | R14, and grow the set only with both renderers |
 
+## Decisions
+
+| Date | Decision |
+|---|---|
+| 2026-12-02 | R1 is half the tokens of the Expo median. |
+| 2026-12-02 | The benchmark runs on every popular coding model, not one. |
+| 2026-12-02 | The app is called Sudoku and ships under the maintainer's existing Apple and Google developer accounts. |
+| 2026-12-02 | The first release follows standard practice for a store puzzle app. The scope is on the [Sudoku page](./sudoku#first-release). |
+
 ## Open questions
 
-1. Is half the tokens the right bar for R1, or should it be stricter?
-2. Which model and harness run the benchmark?
-3. Store listing: app name, bundle identifier, and which developer accounts.
-4. Does Sudoku need hints, notes and a timer for store quality, or is the core loop enough for a first release?
+1. App Store names must be unique, and "Sudoku" alone is taken. The home screen
+   name can still be Sudoku. What is the store listing name?
+2. The bundle identifier and Android application ID. These are permanent once
+   published.
+3. Is 60% the right bar for dollar cost (R2)?
