@@ -1,0 +1,106 @@
+///|
+pub fn[Msg] column(
+  children : Array[Node[Msg]],
+  spacing~ : Double = 0,
+  key? : String,
+) -> Node[Msg] {
+  {
+    kind: Column,
+    key,
+    props: [("spacing", Num(spacing))],
+    handlers: [],
+    children,
+  }
+}
+
+///|
+pub fn[Msg] row(
+  children : Array[Node[Msg]],
+  spacing~ : Double = 0,
+  key? : String,
+) -> Node[Msg] {
+  {
+    kind: Row,
+    key,
+    props: [("spacing", Num(spacing))],
+    handlers: [],
+    children,
+  }
+}
+
+///|
+/// A vertically scrolling container.
+pub fn[Msg] list(children : Array[Node[Msg]], key? : String) -> Node[Msg] {
+  { kind: List, key, props: [], handlers: [], children, }
+}
+
+///|
+pub fn[Msg] text(content : String, key? : String) -> Node[Msg] {
+  {
+    kind: Text,
+    key,
+    props: [("text", Str(content))],
+    handlers: [],
+    children: [],
+  }
+}
+
+///|
+pub fn[Msg] button(label : String, on_tap~ : Msg, key? : String) -> Node[Msg] {
+  {
+    kind: Button,
+    key,
+    props: [("text", Str(label))],
+    handlers: [(Tap, Fire(on_tap))],
+    children: [],
+  }
+}
+
+///|
+pub fn[Msg] text_field(
+  value : String,
+  on_input~ : (String) -> Msg,
+  placeholder~ : String = "",
+  key? : String,
+) -> Node[Msg] {
+  {
+    kind: TextField,
+    key,
+    props: [("value", Str(value)), ("placeholder", Str(placeholder))],
+    handlers: [(Input, WithText(on_input))],
+    children: [],
+  }
+}
+
+///|
+pub fn[Msg] toggle(
+  label : String,
+  on~ : Bool,
+  on_switch~ : (Bool) -> Msg,
+  key? : String,
+) -> Node[Msg] {
+  {
+    kind: Toggle,
+    key,
+    props: [("text", Str(label)), ("on", Flag(on))],
+    handlers: [(Switch, WithFlag(on_switch))],
+    children: [],
+  }
+}
+
+///|
+/// `label` is required so every image has an accessibility description.
+pub fn[Msg] image(url : String, label~ : String, key? : String) -> Node[Msg] {
+  {
+    kind: Image,
+    key,
+    props: [("url", Str(url)), ("label", Str(label))],
+    handlers: [],
+    children: [],
+  }
+}
+
+///|
+pub fn[Msg] spacer() -> Node[Msg] {
+  { kind: Spacer, key: None, props: [], handlers: [], children: [], }
+}

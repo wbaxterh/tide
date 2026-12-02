@@ -1,0 +1,6 @@
+import {
+  "wbaxterh/tide",
+  "wbaxterh/tide/examples/todo",
+}
+
+pkgtype(kind: "executable")

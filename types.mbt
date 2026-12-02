@@ -1,0 +1,87 @@
+///|
+/// The closed set of things a screen can be made of.
+/// Adding a kind means adding it to both native renderers.
+#derive(Eq, Debug, ToJson)
+pub(all) enum Kind {
+  Column
+  Row
+  List
+  Text
+  Button
+  TextField
+  Toggle
+  Image
+  Spacer
+}
+
+///|
+#derive(Eq, Debug, ToJson)
+pub(all) enum Prop {
+  Str(String)
+  Num(Double)
+  Flag(Bool)
+}
+
+///|
+/// What a node can report back from the device.
+#derive(Eq, Debug, ToJson)
+pub(all) enum Event {
+  Tap
+  Input
+  Switch
+}
+
+///|
+/// The data that arrives with an event.
+#derive(Eq, Debug, ToJson)
+pub(all) enum Payload {
+  NoPayload
+  TextPayload(String)
+  FlagPayload(Bool)
+}
+
+///|
+/// How an event becomes a message for `update`.
+pub(all) enum Handler[Msg] {
+  Fire(Msg)
+  WithText((String) -> Msg)
+  WithFlag((Bool) -> Msg)
+}
+
+///|
+/// A view node as app code writes it. It carries closures, so it never
+/// leaves MoonBit. `lower` turns it into an `Element` for the renderer.
+pub(all) struct Node[Msg] {
+  kind : Kind
+  key : String?
+  props : Array[(String, Prop)]
+  handlers : Array[(Event, Handler[Msg])]
+  children : Array[Node[Msg]]
+}
+
+///|
+/// A view node as plain data. This is what gets diffed, snapshotted in
+/// tests, and sent to the SwiftUI and Compose renderers.
+#derive(Eq, Debug, ToJson)
+pub(all) struct Element {
+  kind : Kind
+  key : String?
+  props : Map[String, Prop]
+  events : Array[Event]
+  children : Array[Element]
+}
+
+///|
+pub fn[Msg] Node::lower(self : Node[Msg]) -> Element {
+  let props : Map[String, Prop] = Map([])
+  for p in self.props {
+    props[p.0] = p.1
+  }
+  {
+    kind: self.kind,
+    key: self.key,
+    props,
+    events: self.handlers.map(fn(h) { h.0 }),
+    children: self.children.map(fn(c) { c.lower() }),
+  }
+}

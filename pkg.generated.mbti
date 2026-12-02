@@ -1,0 +1,135 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "wbaxterh/tide"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn apply(Element, Array[Patch]) -> Element
+
+pub fn[Msg] button(String, on_tap~ : Msg, key? : String) -> Node[Msg]
+
+pub fn[Msg] column(Array[Node[Msg]], spacing? : Double, key? : String) -> Node[Msg]
+
+pub fn diff(Element, Element) -> Array[Patch]
+
+pub fn[Msg] image(String, label~ : String, key? : String) -> Node[Msg]
+
+pub fn[Msg] list(Array[Node[Msg]], key? : String) -> Node[Msg]
+
+pub fn[Msg] row(Array[Node[Msg]], spacing? : Double, key? : String) -> Node[Msg]
+
+pub fn[Msg] spacer() -> Node[Msg]
+
+pub fn[Msg] text(String, key? : String) -> Node[Msg]
+
+pub fn[Msg] text_field(String, on_input~ : (String) -> Msg, placeholder? : String, key? : String) -> Node[Msg]
+
+pub fn[Msg] toggle(String, on~ : Bool, on_switch~ : (Bool) -> Msg, key? : String) -> Node[Msg]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror DispatchError {
+  NoSuchNode(Array[Int32])
+  NotListening(Array[Int32], Event)
+  WrongPayload(Event, Payload)
+  NotFound(String)
+}
+
+// Types and methods
+pub(all) struct App[Model, Msg] {
+  init : Model
+  update : (Model, Msg) -> Model
+  view : (Model) -> Node[Msg]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Element {
+  kind : Kind
+  key : String?
+  props : Map[String, Prop]
+  events : Array[Event]
+  children : Array[Element]
+}
+pub fn Element::find(Self, (Self) -> Bool) -> Array[Int32]?
+pub fn Element::outline(Self) -> String
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum Event {
+  Tap
+  Input
+  Switch
+}
+
+pub(all) enum Handler[Msg] {
+  Fire(Msg)
+  WithText((String) -> Msg)
+  WithFlag((Bool) -> Msg)
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum Kind {
+  Column
+  Row
+  List
+  Text
+  Button
+  TextField
+  Toggle
+  Image
+  Spacer
+}
+
+pub(all) struct Node[Msg] {
+  kind : Kind
+  key : String?
+  props : Array[(String, Prop)]
+  handlers : Array[(Event, Handler[Msg])]
+  children : Array[Node[Msg]]
+}
+pub fn[Msg] Node::lower(Self[Msg]) -> Element
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum Patch {
+  Replace(path~ : Array[Int32], element~ : Element)
+  SetProp(path~ : Array[Int32], name~ : String, value~ : Prop)
+  RemoveProp(path~ : Array[Int32], name~ : String)
+  SetEvents(path~ : Array[Int32], events~ : Array[Event])
+  Insert(path~ : Array[Int32], index~ : Int32, element~ : Element)
+  Remove(path~ : Array[Int32], index~ : Int32)
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum Payload {
+  NoPayload
+  TextPayload(String)
+  FlagPayload(Bool)
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum Prop {
+  Str(String)
+  Num(Double)
+  Flag(Bool)
+}
+
+pub struct Runtime[Model, Msg] {
+  app : App[Model, Msg]
+  mut model : Model
+  mut node : Node[Msg]
+  mut element : Element
+}
+pub fn[Model, Msg] Runtime::dispatch(Self[Model, Msg], Array[Int32], Event, payload? : Payload) -> Array[Patch] raise DispatchError
+pub fn[Model, Msg] Runtime::element(Self[Model, Msg]) -> Element
+pub fn[Model, Msg] Runtime::model(Self[Model, Msg]) -> Model
+pub fn[Model, Msg] Runtime::send(Self[Model, Msg], Msg) -> Array[Patch]
+pub fn[Model, Msg] Runtime::start(App[Model, Msg]) -> Self[Model, Msg]
+pub fn[Model, Msg] Runtime::switch(Self[Model, Msg], String, Bool) -> Unit raise DispatchError
+pub fn[Model, Msg] Runtime::tap(Self[Model, Msg], String) -> Unit raise DispatchError
+pub fn[Model, Msg] Runtime::type_text(Self[Model, Msg], String, String) -> Unit raise DispatchError
+
+// Type aliases
+
+// Traits

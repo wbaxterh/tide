@@ -1,0 +1,27 @@
+name: gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned MoonBit toolchain
+        run: |
+          version="$(sed -n 's/^moonbit=//p' toolchain.lock)"
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$version"
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Gate
+        run: scripts/gate.sh
+
+      - name: Native target
+        run: moon test --target native
