@@ -329,7 +329,7 @@
       "done_when": "A tap reaches the node the user saw, never another.",
       "release": "0.1",
       "priority": "P0",
-      "state": "android",
+      "state": "done",
       "issue": 28
     },
     {
@@ -1279,7 +1279,7 @@
       "done_when": "Every cell announces its position, value and state.",
       "release": "0.1",
       "priority": "P0",
-      "state": "android",
+      "state": "done",
       "issue": 111
     },
     {

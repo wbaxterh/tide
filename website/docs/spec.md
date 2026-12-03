@@ -11,7 +11,7 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**125 features:** 9 done, 11 working on Android only,
+**125 features:** 11 done, 9 working on Android only,
 6 in the core only, 99 open.
 
 ## States
@@ -27,7 +27,7 @@ React Native's side.
 
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
-| 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 23 |
+| 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 21 |
 | 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 61 | 60 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
@@ -90,7 +90,7 @@ How the user's actions reach the app, and how the screen moves.
 
 | ID | Feature | React Native | Done when | Release | State | Issue |
 |---|---|---|---|---|---|---|
-| I-01 | Tap | onPress | A tap reaches the node the user saw, never another. | 0.1 P0 | Android | [#28](https://github.com/wbaxterh/tide/issues/28) |
+| I-01 | Tap | onPress | A tap reaches the node the user saw, never another. | 0.1 P0 | done | [#28](https://github.com/wbaxterh/tide/issues/28) |
 | I-02 | Text input events | onChangeText | Typing keeps cursor position and composition (IME) intact. | 0.2 P1 | core only | [#29](https://github.com/wbaxterh/tide/issues/29) |
 | I-03 | Value change | onValueChange | Toggles, sliders and pickers report their new value. | 0.1 P0 | Android | [#30](https://github.com/wbaxterh/tide/issues/30) |
 | I-04 | Long press and press states | onLongPress, onPressIn | Long press event; pressed and hovered visuals. | 0.2 P1 | open | [#31](https://github.com/wbaxterh/tide/issues/31) |
@@ -234,7 +234,7 @@ The first app in both stores.
 | S-01 | Board as a real grid with box borders |  | Nine by nine cells with thick lines between boxes. | 0.1 P0 | done | [#108](https://github.com/wbaxterh/tide/issues/108) |
 | S-02 | Highlight row, column, box and matching digits |  | Selecting a cell shows its peers and every equal digit. | 0.1 P0 | done | [#109](https://github.com/wbaxterh/tide/issues/109) |
 | S-03 | Timer and statistics |  | A timer that pauses in the background; games won and best times per level. | 0.1 P1 | open | [#110](https://github.com/wbaxterh/tide/issues/110) |
-| S-04 | Screen reader support |  | Every cell announces its position, value and state. | 0.1 P0 | Android | [#111](https://github.com/wbaxterh/tide/issues/111) |
+| S-04 | Screen reader support |  | Every cell announces its position, value and state. | 0.1 P0 | done | [#111](https://github.com/wbaxterh/tide/issues/111) |
 | S-05 | Store assets and listings |  | Icon, screenshots, description, privacy answers and age rating for both stores. | 0.1 P0 | open | [#112](https://github.com/wbaxterh/tide/issues/112) |
 | S-06 | Release to both stores |  | Sudoku by Huber Software is live on the App Store and Google Play after a staged rollout. | 0.1 P0 | open | [#113](https://github.com/wbaxterh/tide/issues/113) |
 

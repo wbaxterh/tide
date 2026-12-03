@@ -97,18 +97,38 @@ Scope follows what a store puzzle app is expected to have on day one.
 | Undo | done |
 | Clashing digits are flagged | done |
 | Given cells cannot be changed | done |
-| Game survives closing the app | done on Android; undo history is not kept |
-| Timer that pauses in the background | done on Android |
+| Game survives closing the app | done; undo history is not kept |
+| Timer that pauses in the background | done |
 | Statistics: games won, best times | not started |
-| Real 9 by 9 grid with separated boxes | done on Android |
-| Highlight the selected row, column, box and matching digits | done on Android |
+| Real 9 by 9 grid with separated boxes | done |
+| Highlight the selected row, column, box and matching digits | done |
+
+### Release builds
+
+```bash
+scripts/android-build.sh release
+```
+
+This makes a minified APK (2.4 MB, against 23 MB for debug) and a store bundle.
+CI runs the same device check on the release APK as on the debug one, so
+shrinking cannot quietly break the native bridge.
+
+The upload key is never in the repository. Set `TIDE_KEYSTORE`,
+`TIDE_KEYSTORE_PASSWORD` and `TIDE_KEY_ALIAS` to sign for the store. Without
+them the build is signed with the debug key and says so.
+
+| Build | State |
+|---|---|
+| Android release APK and bundle | built and checked in CI; store signing needs the upload key |
+| iOS Simulator build | built and checked in CI |
+| iOS signed archive | not started: needs a Mac and the developer account |
 
 ### Platform
 
 | Requirement | State |
 |---|---|
 | Native controls on both platforms | done on the Android emulator and the iOS Simulator |
-| Screen reader labels for every cell: position, value, given, clash, selected | done on Android |
+| Screen reader labels for every cell: position, value, given, clash, selected | done; the iOS UI test finds every control by them. No TalkBack or VoiceOver listening pass yet |
 | Dark mode and large text | Android follows the system theme; large text unchecked |
 | Works offline, no account | by design |
 | No ads, no tracking, no data collected | by design |

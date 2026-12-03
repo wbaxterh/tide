@@ -20,7 +20,7 @@ flowchart LR
 |---|---|---|
 | M0 Core library | done | view tree, diff, runtime, text snapshots |
 | M1 Sudoku logic, proofs, protocol model | done | 5 proof goals, Quint model in the gate |
-| M2 Compose renderer and Android build | debug build done | Sudoku runs on the Android 15 emulator; signed release bundle and a CI build remain |
+| M2 Compose renderer and Android build | done but for the upload key | Sudoku runs on the Android 15 emulator; CI builds and checks the debug and the minified release build; the store bundle needs the upload key |
 | M3 SwiftUI renderer and iOS build | Simulator build done | Sudoku runs in the iOS Simulator in CI; a physical device and a signed archive need a Mac |
 | M4 Effects: storage, timers, network | started | calls and streams work; Sudoku saves its game and runs a timer on Android; network not built |
 | M5 Benchmark against Expo | | decides requirements R1 to R4 |
@@ -46,8 +46,11 @@ flowchart LR
   the timer, and the saved game surviving the app being killed.
 - The preview is measured against both: within 1 dp of the Android emulator
   and of the iOS Simulator on Sudoku's first screen.
-- Not yet: a physical device on either platform, signed release builds, a
-  real finger on iOS (the CI check taps from inside the app).
+- An XCUITest presses the real buttons in the Simulator and checks the clock
+  stops in the background.
+- The minified Android release build passes the same device check as debug.
+- Not yet: a physical device on either platform, the store signing keys, a
+  signed iOS archive.
 
 | Android emulator | iOS Simulator |
 |---|---|

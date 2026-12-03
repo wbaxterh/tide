@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # Builds the Sudoku Android app: MoonBit core to C, C to a shared library
 # per ABI with the NDK, then the Kotlin shell with Gradle.
+# Usage: scripts/android-build.sh [release]
+# A release build is minified and makes an APK and a store bundle. It is signed
+# with the upload key named by TIDE_KEYSTORE, TIDE_KEYSTORE_PASSWORD and
+# TIDE_KEY_ALIAS, or with the debug key when those are not set.
 set -euo pipefail
+variant="${1:-debug}"
 cd "$(dirname "$0")/.."
 
 : "${ANDROID_NDK_HOME:?set ANDROID_NDK_HOME, or source your Android environment first}"
@@ -25,5 +30,14 @@ for pair in "arm64-v8a aarch64" "x86_64 x86_64"; do
   echo "built $out/libtide.so"
 done
 
-(cd android && ./gradlew --no-daemon assembleDebug)
-echo "apk: android/app/build/outputs/apk/debug/app-debug.apk"
+if [ "$variant" = release ]; then
+  (cd android && ./gradlew --no-daemon assembleRelease bundleRelease)
+  echo "apk: android/app/build/outputs/apk/release/app-release.apk"
+  echo "bundle: android/app/build/outputs/bundle/release/app-release.aab"
+  if [ -z "${TIDE_KEYSTORE:-}" ]; then
+    echo "signed with the debug key: fine for testing, not accepted by the store"
+  fi
+else
+  (cd android && ./gradlew --no-daemon assembleDebug)
+  echo "apk: android/app/build/outputs/apk/debug/app-debug.apk"
+fi

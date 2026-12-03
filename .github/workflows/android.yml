@@ -31,11 +31,20 @@ jobs:
         run: |
           export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_NDK_LATEST_HOME}"
           scripts/android-build.sh
+          scripts/android-build.sh release
 
       - uses: actions/upload-artifact@v4
         with:
           name: sudoku-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      # Signed with the debug key here. The store build is made with the upload key, off CI.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sudoku-release-unsigned-for-store
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
 
       - name: Let the runner use KVM
         run: |
@@ -53,3 +62,4 @@ jobs:
           script: |
             python3 scripts/android-check.py
             scripts/fidelity-check.sh
+            python3 scripts/android-check.py android/app/build/outputs/apk/release/app-release.apk
