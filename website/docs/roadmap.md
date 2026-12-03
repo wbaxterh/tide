@@ -39,6 +39,8 @@ flowchart LR
 - CI builds the APK on every push and drives it on an emulator: first screen,
   a tap, a timer that stops in the background, and the saved game surviving
   a force stop.
+- A [live preview](./preview) runs the same core as Wasm in the browser and
+  draws it in an iOS skin and an Android skin side by side.
 - Not yet: a physical device, a signed release bundle, anything on iOS.
 
 ![Sudoku running on the Android emulator](/img/sudoku-android.png)

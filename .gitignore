@@ -4,3 +4,5 @@ target/
 target
 .mooncakes/
 .moonagent/
+# Built by scripts/preview-build.sh
+website/static/preview/

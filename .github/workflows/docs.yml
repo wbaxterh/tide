@@ -3,9 +3,6 @@ name: docs
 on:
   push:
     branches: [main]
-    paths:
-      - "website/**"
-      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 permissions:
@@ -37,6 +34,14 @@ jobs:
 
       - name: Install the browser for build-time diagrams
         run: npx playwright install --with-deps chromium-headless-shell
+
+      - name: Build the live preview
+        working-directory: .
+        run: |
+          version="$(sed -n 's/^moonbit=//p' toolchain.lock)"
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$version"
+          export PATH="$HOME/.moon/bin:$PATH"
+          scripts/preview-build.sh website/static/preview
 
       - name: Build
         run: npm run build

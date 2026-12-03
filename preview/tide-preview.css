@@ -1,0 +1,174 @@
+/* Tide preview. A skin is a set of variables plus a few shape rules. */
+
+:root {
+  color-scheme: dark;
+  --page: #0b1026;
+  --ink: #e6e0ff;
+  --dim: #9b96c4;
+  --line: #2a2f55;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(1200px 600px at 50% -10%, #1c1f4d 0%, var(--page) 60%);
+  color: var(--ink);
+  font: 14px/1.4 Inter, "Segoe UI", system-ui, sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+header h1 { margin: 0 auto 0 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+header h1 span { color: var(--dim); font-weight: 400; }
+
+header button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+header button:hover { border-color: #8b6dff; }
+
+main { display: flex; justify-content: center; align-items: flex-start; gap: 56px; padding: 28px 20px 40px; }
+
+figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+figcaption { color: var(--dim); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* ---------- device frames ---------- */
+
+.phone {
+  position: relative;
+  zoom: var(--scale, 0.8);
+  background: #05060f;
+  box-shadow: 0 0 0 2px #2b2e44, 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.phone .display { position: absolute; overflow: hidden; background: var(--bg); color: var(--label); font-family: var(--font); }
+.phone .status { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; font-weight: 600; pointer-events: none; }
+.phone .app { position: absolute; left: 0; right: 0; overflow: auto; padding: 12px; }
+
+.phone.ios { width: 417px; height: 876px; border-radius: 66px; }
+.phone.ios .display { inset: 12px; border-radius: 54px; }
+.phone.ios .status { height: 54px; padding: 0 34px 0 46px; font-size: 16px; }
+.phone.ios .status::after { content: ""; position: absolute; left: 50%; top: 11px; width: 122px; height: 35px; margin-left: -61px; border-radius: 20px; background: #000; }
+.phone.ios .app { top: 59px; bottom: 34px; }
+.phone.ios .display::after { content: ""; position: absolute; left: 50%; bottom: 8px; width: 138px; height: 5px; margin-left: -69px; border-radius: 3px; background: var(--label); opacity: 0.9; }
+
+.phone.android { width: 428px; height: 931px; border-radius: 46px; }
+.phone.android .display { inset: 8px; border-radius: 38px; }
+.phone.android .status { height: 36px; padding: 0 22px; font-size: 14px; font-weight: 500; }
+.phone.android .status::after { content: ""; position: absolute; left: 50%; top: 11px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #05060f; }
+.phone.android .app { top: 36px; bottom: 24px; }
+.phone.android .display::after { content: ""; position: absolute; left: 50%; bottom: 9px; width: 108px; height: 4px; margin-left: -54px; border-radius: 2px; background: var(--label); opacity: 0.7; }
+
+/* ---------- skins ---------- */
+
+.phone.android {
+  --font: Roboto, "Segoe UI", system-ui, sans-serif;
+  --bg: #fef7ff; --label: #1d1b20; --muted: #49454f;
+  --accent: #5b4bdb; --on-accent: #ffffff;
+  --control: #efedf7; --tint: #e0dbff; --fill: #bdb2ff; --on-fill: #1a1446;
+  --danger-bg: #f9dedc; --danger: #410e0b; --danger-text: #b3261e;
+  --radius: 8px; --control-height: 40px; --body: 16px; --button: 15px; --title: 28px;
+}
+.dark .phone.android {
+  --bg: #0b1026; --label: #e6e0ff; --muted: #c9c6e8;
+  --accent: #a99bff; --on-accent: #0b1026;
+  --control: #1b2040; --tint: #2a2760; --fill: #453f99; --on-fill: #ffffff;
+  --danger-bg: #8c1d18; --danger: #f9dedc; --danger-text: #f2b8b5;
+}
+
+.phone.ios {
+  --font: -apple-system, "SF Pro Text", "Helvetica Neue", Inter, "Segoe UI", sans-serif;
+  --bg: #ffffff; --label: #000000; --muted: rgba(60, 60, 67, 0.6);
+  --accent: #5b4bdb; --on-accent: #ffffff;
+  --control: rgba(120, 120, 128, 0.12); --tint: rgba(91, 75, 219, 0.16); --fill: rgba(91, 75, 219, 0.38); --on-fill: #000000;
+  --danger-bg: rgba(255, 59, 48, 0.16); --danger: #d70015; --danger-text: #ff3b30;
+  --radius: 10px; --control-height: 38px; --body: 17px; --button: 17px; --title: 34px;
+}
+.dark .phone.ios {
+  --bg: #000000; --label: #ffffff; --muted: rgba(235, 235, 245, 0.6);
+  --accent: #a99bff; --on-accent: #000000;
+  --control: rgba(120, 120, 128, 0.24); --tint: rgba(169, 155, 255, 0.2); --fill: rgba(169, 155, 255, 0.45); --on-fill: #ffffff;
+  --danger-bg: rgba(255, 69, 58, 0.22); --danger: #ff6961; --danger-text: #ff453a;
+}
+
+/* ---------- components ---------- */
+
+.t-column { display: flex; flex-direction: column; }
+.t-column > * { width: 100%; }
+.t-row { display: flex; align-items: center; }
+.t-row > * { flex: 1 1 0; min-width: 0; }
+.t-list { display: flex; flex-direction: column; overflow-y: auto; }
+.t-grid { display: grid; }
+.t-grid > * { min-width: 0; }
+.t-grid.square > * { aspect-ratio: 1; min-height: 0; }
+.t-spacer { width: 8px; height: 8px; }
+.t-image { max-width: 100%; }
+.t-unknown { color: var(--danger-text); }
+
+.t-text { font-size: var(--body); color: var(--label); }
+.t-text.tone-strong { font-size: var(--title); font-weight: 700; letter-spacing: -0.01em; }
+.t-text.tone-muted { color: var(--muted); }
+.t-text.tone-accent { color: var(--accent); }
+.t-text.tone-danger { color: var(--danger-text); }
+
+.t-button {
+  min-height: var(--control-height);
+  padding: 2px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--label);
+  font: 400 var(--button) var(--font);
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.t-button:active { opacity: 0.6; }
+.t-button.tone-strong { font-weight: 700; }
+.t-button.tone-muted { font-size: 9px; color: var(--muted); }
+.t-button.shade-tint { background: var(--tint); }
+.t-button.shade-fill { background: var(--fill); color: var(--on-fill); }
+.t-button.tone-danger { background: var(--danger-bg); color: var(--danger); }
+.t-button.tone-accent { background: var(--accent); color: var(--on-accent); }
+.ios .t-button:not(.tone-accent):not(.tone-danger):not(.tone-strong):not([data-key^="cell-"]) { color: var(--accent); }
+
+.t-field {
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--label);
+  font: var(--body) var(--font);
+}
+.ios .t-field { border: 0; background: var(--control); }
+
+.t-toggle { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; cursor: pointer; }
+.t-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.t-switch { position: relative; display: block; transition: background 0.15s; }
+.t-switch::after { content: ""; position: absolute; border-radius: 50%; transition: all 0.15s; }
+
+.android .t-switch { width: 52px; height: 32px; border-radius: 16px; border: 2px solid #79747e; background: var(--control); }
+.android .t-switch::after { left: 6px; top: 6px; width: 16px; height: 16px; background: #79747e; }
+.android input:checked + .t-switch { border-color: var(--accent); background: var(--accent); }
+.android input:checked + .t-switch::after { left: 22px; top: 2px; width: 24px; height: 24px; background: var(--on-accent); }
+
+.ios .t-switch { width: 51px; height: 31px; border-radius: 16px; background: rgba(120, 120, 128, 0.16); }
+.ios .t-switch::after { left: 2px; top: 2px; width: 27px; height: 27px; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15); }
+.ios input:checked + .t-switch { background: #34c759; }
+.ios input:checked + .t-switch::after { left: 22px; }
+
+@media (max-width: 980px) { main { flex-direction: column; align-items: center; gap: 32px; } }

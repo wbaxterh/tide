@@ -874,12 +874,12 @@
     },
     {
       "id": "T-05",
-      "title": "Web preview, both platforms side by side",
+      "title": "Web preview: the real core in Wasm, both platforms side by side",
       "react_native": "Expo web, Snack",
       "done_when": "The Wasm core runs in a browser and draws the screen in an iOS skin and an Android skin next to each other. Prior art: [Dactyl's SwiftUI renderer in Wasm](https://x.com/rough__sea/status/2091755677974983025).",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "done",
       "issue": 83
     },
     {
@@ -961,6 +961,86 @@
       "priority": "P1",
       "state": "open",
       "issue": 91
+    },
+    {
+      "id": "T-14",
+      "title": "Preview fidelity",
+      "react_native": "none",
+      "done_when": "For every component, the preview's iOS and Android skins are compared with screenshots from the real simulator and emulator, and the difference stays inside a stated pixel budget in CI.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 118
+    },
+    {
+      "id": "T-15",
+      "title": "Preview devices and settings",
+      "react_native": "none",
+      "done_when": "Pick device models, orientation, light or dark, text size, locale and right-to-left; safe areas and system bars are drawn for each device.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 119
+    },
+    {
+      "id": "T-16",
+      "title": "Device features in the preview",
+      "react_native": "none",
+      "done_when": "Every native module has a browser-backed twin (storage, timers, network, camera, location, clipboard, share, sign-in), so an app that uses the phone runs unchanged in the preview.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 120
+    },
+    {
+      "id": "T-17",
+      "title": "Live reload in the preview",
+      "react_native": "none",
+      "done_when": "A saved change recompiles the core and redraws both skins in under one second, with the app's state kept.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 121
+    },
+    {
+      "id": "T-18",
+      "title": "Smooth interaction in the preview",
+      "react_native": "none",
+      "done_when": "Scrolling, gestures and animation in the preview hold the display's frame rate on a mid-range laptop.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 122
+    },
+    {
+      "id": "T-19",
+      "title": "Previews that can be shared and embedded",
+      "react_native": "none",
+      "done_when": "A preview builds to static files that run from any web host. Every example in the docs is a live preview.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 123
+    },
+    {
+      "id": "T-20",
+      "title": "Agents can drive the preview",
+      "react_native": "none",
+      "done_when": "One command runs a preview headless: tap by key, read the screen as text, and save a screenshot of each skin. An agent can check its work without an emulator.",
+      "release": "0.2",
+      "priority": "P0",
+      "state": "open",
+      "issue": 124
+    },
+    {
+      "id": "T-21",
+      "title": "Install on a phone from the preview",
+      "react_native": "none",
+      "done_when": "A QR code beside the preview installs the current build on an Android phone, and on an iPhone through TestFlight.",
+      "release": "0.3",
+      "priority": "P1",
+      "state": "open",
+      "issue": 125
     },
     {
       "id": "V-01",

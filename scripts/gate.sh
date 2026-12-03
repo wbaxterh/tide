@@ -42,4 +42,9 @@ fi
 scripts/native-smoke.sh
 python3 scripts/spec.py check
 
+# The browser renderer must rebuild the core's screen exactly.
+preview="$(mktemp -d)"
+scripts/preview-build.sh "$preview" >/dev/null
+node scripts/preview-check.mjs "$preview/app.wasm"
+
 echo "gate passed"

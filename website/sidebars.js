@@ -9,6 +9,7 @@ const sidebars = {
     'spec',
     'capabilities',
     'verification',
+    'preview',
     'sudoku',
     'roadmap',
     'brand',

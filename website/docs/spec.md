@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**117 features:** 1 done, 17 working on Android only,
-6 in the core only, 93 open.
+**125 features:** 2 done, 17 working on Android only,
+6 in the core only, 100 open.
 
 ## States
 
@@ -28,8 +28,8 @@ React Native's side.
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
 | 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 30 |
-| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 55 | 55 |
-| 0.3 | Device parity | Every device feature React Native apps commonly use. | 28 | 28 |
+| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 61 | 60 |
+| 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
 
 Priority within a release: **P0** blocks the release, **P1** is expected
@@ -173,7 +173,7 @@ What a developer or an agent uses to build, run and ship.
 | T-02 | The tide command | Expo CLI | tide new, tide run android, tide run ios and tide build, with no hand-edited native project. | 0.2 P0 | open | [#80](https://github.com/wbaxterh/tide/issues/80) |
 | T-03 | Native projects are generated | Expo prebuild | The Android and iOS projects are produced from one manifest (name, id, icons, permissions) and are not checked in. | 0.2 P0 | open | [#81](https://github.com/wbaxterh/tide/issues/81) |
 | T-04 | Hot reload | Fast Refresh | A saved change shows on the device in under two seconds with state kept. | 0.2 P0 | open | [#82](https://github.com/wbaxterh/tide/issues/82) |
-| T-05 | Web preview, both platforms side by side | Expo web, Snack | The Wasm core runs in a browser and draws the screen in an iOS skin and an Android skin next to each other. Prior art: [Dactyl's SwiftUI renderer in Wasm](https://x.com/rough__sea/status/2091755677974983025). | 0.2 P0 | open | [#83](https://github.com/wbaxterh/tide/issues/83) |
+| T-05 | Web preview: the real core in Wasm, both platforms side by side | Expo web, Snack | The Wasm core runs in a browser and draws the screen in an iOS skin and an Android skin next to each other. Prior art: [Dactyl's SwiftUI renderer in Wasm](https://x.com/rough__sea/status/2091755677974983025). | 0.2 P0 | done | [#83](https://github.com/wbaxterh/tide/issues/83) |
 | T-06 | Signed release builds | EAS Build | One command produces a signed Android bundle and a signed iOS archive. | 0.1 P0 | open | [#84](https://github.com/wbaxterh/tide/issues/84) |
 | T-07 | Android build in CI |  | Every push builds the APK and runs a scripted emulator check. | 0.1 P0 | done | [#85](https://github.com/wbaxterh/tide/issues/85) |
 | T-08 | Device UI tests | Detox, Maestro | The same key-based test script drives the core, the emulator and the simulator. | 0.2 P1 | open | [#86](https://github.com/wbaxterh/tide/issues/86) |
@@ -182,6 +182,14 @@ What a developer or an agent uses to build, run and ship.
 | T-11 | Over-the-air updates | EAS Update | A new core ships without a store release, within both stores' rules. | 1.0 P2 | open | [#89](https://github.com/wbaxterh/tide/issues/89) |
 | T-12 | Module kit | create-expo-module | A template, a guide and a naming rule so anyone can publish a native module as a package. | 0.2 P0 | open | [#90](https://github.com/wbaxterh/tide/issues/90) |
 | T-13 | Development on macOS, Linux and Windows |  | The documented setup works on all three; iOS builds need macOS. | 0.2 P1 | open | [#91](https://github.com/wbaxterh/tide/issues/91) |
+| T-14 | Preview fidelity |  | For every component, the preview's iOS and Android skins are compared with screenshots from the real simulator and emulator, and the difference stays inside a stated pixel budget in CI. | 0.2 P0 | open | [#118](https://github.com/wbaxterh/tide/issues/118) |
+| T-15 | Preview devices and settings |  | Pick device models, orientation, light or dark, text size, locale and right-to-left; safe areas and system bars are drawn for each device. | 0.2 P1 | open | [#119](https://github.com/wbaxterh/tide/issues/119) |
+| T-16 | Device features in the preview |  | Every native module has a browser-backed twin (storage, timers, network, camera, location, clipboard, share, sign-in), so an app that uses the phone runs unchanged in the preview. | 0.2 P0 | open | [#120](https://github.com/wbaxterh/tide/issues/120) |
+| T-17 | Live reload in the preview |  | A saved change recompiles the core and redraws both skins in under one second, with the app's state kept. | 0.2 P0 | open | [#121](https://github.com/wbaxterh/tide/issues/121) |
+| T-18 | Smooth interaction in the preview |  | Scrolling, gestures and animation in the preview hold the display's frame rate on a mid-range laptop. | 0.3 P1 | open | [#122](https://github.com/wbaxterh/tide/issues/122) |
+| T-19 | Previews that can be shared and embedded |  | A preview builds to static files that run from any web host. Every example in the docs is a live preview. | 0.2 P1 | open | [#123](https://github.com/wbaxterh/tide/issues/123) |
+| T-20 | Agents can drive the preview |  | One command runs a preview headless: tap by key, read the screen as text, and save a screenshot of each skin. An agent can check its work without an emulator. | 0.2 P0 | open | [#124](https://github.com/wbaxterh/tide/issues/124) |
+| T-21 | Install on a phone from the preview |  | A QR code beside the preview installs the current build on an Android phone, and on an iPhone through TestFlight. | 0.3 P1 | open | [#125](https://github.com/wbaxterh/tide/issues/125) |
 
 ## Verification and performance
 
