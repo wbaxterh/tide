@@ -1033,6 +1033,46 @@
       "issue": 98
     },
     {
+      "id": "V-08",
+      "title": "Model traces replayed against the runtime",
+      "react_native": "none",
+      "done_when": "Traces the Quint model produces are run through the MoonBit runtime in the gate, and the two must agree at every step. This ties the model to the code. Borrowed from Vibestack's replay stage.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "open",
+      "issue": 114
+    },
+    {
+      "id": "V-09",
+      "title": "Rules in plain English, locked and signed off",
+      "react_native": "none",
+      "done_when": "Each guarantee is one checkable sentence beside its model or proof. Every test names the rule or spec item it covers. A changed rule is recorded in a lock file and waits for a person to accept it. Borrowed from Vibestack.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 115
+    },
+    {
+      "id": "V-10",
+      "title": "Exploration testing",
+      "react_native": "none",
+      "done_when": "A bot takes long random walks through an app, in the core and on a device, and fails on any refused message, crash or broken rule. Borrowed from Vibestack's use of Bombadil.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "open",
+      "issue": 116
+    },
+    {
+      "id": "V-11",
+      "title": "Reachability checks on the model",
+      "react_native": "none",
+      "done_when": "The gate shows the model can reach the states its invariants talk about, so an invariant cannot pass by being vacuous.",
+      "release": "0.1",
+      "priority": "P1",
+      "state": "open",
+      "issue": 117
+    },
+    {
       "id": "G-01",
       "title": "Getting started in ten minutes",
       "react_native": "Expo docs",

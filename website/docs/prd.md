@@ -129,6 +129,18 @@ The [verification page](./verification) lists the evidence for each.
 | M5 | Benchmark against Expo | R1 to R4 | |
 | M6 | Sudoku in both stores | R13 | |
 
+## Related work
+
+| Project | What it does | What Tide takes from it |
+|---|---|---|
+| [Dactyl](https://x.com/rough__sea/status/2091755677974983025) | Closed product from the Deno team. Agents write SwiftUI; a SwiftUI renderer compiled to Wasm previews the app in the browser; the same code is mapped to Android. | The in-browser preview ([T-05](./spec)). Nothing to fork: no source is published. |
+| [Vibestack](https://vibestack.fun) | MIT-licensed. Web apps built from plain-English rules, each backed by a Quint model, with Dafny proofs of generated code. | Replaying model traces against the code (V-08), rules as locked sentences with sign-off (V-09), exploration testing (V-10), and "never weaken a rule to pass checks". |
+| [Selûne](./verification) | The verification conventions this repo started from. | One gate, pinned tools, and naming the strength of every claim. |
+
+The difference in bets: Dactyl keeps a large human language (SwiftUI) and
+translates it. Vibestack verifies web apps. Tide gives agents a small
+closed language for native apps and verifies the framework itself.
+
 ## Risks
 
 | Risk | Why it matters | Mitigation |

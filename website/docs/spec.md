@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**113 features:** 1 done, 17 working on Android only,
-6 in the core only, 89 open.
+**117 features:** 1 done, 17 working on Android only,
+6 in the core only, 93 open.
 
 ## States
 
@@ -27,8 +27,8 @@ React Native's side.
 
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
-| 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 29 | 28 |
-| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 53 | 53 |
+| 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 30 |
+| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 55 | 55 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 28 | 28 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
 
@@ -196,6 +196,10 @@ Evidence that the framework is correct and fast.
 | V-05 | Performance budgets |  | Cold start, frame time, memory and app size are measured in CI against stated budgets and against an Expo baseline. | 0.2 P0 | open | [#96](https://github.com/wbaxterh/tide/issues/96) |
 | V-06 | Binary bridge | JSI | Messages cross the bridge in a compact binary form when JSON is the measured bottleneck. | 0.3 P2 | open | [#97](https://github.com/wbaxterh/tide/issues/97) |
 | V-07 | Proved core invariants |  | Diff and apply round-trip is proved, not only tested, when the prover supports the types involved. | 1.0 P2 | open | [#98](https://github.com/wbaxterh/tide/issues/98) |
+| V-08 | Model traces replayed against the runtime |  | Traces the Quint model produces are run through the MoonBit runtime in the gate, and the two must agree at every step. This ties the model to the code. Borrowed from Vibestack's replay stage. | 0.1 P0 | open | [#114](https://github.com/wbaxterh/tide/issues/114) |
+| V-09 | Rules in plain English, locked and signed off |  | Each guarantee is one checkable sentence beside its model or proof. Every test names the rule or spec item it covers. A changed rule is recorded in a lock file and waits for a person to accept it. Borrowed from Vibestack. | 0.2 P1 | open | [#115](https://github.com/wbaxterh/tide/issues/115) |
+| V-10 | Exploration testing |  | A bot takes long random walks through an app, in the core and on a device, and fails on any refused message, crash or broken rule. Borrowed from Vibestack's use of Bombadil. | 0.2 P1 | open | [#116](https://github.com/wbaxterh/tide/issues/116) |
+| V-11 | Reachability checks on the model |  | The gate shows the model can reach the states its invariants talk about, so an invariant cannot pass by being vacuous. | 0.1 P1 | open | [#117](https://github.com/wbaxterh/tide/issues/117) |
 
 ## Adoption
 

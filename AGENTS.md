@@ -69,6 +69,11 @@ emulator must have shown it working.
 - **Do not weaken the contract tests.** `apply(prev, diff(prev, next)) ==
   next` in `tide_test.mbt` is what renderers rely on. Fix the code, not the
   test.
+- **Never weaken a check to make it pass.** That covers tests, proofs, the
+  model, the gate and the spec's "done when" lines. If a check is wrong, say
+  so and change it in its own commit with the reason.
+- **A test says what it covers.** Name the spec item or the guarantee in the
+  test's title or first comment.
 - **Do not weaken a proof or the model.** Never delete a `proof_ensure`,
   loosen a predicate, or use `proof_axiomatized` to get the gate green.
 - **Say how strong a check is.** Proved, simulated and tested are different
