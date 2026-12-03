@@ -22,13 +22,13 @@ flowchart LR
 | M1 Sudoku logic, proofs, protocol model | done | 5 proof goals, Quint model in the gate |
 | M2 Compose renderer and Android build | debug build done | Sudoku runs on the Android 15 emulator; signed release bundle and a CI build remain |
 | M3 SwiftUI renderer and iOS build | next | needs a Mac |
-| M4 Effects: storage, timers, network | started | calls to native modules work; Sudoku saves its game on Android |
+| M4 Effects: storage, timers, network | started | calls and streams work; Sudoku saves its game and runs a timer on Android; network not built |
 | M5 Benchmark against Expo | | decides requirements R1 to R4 |
 | M6 Sudoku in both stores | | |
 
 ## Today
 
-- 27 tests pass on the Wasm, JS and native targets.
+- 30 tests pass on the Wasm, JS and native targets.
 - An app can call native code by name and get the answer back as a message.
   Sudoku uses it to keep the game across a force stop, checked on the emulator.
 - The Sudoku core builds as a native library and is driven from C on Linux.
@@ -37,7 +37,8 @@ flowchart LR
 - Sudoku installs and plays on the Android 15 emulator (x86_64), drawn by a
   Jetpack Compose renderer. `scripts/android-build.sh` builds it.
 - CI builds the APK on every push and drives it on an emulator: first screen,
-  a tap, and the saved game surviving a force stop.
+  a tap, a timer that stops in the background, and the saved game surviving
+  a force stop.
 - Not yet: a physical device, a signed release bundle, anything on iOS.
 
 ![Sudoku running on the Android emulator](/img/sudoku-android.png)

@@ -469,7 +469,7 @@
       "done_when": "A module can send a stream of messages (sensor readings, lifecycle changes) until the app stops listening.",
       "release": "0.1",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 42
     },
     {
@@ -479,7 +479,7 @@
       "done_when": "One-shot and repeating timers that pause with the app.",
       "release": "0.1",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 43
     },
     {
@@ -489,7 +489,7 @@
       "done_when": "Foreground, background and termination arrive as messages.",
       "release": "0.1",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 44
     },
     {
@@ -876,9 +876,9 @@
       "id": "T-05",
       "title": "Web preview, both platforms side by side",
       "react_native": "Expo web, Snack",
-      "done_when": "The Wasm core runs in a browser and draws the screen in an iOS skin and an Android skin next to each other.",
+      "done_when": "The Wasm core runs in a browser and draws the screen in an iOS skin and an Android skin next to each other. Prior art: [Dactyl's SwiftUI renderer in Wasm](https://x.com/rough__sea/status/2091755677974983025).",
       "release": "0.2",
-      "priority": "P1",
+      "priority": "P0",
       "state": "open",
       "issue": 83
     },

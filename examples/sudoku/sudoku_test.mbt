@@ -254,3 +254,55 @@ test "selecting a cell tints its row, column and box and fills equal digits" {
   rt.tap("cell-80")
   assert_eq(rt.prop_of("cell-0", "shade"), "")
 }
+
+///|
+test "the clock ticks while the app is in front and stops in the background" {
+  let rt = @tide.Runtime::start(@sudoku.app, effects=@sudoku.effects)
+  assert_eq(rt.listening(), ["app.state", "clock.every"])
+  let (opened, closed) = rt.take_listens()
+  assert_eq(opened.map(fn(stream) { stream.name }), ["app.state", "clock.every"])
+  assert_eq(closed, [])
+  assert_eq(rt.read("clock"), "0:00")
+  rt.signal("clock.every", Json::null())
+  rt.signal("clock.every", Json::null())
+  assert_eq(rt.read("clock"), "0:02")
+  // Going to the background closes the clock stream. Nothing else has to.
+  rt.signal("app.state", "background")
+  assert_eq(rt.listening(), ["app.state"])
+  assert_eq(rt.take_listens().1.length(), 1)
+  // Leaving the front saves the game, with the time played.
+  let saved = rt.take_calls().filter(fn(call) { call.name == "storage.set" })
+  assert_eq(saved.length(), 1)
+  assert_true(saved[0].args.stringify().contains("\\\"seconds\\\":2"))
+  rt.signal("app.state", "active")
+  assert_eq(rt.listening(), ["app.state", "clock.every"])
+  assert_eq(rt.read("clock"), "0:02")
+}
+
+///|
+test "a stream event crosses the JSON bridge, and a late one is dropped" {
+  let rt = @tide.Runtime::start(@sudoku.app, effects=@sudoku.effects)
+  let frame = rt.first_frame()
+  assert_true(frame.contains("\"listen\":[{\"id\":1,\"name\":\"app.state\""))
+  assert_true(
+    frame.contains("{\"id\":2,\"name\":\"clock.every\",\"args\":{\"ms\":1000}"),
+  )
+  assert_true(rt.handle("{\"signal\":2,\"value\":null}").contains("0:01"))
+  let reply = rt.handle("{\"signal\":1,\"value\":\"background\"}")
+  assert_true(reply.contains("\"name\":\"storage.set\""))
+  assert_true(reply.has_suffix("\"unlisten\":[2]}"))
+  // The host had not heard yet and sends one more tick. Nothing happens.
+  inspect(
+    rt.handle("{\"signal\":2,\"value\":null}"),
+    content=(
+      #|{"version":2,"patches":[]}
+    ),
+  )
+}
+
+///|
+test "time reads as minutes and seconds" {
+  assert_eq(@sudoku.clock_text(0), "0:00")
+  assert_eq(@sudoku.clock_text(67), "1:07")
+  assert_eq(@sudoku.clock_text(3600), "60:00")
+}

@@ -20,6 +20,35 @@ pub fn[Model, Msg] Runtime::prop_of(
 }
 
 ///|
+/// Sends one event on the stream named `name`, as the phone would.
+pub fn[Model, Msg] Runtime::signal(
+  self : Runtime[Model, Msg],
+  name : String,
+  value : Json,
+) -> Unit raise DispatchError {
+  for id, entry in self.listeners {
+    if entry.0 == name {
+      self.signalled(id, value) |> ignore
+      return
+    }
+  }
+  raise NotFound(name)
+}
+
+///|
+/// The names of the streams the app is listening to right now.
+pub fn[Model, Msg] Runtime::listening(
+  self : Runtime[Model, Msg],
+) -> Array[String] {
+  let names = []
+  for _, entry in self.listeners {
+    names.push(entry.0)
+  }
+  names.sort()
+  names
+}
+
+///|
 /// Answers the oldest unanswered call named `name`, as the phone would.
 pub fn[Model, Msg] Runtime::answer(
   self : Runtime[Model, Msg],

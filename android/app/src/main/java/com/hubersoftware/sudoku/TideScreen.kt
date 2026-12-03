@@ -31,6 +31,7 @@ class TideScreen(private val modules: Map<String, TideModule> = emptyMap()) {
         private set
     private var version = 0
     private val main = Handler(Looper.getMainLooper())
+    private val streams = mutableMapOf<Int, () -> Unit>()
 
     fun start() {
         val frame = JSONObject(String(TideCore.firstFrame(), Charsets.UTF_8))
@@ -66,6 +67,24 @@ class TideScreen(private val modules: Map<String, TideModule> = emptyMap()) {
 
     /** Runs the calls the core asked for and sends each answer back as a message. */
     private fun runCalls(message: JSONObject) {
+        message.optJSONArray("listen")?.let { opened ->
+            for (i in 0 until opened.length()) {
+                val stream = opened.getJSONObject(i)
+                val id = stream.getInt("id")
+                val name = stream.getString("name")
+                try {
+                    val module = modules[name.substringBefore('.')] ?: error("no module for $name")
+                    streams[id] = module.listen(name.substringAfter('.'), stream.getJSONObject("args")) { value ->
+                        onMain { if (id in streams) exchange(JSONObject().put("signal", id).put("value", value)) }
+                    }
+                } catch (failure: Exception) {
+                    Log.w("Tide", "$name would not start", failure)
+                }
+            }
+        }
+        message.optJSONArray("unlisten")?.let { closed ->
+            for (i in 0 until closed.length()) streams.remove(closed.getInt(i))?.invoke()
+        }
         val calls = message.optJSONArray("calls") ?: return
         for (i in 0 until calls.length()) {
             val call = calls.getJSONObject(i)
@@ -76,7 +95,7 @@ class TideScreen(private val modules: Map<String, TideModule> = emptyMap()) {
             fun answer(result: JSONObject) {
                 if (!wantsReply || answered) return
                 answered = true
-                if (Looper.myLooper() == Looper.getMainLooper()) exchange(result) else main.post { exchange(result) }
+                onMain { exchange(result) }
             }
             try {
                 val module = modules[name.substringBefore('.')] ?: error("no module for $name")
@@ -88,6 +107,10 @@ class TideScreen(private val modules: Map<String, TideModule> = emptyMap()) {
                 answer(JSONObject().put("result", id).put("error", failure.message ?: failure.toString()))
             }
         }
+    }
+
+    private fun onMain(work: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) work() else main.post(work)
     }
 
     private fun apply(patch: JSONArray) {

@@ -2,8 +2,9 @@
 """Drives the Sudoku APK on a running emulator or device and fails loudly.
 
 It proves, on real Android: the MoonBit library loads, the first screen
-draws, a tap reaches the core and its patches are applied, and a call to a
-native module survives the process being killed.
+draws, a tap reaches the core and its patches are applied, a native stream
+starts and stops with the app, and a call to a native module survives the
+process being killed.
 
   scripts/android-check.py [path/to/app.apk]
 """
@@ -65,6 +66,12 @@ def tap(label):
     raise SystemExit(f"nothing on screen says {label!r}")
 
 
+def clock():
+    """The game clock on screen, in seconds."""
+    minutes, seconds = wait_for(lambda text: re.fullmatch(r"\d+:\d\d", text)).split(":")
+    return int(minutes) * 60 + int(seconds)
+
+
 def launch():
     adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
 
@@ -89,6 +96,23 @@ def main():
     tap("Hard")
     wait_for(lambda text: text == "53 to go")
     step("a tap reached the core and its patches were applied: 53 to go")
+
+    first = clock()
+    time.sleep(4)
+    running = clock()
+    if running < first + 2:
+        raise SystemExit(f"the clock should tick: {first}s then {running}s four seconds later")
+    step(f"a native timer streams into the core: {first}s then {running}s")
+
+    read_at = time.time()
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    time.sleep(8)
+    launch()
+    resumed = clock()
+    away = time.time() - read_at
+    if resumed - running > away - 5:
+        raise SystemExit(f"the clock should stop in the background: it gained {resumed - running}s in {away:.0f}s, 8 of them away")
+    step(f"the timer stopped in the background: it gained {resumed - running}s in {away:.0f}s, 8 of them away")
 
     adb("shell", "am", "force-stop", PACKAGE)
     launch()

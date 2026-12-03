@@ -27,12 +27,33 @@ pub fn[Msg] tell(name : String, args : Json) -> Call[Msg] {
 }
 
 ///|
+/// A stream of events from the phone: a timer, a sensor, the app going to
+/// the background. The host keeps sending until the app stops asking.
+pub(all) struct Sub[Msg] {
+  name : String
+  args : Json
+  on_event : (Json) -> Msg?
+}
+
+///|
+pub fn[Msg] listen(
+  name : String,
+  args : Json,
+  on_event~ : (Json) -> Msg?,
+) -> Sub[Msg] {
+  { name, args, on_event, }
+}
+
+///|
 /// When an app talks to the phone. `update` stays pure: `after` sees the
 /// model that `update` produced and the message that produced it, and
-/// returns the calls to make.
+/// returns the calls to make. `listen` says what the app wants to hear
+/// about in its current state: the runtime starts and stops the streams
+/// as that list changes, so nothing is left running by mistake.
 pub(all) struct Effects[Model, Msg] {
   at_start : Array[Call[Msg]]
   after : (Model, Msg) -> Array[Call[Msg]]
+  listen : (Model) -> Array[Sub[Msg]]
 }
 
 ///|

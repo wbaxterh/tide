@@ -116,6 +116,20 @@ A module is one small class per platform (`TideModule` on Android), so any
 API the platform language can call is reachable. Tests answer calls with
 `rt.answer("storage.get", Ok(...))`, with no phone involved.
 
+Streams work the same way for things that happen more than once. The app
+says what it wants to hear about in its current state:
+
+```moonbit
+listen: fn(model) {
+  if model.in_front { [@tide.listen("clock.every", { "ms": 1000 }, on_event=...)] } else { [] }
+}
+```
+
+The runtime compares that list after every message and tells the host which
+streams to start and stop, so a timer or sensor cannot be left running by
+mistake. Events arrive as `{"signal":2,"value":...}`. One that arrives after
+its stream was stopped is dropped.
+
 Two limits. Work that must happen every frame (gestures, animation, camera
 frames) belongs on the native side, not across this bridge. And a node
 drawn entirely by native code (a map, a camera preview) is not built yet.
@@ -123,6 +137,6 @@ drawn entirely by native code (a map, a camera preview) is not built yet.
 ## Known gaps
 
 - Children are diffed by position. There are no keyed moves yet.
-- Only one module exists: `storage`, on Android. No timers or network yet.
+- Three modules exist, on Android only: `storage`, `clock` and `app`. No network yet.
 - There are no native views: a node cannot hand its drawing to the host.
 - There is no navigation between screens.

@@ -40,11 +40,18 @@ private val Light = lightColorScheme(
 
 class MainActivity : ComponentActivity() {
     private lateinit var screen: TideScreen
+    private val app = AppModule()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        screen = TideScreen(mapOf("storage" to StorageModule(applicationContext)))
+        screen = TideScreen(
+            mapOf(
+                "storage" to StorageModule(applicationContext),
+                "clock" to ClockModule(),
+                "app" to app,
+            ),
+        )
         screen.start()
         setContent {
             MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light) {
@@ -53,5 +60,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        app.moved(inFront = true)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        app.moved(inFront = false)
     }
 }

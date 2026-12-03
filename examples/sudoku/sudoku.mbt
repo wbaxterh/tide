@@ -45,6 +45,10 @@ pub(all) struct Model {
   selected : Int32?
   noting : Bool
   history : Array[Snapshot]
+  /// Time played, in seconds.
+  seconds : Int32
+  /// False while the app is in the background, so the clock stops.
+  in_front : Bool
 }
 
 ///|
@@ -58,6 +62,10 @@ pub(all) enum Msg {
   NewGameTapped
   /// A saved game came back from the phone's storage.
   Restored(String)
+  /// One second of play passed.
+  Ticked
+  /// The app came to the front or went to the background.
+  AppMoved(in_front~ : Bool)
 }
 
 ///|
@@ -72,6 +80,8 @@ pub fn new_game(seed : Int32, difficulty~ : Difficulty = Easy) -> Model {
     selected: None,
     noting: false,
     history: [],
+    seconds: 0,
+    in_front: true,
   }
 }
 
@@ -85,6 +95,8 @@ pub fn update(model : Model, msg : Msg) -> Model {
     NotesSwitched(noting) => { ..model, noting, }
     DifficultyTapped(difficulty) => new_game(model.seed + 1, difficulty~)
     NewGameTapped => new_game(model.seed + 1, difficulty=model.difficulty)
+    Ticked => { ..model, seconds: model.seconds + 1, }
+    AppMoved(in_front~) => { ..model, in_front, }
     Restored(text) =>
       match restore(text) {
         Some(saved) => saved
@@ -173,6 +185,14 @@ fn status(model : Model) -> String {
   }
   let empty = model.cells.filter(fn(cell) { cell == 0 }).length()
   "\{empty} to go"
+}
+
+///|
+/// Minutes and seconds, like `4:07`.
+pub fn clock_text(seconds : Int32) -> String {
+  let rest = seconds % 60
+  let pad = if rest < 10 { "0" } else { "" }
+  "\{seconds / 60}:\{pad}\{rest}"
 }
 
 ///|
@@ -272,7 +292,10 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
       level(model, Medium),
       level(model, Hard),
     ]),
-    @tide.text(status(model), key="status"),
+    @tide.row([
+      @tide.text(status(model), key="status"),
+      @tide.text(clock_text(model.seconds), tone=Muted, key="clock"),
+    ]),
     @tide.grid(boxes, columns=3, spacing=8, key="board"),
     @tide.row(pad, key="pad"),
     @tide.row(spacing=8, [
@@ -300,6 +323,7 @@ pub fn save(model : Model) -> String {
     "difficulty": ToJson::to_json(model.difficulty.name()),
     "cells": ToJson::to_json(model.cells),
     "notes": ToJson::to_json(model.notes),
+    "seconds": ToJson::to_json(model.seconds),
   }
   saved.stringify()
 }
@@ -325,7 +349,11 @@ pub fn restore(text : String) -> Model? {
       return None
     }
   }
-  Some({ ..fresh, cells, notes, })
+  let seconds = match fields.get("seconds") {
+    Some(Number(n, ..)) if n >= 0 => n.to_int()
+    _ => 0
+  }
+  Some({ ..fresh, cells, notes, seconds, })
 }
 
 ///|
@@ -343,7 +371,10 @@ fn board_of(json : Json?, most : Int32) -> Array[Int32]? {
 }
 
 ///|
-/// Loads the saved game at launch and saves after every change to the board.
+/// Loads the saved game at launch and saves after every change to the
+/// board, every ten seconds of play, and when the app leaves the front.
+/// The clock ticks only while there is a game to play and the app is in
+/// front: when either stops being true the stream is closed for us.
 pub let effects : @tide.Effects[Model, Msg] = {
   at_start: [
     @tide.call("storage.get", { "key": "game" }, reply=fn(result) {
@@ -355,7 +386,11 @@ pub let effects : @tide.Effects[Model, Msg] = {
   ],
   after: fn(model, msg) {
     match msg {
-      Restored(_) | CellTapped(_) | NotesSwitched(_) => []
+      Restored(_)
+      | CellTapped(_)
+      | NotesSwitched(_)
+      | AppMoved(in_front=true) => []
+      Ticked if model.seconds % 10 != 0 => []
       _ =>
         [
           @tide.tell("storage.set", {
@@ -364,6 +399,21 @@ pub let effects : @tide.Effects[Model, Msg] = {
           }),
         ]
     }
+  },
+  listen: fn(model) {
+    let subs = [
+      @tide.listen("app.state", {}, on_event=fn(state) {
+        Some(AppMoved(in_front=state is String("active")))
+      }),
+    ]
+    if model.in_front && !is_solved(model) {
+      subs.push(
+        @tide.listen("clock.every", { "ms": 1000 }, on_event=fn(_) {
+          Some(Ticked)
+        }),
+      )
+    }
+    subs
   },
 }
 

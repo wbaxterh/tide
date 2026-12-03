@@ -17,6 +17,9 @@ pub struct Runtime[Model, Msg] {
   effects : Effects[Model, Msg]?
   waiting : Map[Int32, (String, (Result[Json, String]) -> Msg?)]
   outbox : Array[Request]
+  listeners : Map[Int32, (String, String, (Json) -> Msg?)]
+  opened : Array[Request]
+  closed : Array[Int32]
   mut next_call : Int32
 }
 
@@ -47,11 +50,15 @@ pub fn[Model, Msg] Runtime::start(
     effects,
     waiting: Map([]),
     outbox: [],
+    listeners: Map([]),
+    opened: [],
+    closed: [],
     next_call: 0,
   }
   if effects is Some(effects) {
     runtime.queue(effects.at_start)
   }
+  runtime.sync_listeners()
   runtime
 }
 
@@ -72,6 +79,67 @@ fn[Model, Msg] Runtime::queue(
       args: call.args,
       wants_reply: call.reply is Some(_),
     })
+  }
+}
+
+///|
+/// Starts the streams the app now wants and stops the ones it no longer
+/// does. A stream is the same stream while its name and args are the same.
+fn[Model, Msg] Runtime::sync_listeners(self : Runtime[Model, Msg]) -> Unit {
+  guard self.effects is Some(effects) else { return }
+  let unwanted : Map[String, Int32] = Map([])
+  for id, entry in self.listeners {
+    unwanted.set(entry.1, id)
+  }
+  for sub in (effects.listen)(self.model) {
+    let key = "\{sub.name} \{sub.args.stringify()}"
+    match unwanted.get(key) {
+      Some(id) => {
+        self.listeners.set(id, (sub.name, key, sub.on_event))
+        unwanted.remove(key)
+      }
+      None => {
+        let id = self.next_call
+        self.next_call = id + 1
+        self.listeners.set(id, (sub.name, key, sub.on_event))
+        self.opened.push({
+          id,
+          name: sub.name,
+          args: sub.args,
+          wants_reply: false,
+        })
+      }
+    }
+  }
+  for _, id in unwanted {
+    self.listeners.remove(id)
+    self.closed.push(id)
+  }
+}
+
+///|
+/// The streams to start and the ids of streams to stop, since last asked.
+pub fn[Model, Msg] Runtime::take_listens(
+  self : Runtime[Model, Msg],
+) -> (Array[Request], Array[Int32]) {
+  let result = (self.opened.copy(), self.closed.copy())
+  self.opened.clear()
+  self.closed.clear()
+  result
+}
+
+///|
+/// Delivers one event from a stream. An event for a stream the app has
+/// already stopped is dropped: the host may not have heard yet.
+pub fn[Model, Msg] Runtime::signalled(
+  self : Runtime[Model, Msg],
+  id : Int32,
+  value : Json,
+) -> Array[Patch] {
+  guard self.listeners.get(id) is Some((_, _, on_event)) else { return [] }
+  match on_event(value) {
+    Some(msg) => self.send(msg)
+    None => []
   }
 }
 
@@ -130,6 +198,7 @@ pub fn[Model, Msg] Runtime::send(
   if self.effects is Some(effects) {
     self.queue((effects.after)(self.model, msg))
   }
+  self.sync_listeners()
   let node = (self.app.view)(self.model)
   let element = node.lower()
   let patches = diff(self.element, element)

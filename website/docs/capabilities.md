@@ -22,7 +22,7 @@ The work list behind this page, one issue per feature, is the
 | Components | 14 | 0 | 4 | 5 | 5 |
 | Layout and style | 6 | 0 | 2 | 0 | 4 |
 | Interaction | 6 | 0 | 2 | 1 | 3 |
-| Platform APIs | 14 | 0 | 1 | 0 | 13 |
+| Platform APIs | 14 | 0 | 3 | 0 | 11 |
 | Device features | 12 | 0 | 1 | 0 | 11 |
 
 Nothing is **done** until both renderers draw it. The Compose renderer also
@@ -79,8 +79,8 @@ platform for something and get a message back.
 | React Native | State |
 |---|---|
 | `fetch`, `WebSocket` | planned (M4) |
-| Timers | planned (M4) |
-| `AppState` (foreground, background) | planned (M4) |
+| Timers | Android: `clock.every`, `clock.after` |
+| `AppState` (foreground, background) | Android: `app.state` |
 | `Alert`, `ActionSheetIOS` | none |
 | `Appearance` (light or dark) | none |
 | `Dimensions`, `PixelRatio` | none |

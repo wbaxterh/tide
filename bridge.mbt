@@ -19,8 +19,12 @@ pub fn[Model, Msg] Runtime::first_frame(self : Runtime[Model, Msg]) -> String {
 ///
 /// Reply: `{"version":1,"patches":[...]}`, or `{"version":1,"error":"..."}`
 /// when the message was refused. The renderer keeps its screen on an error.
-/// Either reply may carry `"calls":[{"id":3,"name":"storage.get",
-/// "args":{...},"reply":true}]` for the host to run.
+/// An event from a stream: `{"signal":4,"value":<json>}`.
+///
+/// Any reply may carry `"calls":[{"id":3,"name":"storage.get",
+/// "args":{...},"reply":true}]` for the host to run, `"listen":[...]` in
+/// the same shape for streams to start, and `"unlisten":[4]` for streams
+/// to stop.
 pub fn[Model, Msg] Runtime::handle(
   self : Runtime[Model, Msg],
   request : String,
@@ -30,6 +34,7 @@ pub fn[Model, Msg] Runtime::handle(
       Acted(version~, path~, event~, payload~) =>
         self.dispatch(path, event, version~, payload~)
       Answered(id, result) => self.resolve(id, result)
+      Signalled(id, value) => self.signalled(id, value)
     }
     {
       "version": ToJson::to_json(self.version),
@@ -53,6 +58,13 @@ fn[Model, Msg] Runtime::message(
   let calls = self.take_calls()
   if calls.length() > 0 {
     fields["calls"] = ToJson::to_json(calls)
+  }
+  let (opened, closed) = self.take_listens()
+  if opened.length() > 0 {
+    fields["listen"] = ToJson::to_json(opened)
+  }
+  if closed.length() > 0 {
+    fields["unlisten"] = ToJson::to_json(closed)
   }
   Json::object(fields).stringify()
 }
@@ -79,6 +91,7 @@ priv enum Incoming {
     payload~ : Payload,
   )
   Answered(Int32, Result[Json, String])
+  Signalled(Int32, Json)
 }
 
 ///|
@@ -94,6 +107,9 @@ fn parse_request(request : String) -> Incoming raise DispatchError {
       (Some(value), _) => Answered(id.to_int(), Ok(value))
       _ => raise BadRequest("result needs ok or error")
     }
+  }
+  if fields.get("signal") is Some(Number(id, ..)) {
+    return Signalled(id.to_int(), fields.get("value").unwrap_or(Json::null()))
   }
   let version = match fields.get("version") {
     Some(Number(n, ..)) => n.to_int()

@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**113 features:** 1 done, 14 working on Android only,
-6 in the core only, 92 open.
+**113 features:** 1 done, 17 working on Android only,
+6 in the core only, 89 open.
 
 ## States
 
@@ -118,9 +118,9 @@ What the operating system offers every app. Reached through calls.
 | ID | Feature | React Native | Done when | Release | State | Issue |
 |---|---|---|---|---|---|---|
 | P-01 | Calls to native modules | Turbo Modules | An app calls native code by name and gets the answer as a message. One class per platform. | 0.1 P0 | Android | [#41](https://github.com/wbaxterh/tide/issues/41) |
-| P-02 | Subscriptions | NativeEventEmitter | A module can send a stream of messages (sensor readings, lifecycle changes) until the app stops listening. | 0.1 P0 | open | [#42](https://github.com/wbaxterh/tide/issues/42) |
-| P-03 | Timers | setTimeout, setInterval | One-shot and repeating timers that pause with the app. | 0.1 P0 | open | [#43](https://github.com/wbaxterh/tide/issues/43) |
-| P-04 | App lifecycle | AppState | Foreground, background and termination arrive as messages. | 0.1 P0 | open | [#44](https://github.com/wbaxterh/tide/issues/44) |
+| P-02 | Subscriptions | NativeEventEmitter | A module can send a stream of messages (sensor readings, lifecycle changes) until the app stops listening. | 0.1 P0 | Android | [#42](https://github.com/wbaxterh/tide/issues/42) |
+| P-03 | Timers | setTimeout, setInterval | One-shot and repeating timers that pause with the app. | 0.1 P0 | Android | [#43](https://github.com/wbaxterh/tide/issues/43) |
+| P-04 | App lifecycle | AppState | Foreground, background and termination arrive as messages. | 0.1 P0 | Android | [#44](https://github.com/wbaxterh/tide/issues/44) |
 | P-05 | HTTP | fetch | Requests with headers, bodies, timeouts and cancellation; JSON and bytes. | 0.2 P0 | open | [#45](https://github.com/wbaxterh/tide/issues/45) |
 | P-06 | WebSocket | WebSocket | Open, send, receive and close as messages. | 0.2 P1 | open | [#46](https://github.com/wbaxterh/tide/issues/46) |
 | P-07 | Appearance | Appearance | Light or dark, and changes to it. | 0.1 P1 | open | [#47](https://github.com/wbaxterh/tide/issues/47) |
@@ -173,7 +173,7 @@ What a developer or an agent uses to build, run and ship.
 | T-02 | The tide command | Expo CLI | tide new, tide run android, tide run ios and tide build, with no hand-edited native project. | 0.2 P0 | open | [#80](https://github.com/wbaxterh/tide/issues/80) |
 | T-03 | Native projects are generated | Expo prebuild | The Android and iOS projects are produced from one manifest (name, id, icons, permissions) and are not checked in. | 0.2 P0 | open | [#81](https://github.com/wbaxterh/tide/issues/81) |
 | T-04 | Hot reload | Fast Refresh | A saved change shows on the device in under two seconds with state kept. | 0.2 P0 | open | [#82](https://github.com/wbaxterh/tide/issues/82) |
-| T-05 | Web preview, both platforms side by side | Expo web, Snack | The Wasm core runs in a browser and draws the screen in an iOS skin and an Android skin next to each other. | 0.2 P1 | open | [#83](https://github.com/wbaxterh/tide/issues/83) |
+| T-05 | Web preview, both platforms side by side | Expo web, Snack | The Wasm core runs in a browser and draws the screen in an iOS skin and an Android skin next to each other. Prior art: [Dactyl's SwiftUI renderer in Wasm](https://x.com/rough__sea/status/2091755677974983025). | 0.2 P0 | open | [#83](https://github.com/wbaxterh/tide/issues/83) |
 | T-06 | Signed release builds | EAS Build | One command produces a signed Android bundle and a signed iOS archive. | 0.1 P0 | open | [#84](https://github.com/wbaxterh/tide/issues/84) |
 | T-07 | Android build in CI |  | Every push builds the APK and runs a scripted emulator check. | 0.1 P0 | done | [#85](https://github.com/wbaxterh/tide/issues/85) |
 | T-08 | Device UI tests | Detox, Maestro | The same key-based test script drives the core, the emulator and the simulator. | 0.2 P1 | open | [#86](https://github.com/wbaxterh/tide/issues/86) |

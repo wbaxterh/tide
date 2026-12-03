@@ -70,7 +70,7 @@ guards against is not evidence.
   stay under 81, so this does not bite here.
 - **The model is simulated, not exhaustively checked.** Exhaustive checking
   needs Apalache and a JVM, which the gate does not install yet.
-- **Calls are not in the model.** The Quint model covers events and patches
+- **Calls and streams are not in the model.** The Quint model covers events and patches
   only. Calls to native modules and their answers are tested, not modeled.
 - **The model is not tied to the code.** Nothing proves the MoonBit runtime
   implements the Quint protocol; a unit test covers the `Stale` path.

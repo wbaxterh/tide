@@ -98,7 +98,7 @@ Scope follows what a store puzzle app is expected to have on day one.
 | Clashing digits are flagged | done |
 | Given cells cannot be changed | done |
 | Game survives closing the app | done on Android; undo history is not kept |
-| Timer that pauses in the background | needs timers (M4) |
+| Timer that pauses in the background | done on Android |
 | Statistics: games won, best times | not started |
 | Real 9 by 9 grid with separated boxes | done on Android |
 | Highlight the selected row, column, box and matching digits | done on Android |
