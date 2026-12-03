@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -58,6 +59,26 @@ private fun Render(node: TideNode, path: List<Int>, screen: TideScreen, modifier
             }
         }
 
+        "Grid" -> {
+            val columns = node.number("columns").toInt().coerceAtLeast(1)
+            val gap = node.number("spacing").dp
+            val cell = if (node.flag("square")) Modifier.aspectRatio(1f) else Modifier
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
+                for (first in 0 until node.children.size step columns) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        for (offset in 0 until columns) {
+                            val index = first + offset
+                            if (index < node.children.size) {
+                                Render(node.children[index], path + index, screen, Modifier.weight(1f).then(cell))
+                            } else {
+                                Spacer(Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         "Text" -> {
             val tone = node.text("tone")
             Text(
@@ -104,17 +125,19 @@ private fun Render(node: TideNode, path: List<Int>, screen: TideScreen, modifier
 private fun TideButton(node: TideNode, modifier: Modifier, onTap: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val tone = node.text("tone")
-    val (container: Color, content: Color) = when (tone) {
-        "accent" -> scheme.primary to scheme.onPrimary
-        "danger" -> scheme.errorContainer to scheme.onErrorContainer
-        "strong" -> scheme.secondaryContainer to scheme.onSecondaryContainer
-        else -> scheme.surfaceVariant to scheme.onSurfaceVariant
+    val shade = node.text("shade")
+    val (container: Color, content: Color) = when {
+        tone == "accent" -> scheme.primary to scheme.onPrimary
+        tone == "danger" -> scheme.errorContainer to scheme.onErrorContainer
+        shade == "fill" -> scheme.tertiaryContainer to scheme.onTertiaryContainer
+        shade == "tint" -> scheme.secondaryContainer to scheme.onSecondaryContainer
+        else -> scheme.surfaceVariant to scheme.onSurface
     }
     Button(
         onClick = onTap,
         modifier = modifier.heightIn(min = 40.dp),
         shape = RoundedCornerShape(8.dp),
-        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 6.dp),
+        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp),
         colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
     ) {
         Text(

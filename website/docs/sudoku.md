@@ -100,8 +100,8 @@ Scope follows what a store puzzle app is expected to have on day one.
 | Game survives closing the app | done on Android; undo history is not kept |
 | Timer that pauses in the background | needs timers (M4) |
 | Statistics: games won, best times | not started |
-| Real 9 by 9 grid with box borders | needs a grid component |
-| Highlight the selected row, column, box and matching digits | not started |
+| Real 9 by 9 grid with separated boxes | done on Android |
+| Highlight the selected row, column, box and matching digits | done on Android |
 
 ### Platform
 

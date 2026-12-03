@@ -42,6 +42,7 @@ nobody has seen them work. `image` shows its label only: there is no loader.
 | `Pressable`, `Button` | `button` | Android |
 | `Switch` | `toggle` | Android |
 | spacing views | `spacer` | core only |
+| grid (no React Native equivalent) | `grid` | Android |
 | `Modal` | | none |
 | `ActivityIndicator` | | none |
 | `RefreshControl` | | none |

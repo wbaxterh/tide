@@ -49,10 +49,10 @@ Every feature is a row in `spec/features.json` and a GitHub issue. Before
 starting, find the row. Work nobody listed gets a row and an issue first
 (`scripts/spec.py issues` opens it). When a change moves a feature forward:
 
-1. tick the boxes in the issue that are now true,
-2. change the row's `state` (`open`, `core`, `android`, `done`),
-3. run `scripts/spec.py page`,
-4. put `Refs #N` in the commit, or `Closes #N` only when every box is ticked.
+1. change the row's `state` (`open`, `core`, `android`, `done`),
+2. run `scripts/spec.py page`,
+3. run `scripts/spec.py sync ID` to rewrite the issue's checklist,
+4. put `Refs #N` in the commit, or `Closes #N` only when the state is `done`.
 
 `done` means both platforms. Never mark a state from code alone: a device or
 emulator must have shown it working.

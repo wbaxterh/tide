@@ -1,4 +1,25 @@
 ///|
+/// A text prop of the node with this key, or "" when it is not set.
+pub fn[Model, Msg] Runtime::prop_of(
+  self : Runtime[Model, Msg],
+  key : String,
+  name : String,
+) -> String raise DispatchError {
+  let path = match self.element.find(fn(el) { el.key == Some(key) }) {
+    Some(path) => path
+    None => raise NotFound(key)
+  }
+  let mut el = self.element
+  for i in path {
+    el = el.children[i]
+  }
+  match el.props.get(name) {
+    Some(Str(value)) => value
+    _ => ""
+  }
+}
+
+///|
 /// Answers the oldest unanswered call named `name`, as the phone would.
 pub fn[Model, Msg] Runtime::answer(
   self : Runtime[Model, Msg],
@@ -62,6 +83,7 @@ fn kind_name(kind : Kind) -> String {
     Column => "Column"
     Row => "Row"
     List => "List"
+    Grid => "Grid"
     Text => "Text"
     Button => "Button"
     TextField => "TextField"

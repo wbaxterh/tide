@@ -206,7 +206,28 @@ fn cell(model : Model, index : Int32) -> @tide.Node[Msg] {
   } else {
     Plain
   }
-  @tide.button(label, on_tap=CellTapped(index), tone~, key="cell-\{index}")
+  @tide.button(
+    label,
+    on_tap=CellTapped(index),
+    tone~,
+    shade=shade(model, index),
+    key="cell-\{index}",
+  )
+}
+
+///|
+/// Marks what relates to the selected cell: its row, column and box are
+/// tinted, and every cell holding the same digit is filled.
+fn shade(model : Model, index : Int32) -> @tide.Shade {
+  guard model.selected is Some(selected) && selected != index else { Flat }
+  let digit = model.cells[selected]
+  if digit != 0 && model.cells[index] == digit {
+    Fill
+  } else if peers(selected).contains(index) {
+    Tint
+  } else {
+    Flat
+  }
 }
 
 ///|
@@ -226,8 +247,15 @@ fn level(model : Model, difficulty : Difficulty) -> @tide.Node[Msg] {
 
 ///|
 pub fn view(model : Model) -> @tide.Node[Msg] {
-  let rows = Array::makei(9, fn(r) {
-    @tide.row(Array::makei(9, fn(c) { cell(model, r * 9 + c) }))
+  let boxes = Array::makei(9, fn(b) {
+    @tide.grid(
+      Array::makei(9, fn(i) {
+        cell(model, (b / 3 * 3 + i / 3) * 9 + b % 3 * 3 + i % 3)
+      }),
+      columns=3,
+      spacing=2,
+      square=true,
+    )
   })
   let pad = Array::makei(9, fn(i) {
     let digit = i + 1
@@ -245,7 +273,7 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
       level(model, Hard),
     ]),
     @tide.text(status(model), key="status"),
-    @tide.column(rows, key="board"),
+    @tide.grid(boxes, columns=3, spacing=8, key="board"),
     @tide.row(pad, key="pad"),
     @tide.row(spacing=8, [
       @tide.toggle(

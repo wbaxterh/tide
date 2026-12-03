@@ -219,3 +219,38 @@ test "an answer is delivered once, over the JSON bridge" {
     ),
   )
 }
+
+///|
+test "the board is nine boxes of nine cells, in reading order" {
+  let rt = @tide.Runtime::start(@sudoku.app)
+  let board = rt.element().children[3]
+  assert_eq(board.key, Some("board"))
+  assert_eq(board.children.length(), 9)
+  // The middle box starts at row 3, column 3, which is cell 30.
+  let middle = board.children[4]
+  assert_eq(middle.props.get("columns"), Some(Num(3)))
+  assert_eq(middle.props.get("square"), Some(Flag(true)))
+  assert_eq(middle.children.map(fn(cell) { cell.key.unwrap() }), [
+    "cell-30", "cell-31", "cell-32", "cell-39", "cell-40", "cell-41", "cell-48",
+    "cell-49", "cell-50",
+  ])
+}
+
+///|
+test "selecting a cell tints its row, column and box and fills equal digits" {
+  let rt = @tide.Runtime::start(@sudoku.app)
+  // Seed 1 on Easy has a 2 at cell 1 and another at cell 14.
+  assert_eq(rt.read("cell-1"), "2")
+  assert_eq(rt.read("cell-14"), "2")
+  assert_eq(rt.prop_of("cell-14", "shade"), "")
+  rt.tap("cell-1")
+  assert_eq(rt.tone_of("cell-1"), "accent")
+  assert_eq(rt.prop_of("cell-1", "shade"), "")
+  assert_eq(rt.prop_of("cell-0", "shade"), "tint") // same row
+  assert_eq(rt.prop_of("cell-73", "shade"), "tint") // same column
+  assert_eq(rt.prop_of("cell-20", "shade"), "tint") // same box
+  assert_eq(rt.prop_of("cell-14", "shade"), "fill") // same digit
+  assert_eq(rt.prop_of("cell-80", "shade"), "") // unrelated
+  rt.tap("cell-80")
+  assert_eq(rt.prop_of("cell-0", "shade"), "")
+}

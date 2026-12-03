@@ -54,15 +54,16 @@ pub fn[Msg] button(
   label : String,
   on_tap~ : Msg,
   tone~ : Tone = Plain,
+  shade~ : Shade = Flat,
   key? : String,
 ) -> Node[Msg] {
-  {
-    kind: Button,
-    key,
-    props: with_tone([("text", Str(label))], tone),
-    handlers: [(Tap, Fire(on_tap))],
-    children: [],
+  let props = with_tone([("text", Str(label))], tone)
+  match shade {
+    Flat => ()
+    Tint => props.push(("shade", Str("tint")))
+    Fill => props.push(("shade", Str("fill")))
   }
+  { kind: Button, key, props, handlers: [(Tap, Fire(on_tap))], children: [], }
 }
 
 ///|
@@ -123,6 +124,23 @@ pub fn[Msg] image(url : String, label~ : String, key? : String) -> Node[Msg] {
     handlers: [],
     children: [],
   }
+}
+
+///|
+/// Children laid out left to right, `columns` to a line, in cells of
+/// equal width. `square` makes every cell as tall as it is wide.
+pub fn[Msg] grid(
+  children : Array[Node[Msg]],
+  columns~ : Int32,
+  spacing~ : Double = 0,
+  square~ : Bool = false,
+  key? : String,
+) -> Node[Msg] {
+  let props = [("columns", Num(columns.to_double())), ("spacing", Num(spacing))]
+  if square {
+    props.push(("square", Flag(true)))
+  }
+  { kind: Grid, key, props, handlers: [], children, }
 }
 
 ///|

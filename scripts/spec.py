@@ -5,6 +5,8 @@ docs page and the GitHub issues in step with it.
   scripts/spec.py page     write website/docs/spec.md
   scripts/spec.py check    fail if the page is out of date
   scripts/spec.py issues   open an issue for every feature without one
+  scripts/spec.py sync ID  rewrite those issues' checklists from the file,
+                           and close the ones that are done
 """
 import json
 import pathlib
@@ -132,7 +134,12 @@ def body(spec, f):
         if has_android:
             lines += ["", "The checked boxes cover what exists today, which may be less than the full line above."]
     else:
-        lines += ["- [ ] Built and checked", "- [ ] Docs updated, and `spec/features.json` state changed"]
+        marks = {"open": "  ", "core": "  ", "android": "x ", "done": "xx"}[f["state"]]
+        if area["prefix"] == "S":
+            lines += [f"- [{marks[0]}] Android, seen working", f"- [{marks[1]}] iOS, seen working"]
+        else:
+            lines += [f"- [{marks[1]}] Built and checked"]
+        lines += [f"- [{marks[1]}] Docs updated, and `spec/features.json` state changed"]
     return "\n".join(lines) + "\n"
 
 
@@ -174,6 +181,13 @@ def main():
     elif command == "issues":
         issues(spec)
         PAGE.write_text(page(spec) + "\n", encoding="utf-8", newline="\n")
+    elif command == "sync":
+        for f in spec["features"]:
+            if f["id"] in sys.argv[2:]:
+                gh("issue", "edit", str(f["issue"]), "-R", REPO, "--body-file", "-", text=body(spec, f))
+                if f["state"] == "done":
+                    gh("issue", "close", str(f["issue"]), "-R", REPO)
+                print(f["id"], f["state"], f"#{f['issue']}")
     else:
         raise SystemExit(__doc__)
 

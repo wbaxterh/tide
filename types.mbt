@@ -6,6 +6,7 @@ pub(all) enum Kind {
   Column
   Row
   List
+  Grid
   Text
   Button
   TextField
@@ -24,6 +25,16 @@ pub(all) enum Tone {
   Muted
   Accent
   Danger
+}
+
+///|
+/// How much a button's background stands out, apart from what its tone
+/// says. Use it to mark things that relate to the user's selection.
+#derive(Eq, Debug)
+pub(all) enum Shade {
+  Flat
+  Tint
+  Fill
 }
 
 ///|

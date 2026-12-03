@@ -139,7 +139,7 @@
       "done_when": "Fixed columns with gaps and per-cell borders. Sudoku's board uses it.",
       "release": "0.1",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 9
     },
     {
@@ -899,7 +899,7 @@
       "done_when": "Every push builds the APK and runs a scripted emulator check.",
       "release": "0.1",
       "priority": "P0",
-      "state": "open",
+      "state": "done",
       "issue": 85
     },
     {
@@ -1129,7 +1129,7 @@
       "done_when": "Nine by nine cells with thick lines between boxes.",
       "release": "0.1",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 108
     },
     {
@@ -1139,7 +1139,7 @@
       "done_when": "Selecting a cell shows its peers and every equal digit.",
       "release": "0.1",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 109
     },
     {

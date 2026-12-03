@@ -9,13 +9,15 @@ import {
 // Values
 pub fn apply(Element, Array[Patch]) -> Element
 
-pub fn[Msg] button(String, on_tap~ : Msg, tone? : Tone, key? : String) -> Node[Msg]
+pub fn[Msg] button(String, on_tap~ : Msg, tone? : Tone, shade? : Shade, key? : String) -> Node[Msg]
 
 pub fn[Msg] call(String, @json.Json, reply~ : (Result[@json.Json, String]) -> Msg?) -> Call[Msg]
 
 pub fn[Msg] column(Array[Node[Msg]], spacing? : Double, key? : String) -> Node[Msg]
 
 pub fn diff(Element, Element) -> Array[Patch]
+
+pub fn[Msg] grid(Array[Node[Msg]], columns~ : Int32, spacing? : Double, square? : Bool, key? : String) -> Node[Msg]
 
 pub fn[Msg] image(String, label~ : String, key? : String) -> Node[Msg]
 
@@ -92,6 +94,7 @@ pub(all) enum Kind {
   Column
   Row
   List
+  Grid
   Text
   Button
   TextField
@@ -158,6 +161,7 @@ pub fn[Model, Msg] Runtime::element(Self[Model, Msg]) -> Element
 pub fn[Model, Msg] Runtime::first_frame(Self[Model, Msg]) -> String
 pub fn[Model, Msg] Runtime::handle(Self[Model, Msg], String) -> String
 pub fn[Model, Msg] Runtime::model(Self[Model, Msg]) -> Model
+pub fn[Model, Msg] Runtime::prop_of(Self[Model, Msg], String, String) -> String raise DispatchError
 pub fn[Model, Msg] Runtime::read(Self[Model, Msg], String) -> String raise DispatchError
 pub fn[Model, Msg] Runtime::resolve(Self[Model, Msg], Int32, Result[@json.Json, String]) -> Array[Patch] raise DispatchError
 pub fn[Model, Msg] Runtime::send(Self[Model, Msg], Msg) -> Array[Patch]
@@ -168,6 +172,13 @@ pub fn[Model, Msg] Runtime::tap(Self[Model, Msg], String) -> Unit raise Dispatch
 pub fn[Model, Msg] Runtime::tone_of(Self[Model, Msg], String) -> String raise DispatchError
 pub fn[Model, Msg] Runtime::type_text(Self[Model, Msg], String, String) -> Unit raise DispatchError
 pub fn[Model, Msg] Runtime::version(Self[Model, Msg]) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Shade {
+  Flat
+  Tint
+  Fill
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Tone {
