@@ -7,3 +7,8 @@ target
 # Built by scripts/preview-build.sh
 website/static/preview/
 __pycache__/
+
+# Built by scripts/ios-build.sh
+ios/Generated/
+ios/build/
+ios/Sudoku.xcodeproj/

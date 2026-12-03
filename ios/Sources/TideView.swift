@@ -1,0 +1,359 @@
+import SwiftUI
+
+/// The colors of the iOS renderer. The same values as the iOS skin in preview/tide-preview.css.
+struct TidePalette {
+    let background, label, muted, accent, onAccent, control: Color
+    let tint, mid, fill, rule, hairline: Color
+    let dangerBackground, danger, dangerText: Color
+
+    static func of(_ scheme: ColorScheme) -> TidePalette {
+        scheme == .dark
+            ? TidePalette(
+                background: .black, label: .white, muted: Color(hex: 0xEBEBF5, opacity: 0.6),
+                accent: Color(hex: 0xA99BFF), onAccent: .black, control: Color(hex: 0x787880, opacity: 0.24),
+                tint: Color(hex: 0x1C1B33), mid: Color(hex: 0x343078), fill: Color(hex: 0x4E47B0),
+                rule: .white, hairline: Color(hex: 0x38383A),
+                dangerBackground: Color(hex: 0xFF453A, opacity: 0.22), danger: Color(hex: 0xFF6961),
+                dangerText: Color(hex: 0xFF453A))
+            : TidePalette(
+                background: .white, label: .black, muted: Color(hex: 0x3C3C43, opacity: 0.6),
+                accent: Color(hex: 0x5B4BDB), onAccent: .white, control: Color(hex: 0x787880, opacity: 0.12),
+                tint: Color(hex: 0xEEECFB), mid: Color(hex: 0xD3CCFF), fill: Color(hex: 0xB4A7FF),
+                rule: .black, hairline: Color(hex: 0xC6C6C8),
+                dangerBackground: Color(hex: 0xFF3B30, opacity: 0.16), danger: Color(hex: 0xD70015),
+                dangerText: Color(hex: 0xFF3B30))
+    }
+}
+
+extension Color {
+    init(hex: UInt32, opacity: Double = 1) {
+        self.init(
+            .sRGB,
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255,
+            opacity: opacity)
+    }
+}
+
+/// The width of one cell of the nearest square grid, so its buttons can size their text to it.
+private struct TideCellKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
+extension EnvironmentValues {
+    var tideCell: CGFloat? {
+        get { self[TideCellKey.self] }
+        set { self[TideCellKey.self] = newValue }
+    }
+}
+
+/// Where every node was laid out, in points, by its path from the root. Off unless the app is
+/// launched with `-tide.layout YES`: scripts/fidelity.py reads it to measure the browser preview.
+enum TideLayout {
+    static var on = false
+    private static var boxes: [String: [CGFloat]] = [:]
+
+    static func put(_ path: [Int], _ frame: CGRect) {
+        boxes[path.map(String.init).joined(separator: "/")] = [frame.minX, frame.minY, frame.width, frame.height]
+    }
+
+    static func json() -> Data {
+        (try? JSONSerialization.data(withJSONObject: boxes.mapValues { $0.map { Double($0) } })) ?? Data("{}".utf8)
+    }
+}
+
+private struct Reported: ViewModifier {
+    let path: [Int]
+
+    func body(content: Content) -> some View {
+        if TideLayout.on {
+            content.background(GeometryReader { geometry in
+                let frame = geometry.frame(in: .named("tide"))
+                Color.clear
+                    .onAppear { TideLayout.put(path, frame) }
+                    .onChange(of: frame) { TideLayout.put(path, $0) }
+            })
+        } else {
+            content
+        }
+    }
+}
+
+/// A screen reader says a node's `label` when it has one, and its text otherwise.
+private struct Spoken: ViewModifier {
+    let words: String
+
+    func body(content: Content) -> some View {
+        if words.isEmpty {
+            content
+        } else {
+            content.accessibilityLabel(words)
+        }
+    }
+}
+
+/// Lays children out in equal columns. Every edge is the exact position rounded to a pixel, so
+/// a width that does not divide evenly spreads its spare pixels and never adds up down the grid.
+struct TideGrid: Layout {
+    let columns: Int
+    let gap: CGFloat
+    let square: Bool
+    let scale: CGFloat
+
+    private func edge(_ index: Int, _ unit: CGFloat) -> CGFloat {
+        (CGFloat(index) * unit * scale).rounded() / scale
+    }
+
+    private func tops(_ width: CGFloat, _ subviews: Subviews) -> [CGFloat] {
+        let unit = (width + gap) / CGFloat(columns)
+        let rows = (subviews.count + columns - 1) / columns
+        var tops: [CGFloat] = [0]
+        for row in 0..<rows {
+            var tall: CGFloat = 0
+            if square {
+                tall = edge(row + 1, unit) - edge(row, unit) - gap
+            } else {
+                for column in 0..<columns where row * columns + column < subviews.count {
+                    let wide = edge(column + 1, unit) - edge(column, unit) - gap
+                    let size = subviews[row * columns + column].sizeThatFits(ProposedViewSize(width: wide, height: nil))
+                    tall = max(tall, size.height)
+                }
+            }
+            tops.append(tops[row] + tall + gap)
+        }
+        return tops
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let width = proposal.width, width.isFinite, width > 0 else { return CGSize(width: 10, height: 10) }
+        return CGSize(width: width, height: max(0, (tops(width, subviews).last ?? gap) - gap))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let unit = (bounds.width + gap) / CGFloat(columns)
+        let tops = tops(bounds.width, subviews)
+        for (index, subview) in subviews.enumerated() {
+            let column = index % columns
+            let row = index / columns
+            let wide = edge(column + 1, unit) - edge(column, unit) - gap
+            let tall = tops[row + 1] - tops[row] - gap
+            subview.place(
+                at: CGPoint(x: bounds.minX + edge(column, unit), y: bounds.minY + tops[row]),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(width: wide, height: tall))
+        }
+    }
+}
+
+/// Draws a Tide screen with SwiftUI.
+struct TideView: View {
+    @ObservedObject var screen: TideScreen
+
+    var body: some View {
+        if let root = screen.root {
+            TideNodeView(node: root, path: [], screen: screen)
+                .coordinateSpace(name: "tide")
+        }
+    }
+}
+
+struct TideNodeView: View {
+    @ObservedObject var node: TideNode
+    let path: [Int]
+    let screen: TideScreen
+    var ruled = false
+
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.tideCell) private var cell
+
+    private var palette: TidePalette { TidePalette.of(scheme) }
+
+    var body: some View {
+        content.modifier(Reported(path: path))
+    }
+
+    private func children(ruled: Bool = false) -> some View {
+        ForEach(Array(node.children.enumerated()), id: \.element.id) { index, child in
+            TideNodeView(node: child, path: path + [index], screen: screen, ruled: ruled)
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch node.kind {
+        case "Column":
+            VStack(alignment: .leading, spacing: CGFloat(node.number("spacing"))) { children() }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        case "Row":
+            HStack(alignment: .center, spacing: max(CGFloat(node.number("spacing")), 2)) { children() }
+        case "List":
+            ScrollView { VStack(alignment: .leading, spacing: 0) { children() } }
+        case "Grid":
+            TideGridView(node: node, path: path, screen: screen, ruled: ruled)
+        case "Text":
+            text
+        case "Button":
+            if ruled { flatCell } else { button }
+        case "TextField":
+            TextField(node.text("placeholder"), text: Binding(
+                get: { node.text("value") },
+                set: { screen.send(path, "Input", text: $0) }))
+                .padding(.horizontal, 12)
+                .frame(minHeight: 38)
+                .background(RoundedRectangle(cornerRadius: 10).fill(palette.control))
+        case "Toggle":
+            VStack(spacing: 4) {
+                Text(node.text("text")).font(.system(size: 12)).lineLimit(1)
+                Toggle(node.text("text"), isOn: Binding(
+                    get: { node.flag("on") },
+                    set: { screen.send(path, "Switch", flag: $0) }))
+                    .labelsHidden()
+            }
+            .frame(maxWidth: .infinity)
+        case "Image":
+            // No image loader yet: show the accessibility label so nothing is silently missing.
+            Text(node.text("label"))
+        case "Spacer":
+            Color.clear.frame(width: 8, height: 8)
+        default:
+            Text("? \(node.kind)").foregroundColor(palette.dangerText)
+        }
+    }
+
+    private var text: some View {
+        let tone = node.text("tone")
+        let color: Color
+        switch tone {
+        case "muted": color = palette.muted
+        case "accent": color = palette.accent
+        case "danger": color = palette.dangerText
+        default: color = palette.label
+        }
+        let align: Alignment
+        switch node.text("align") {
+        case "center": align = .center
+        case "end": align = .trailing
+        default: align = .leading
+        }
+        return Text(node.text("text"))
+            .font(tone == "strong" ? .system(size: 34, weight: .bold) : .system(size: 17))
+            .foregroundColor(color)
+            .frame(maxWidth: .infinity, alignment: align)
+    }
+
+    private var button: some View {
+        let tone = node.text("tone")
+        let shade = node.text("shade")
+        var background = palette.control
+        var foreground = palette.accent
+        switch tone {
+        case "accent":
+            background = palette.accent
+            foreground = palette.onAccent
+        case "danger":
+            background = palette.dangerBackground
+            foreground = palette.danger
+        case "strong":
+            foreground = palette.label
+        case "muted":
+            foreground = palette.muted.opacity(0.45)
+        default:
+            break
+        }
+        if tone != "accent" && tone != "danger" {
+            switch shade {
+            case "fill": background = palette.fill
+            case "mid": background = palette.mid
+            case "tint": background = palette.tint
+            default: break
+            }
+        }
+        // Inside a square grid a button fills its cell and sizes its text to it.
+        let size: CGFloat = cell.map { max($0 * 0.5, 1) } ?? 17
+        return Button(action: { screen.send(path, "Tap") }) {
+            Text(node.text("text"))
+                .font(.system(size: size, weight: tone == "strong" ? .bold : .regular))
+                .lineLimit(1)
+                .foregroundColor(foreground)
+                .frame(maxWidth: .infinity, minHeight: cell == nil ? 38 : 0, maxHeight: cell == nil ? nil : .infinity)
+                .background(RoundedRectangle(cornerRadius: 10).fill(background))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .modifier(Spoken(words: node.text("label")))
+    }
+
+    /// A button inside a ruled grid: a flat cell. Tone colors the text, shade the background.
+    private var flatCell: some View {
+        let tone = node.text("tone")
+        let shade = node.text("shade")
+        let notes = tone == "muted"
+        var background = palette.background
+        if shade == "fill" {
+            background = palette.fill
+        } else if tone == "danger" {
+            background = palette.dangerBackground
+        } else if shade == "mid" {
+            background = palette.mid
+        } else if shade == "tint" {
+            background = palette.tint
+        }
+        let foreground: Color
+        switch tone {
+        case "danger": foreground = palette.dangerText
+        case "accent": foreground = palette.accent
+        case "muted": foreground = palette.muted
+        default: foreground = palette.label
+        }
+        let size = max((cell ?? 32) * (notes ? 0.25 : 0.5), 1)
+        return Button(action: { screen.send(path, "Tap") }) {
+            Text(node.text("text"))
+                .font(notes
+                    ? .system(size: size, weight: .medium, design: .monospaced)
+                    : .system(size: size, weight: tone == "strong" ? .bold : .regular))
+                .multilineTextAlignment(.center)
+                .foregroundColor(foreground)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(background)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .modifier(Spoken(words: node.text("label")))
+    }
+}
+
+/// A grid measures its own width so its cells can size their text.
+struct TideGridView: View {
+    @ObservedObject var node: TideNode
+    let path: [Int]
+    let screen: TideScreen
+    let ruled: Bool
+
+    @State private var width: CGFloat = 0
+    @Environment(\.displayScale) private var scale
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.tideCell) private var outer
+
+    var body: some View {
+        let columns = max(Int(node.number("columns")), 1)
+        let gap = CGFloat(node.number("spacing"))
+        let square = node.flag("square")
+        let lines = node.flag("ruled")
+        let palette = TidePalette.of(scheme)
+        let cell: CGFloat? = square ? max((width - gap * CGFloat(columns - 1)) / CGFloat(columns), 0) : outer
+        TideGrid(columns: columns, gap: gap, square: square, scale: scale) {
+            ForEach(Array(node.children.enumerated()), id: \.element.id) { index, child in
+                TideNodeView(node: child, path: path + [index], screen: screen, ruled: lines)
+            }
+        }
+        .environment(\.tideCell, cell)
+        .background(GeometryReader { geometry in
+            Color.clear
+                .onAppear { width = geometry.size.width }
+                .onChange(of: geometry.size.width) { width = $0 }
+        })
+        // A ruled grid shows its background through its gaps. Nested in another, it draws the lighter line.
+        .padding(lines && !ruled ? gap : 0)
+        .background(lines ? (ruled ? palette.hairline : palette.rule) : Color.clear)
+    }
+}

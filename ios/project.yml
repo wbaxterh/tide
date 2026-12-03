@@ -1,0 +1,31 @@
+# XcodeGen project for Sudoku on iOS. scripts/ios-build.sh fills Generated/ and runs xcodegen.
+name: Sudoku
+options:
+  bundleIdPrefix: com.hubersoftware
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+targets:
+  Sudoku:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Core
+      - path: Generated
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hubersoftware.sudoku
+        PRODUCT_NAME: Sudoku
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: Core/tide_ios.h
+        HEADER_SEARCH_PATHS: $(SRCROOT)/Generated/include
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Sudoku
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        TARGETED_DEVICE_FAMILY: "1"
+        GCC_WARN_INHIBIT_ALL_WARNINGS: YES

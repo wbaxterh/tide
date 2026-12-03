@@ -1,0 +1,63 @@
+import SwiftUI
+
+/// The core is one per process, so the screen, its streams and the modules are too.
+final class TideHost: ObservableObject {
+    let app = AppModule()
+    let screen: TideScreen
+    private var reporter: Timer?
+
+    init() {
+        screen = TideScreen(modules: ["storage": StorageModule(), "clock": ClockModule(), "app": app])
+        screen.start()
+        check()
+    }
+
+    /// For scripts/ios-check.sh. `-tide.layout YES` writes the screen as text and where every
+    /// node was laid out to Documents once a second. `-tide.tap a,b` taps those keys after launch.
+    private func check() {
+        let arguments = UserDefaults.standard
+        if let keys = arguments.string(forKey: "tide.tap") {
+            for (index, key) in keys.split(separator: ",").enumerated() {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5 + 0.3 * Double(index)) { [screen] in
+                    screen.tap(String(key))
+                }
+            }
+        }
+        guard arguments.bool(forKey: "tide.layout"),
+              let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+        else { return }
+        TideLayout.on = true
+        reporter = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [screen] _ in
+            try? TideLayout.json().write(to: folder.appendingPathComponent("tide-layout.json"), options: .atomic)
+            try? Data(screen.outline().utf8).write(to: folder.appendingPathComponent("tide-outline.txt"), options: .atomic)
+        }
+    }
+}
+
+@main
+struct SudokuApp: App {
+    @StateObject private var host = TideHost()
+    @Environment(\.scenePhase) private var phase
+
+    var body: some Scene {
+        WindowGroup {
+            Root(screen: host.screen)
+        }
+        .onChange(of: phase) { now in
+            host.app.moved(inFront: now != .background)
+        }
+    }
+}
+
+private struct Root: View {
+    let screen: TideScreen
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        // A screen taller than the phone scrolls, as it does on Android and in the preview.
+        ScrollView {
+            TideView(screen: screen).padding(12)
+        }
+        .background(TidePalette.of(scheme).background.ignoresSafeArea())
+    }
+}

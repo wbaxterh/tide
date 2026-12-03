@@ -1,0 +1,41 @@
+name: ios
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned MoonBit toolchain
+        run: |
+          version="$(sed -n 's/^moonbit=//p' toolchain.lock)"
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$version"
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build the app for the Simulator
+        run: scripts/ios-build.sh
+
+      - name: Check the app in the Simulator
+        run: scripts/ios-check.sh ios/build/check
+
+      - name: Measure the preview's iOS skin against the Simulator
+        run: scripts/ios-fidelity.sh ios/build/check/ios-layout.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-check
+          path: ios/build/check
