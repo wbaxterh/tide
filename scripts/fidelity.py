@@ -22,7 +22,7 @@ def preview(path):
     page = open(path, encoding="utf-8").read()
     found = re.search(r'<pre id="bounds">(.*?)</pre>', page, re.S)
     if not found:
-        raise SystemExit("the preview page printed no bounds: open it with ?bare=android&bounds")
+        raise SystemExit("the preview page printed no bounds: open it with ?bare=android&bounds or ?bare=ios&bounds")
     return json.loads(found.group(1).replace("&quot;", '"').replace("&amp;", "&"))
 
 

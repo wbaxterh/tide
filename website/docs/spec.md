@@ -11,7 +11,7 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**125 features:** 2 done, 18 working on Android only,
+**125 features:** 9 done, 11 working on Android only,
 6 in the core only, 99 open.
 
 ## States
@@ -27,7 +27,7 @@ React Native's side.
 
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
-| 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 30 |
+| 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 23 |
 | 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 61 | 60 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
@@ -49,7 +49,7 @@ What an app can put on screen. Each is drawn with the platform's own control.
 
 | ID | Feature | React Native | Done when | Release | State | Issue |
 |---|---|---|---|---|---|---|
-| C-01 | Containers: column and row | View | Rows and columns nest and draw on both platforms. | 0.1 P0 | Android | [#1](https://github.com/wbaxterh/tide/issues/1) |
+| C-01 | Containers: column and row | View | Rows and columns nest and draw on both platforms. | 0.1 P0 | done | [#1](https://github.com/wbaxterh/tide/issues/1) |
 | C-02 | Text | Text | Sizes, weights, alignment, line limits, truncation, selectable text and inline spans of mixed style. | 0.1 P0 | Android | [#2](https://github.com/wbaxterh/tide/issues/2) |
 | C-03 | Button | Pressable, Button | Tap, disabled state, icon plus label, pressed feedback. | 0.1 P0 | Android | [#3](https://github.com/wbaxterh/tide/issues/3) |
 | C-04 | Text field | TextInput | Keyboard types, secure entry, multiline, focus, submit action, max length, autofill hints. | 0.2 P1 | core only | [#4](https://github.com/wbaxterh/tide/issues/4) |
@@ -57,7 +57,7 @@ What an app can put on screen. Each is drawn with the platform's own control.
 | C-06 | Image | Image, expo-image | Bundled and network images, caching, placeholder, fit modes, accessibility label. | 0.2 P1 | core only | [#6](https://github.com/wbaxterh/tide/issues/6) |
 | C-07 | Scroll view | ScrollView, RefreshControl | Vertical and horizontal scrolling, pull to refresh, scroll to a child. | 0.2 P1 | core only | [#7](https://github.com/wbaxterh/tide/issues/7) |
 | C-08 | Virtualized list | FlatList, SectionList | 10,000 rows scroll at the display's frame rate; sections, sticky headers, end-reached event. | 0.2 P1 | core only | [#8](https://github.com/wbaxterh/tide/issues/8) |
-| C-09 | Grid | none built in | Fixed columns with gaps and per-cell borders. Sudoku's board uses it. | 0.1 P0 | Android | [#9](https://github.com/wbaxterh/tide/issues/9) |
+| C-09 | Grid | none built in | Fixed columns with gaps and per-cell borders. Sudoku's board uses it. | 0.1 P0 | done | [#9](https://github.com/wbaxterh/tide/issues/9) |
 | C-10 | Spacer and divider | View | Fixed and flexible gaps, a hairline divider. | 0.1 P0 | core only | [#10](https://github.com/wbaxterh/tide/issues/10) |
 | C-11 | Modal and bottom sheet | Modal | A screen-covering modal and a draggable sheet, dismissed by gesture or back. | 0.2 P1 | open | [#11](https://github.com/wbaxterh/tide/issues/11) |
 | C-12 | Progress and activity indicators | ActivityIndicator | Spinner and determinate bar. | 0.2 P1 | open | [#12](https://github.com/wbaxterh/tide/issues/12) |
@@ -117,8 +117,8 @@ What the operating system offers every app. Reached through calls.
 
 | ID | Feature | React Native | Done when | Release | State | Issue |
 |---|---|---|---|---|---|---|
-| P-01 | Calls to native modules | Turbo Modules | An app calls native code by name and gets the answer as a message. One class per platform. | 0.1 P0 | Android | [#41](https://github.com/wbaxterh/tide/issues/41) |
-| P-02 | Subscriptions | NativeEventEmitter | A module can send a stream of messages (sensor readings, lifecycle changes) until the app stops listening. | 0.1 P0 | Android | [#42](https://github.com/wbaxterh/tide/issues/42) |
+| P-01 | Calls to native modules | Turbo Modules | An app calls native code by name and gets the answer as a message. One class per platform. | 0.1 P0 | done | [#41](https://github.com/wbaxterh/tide/issues/41) |
+| P-02 | Subscriptions | NativeEventEmitter | A module can send a stream of messages (sensor readings, lifecycle changes) until the app stops listening. | 0.1 P0 | done | [#42](https://github.com/wbaxterh/tide/issues/42) |
 | P-03 | Timers | setTimeout, setInterval | One-shot and repeating timers that pause with the app. | 0.1 P0 | Android | [#43](https://github.com/wbaxterh/tide/issues/43) |
 | P-04 | App lifecycle | AppState | Foreground, background and termination arrive as messages. | 0.1 P0 | Android | [#44](https://github.com/wbaxterh/tide/issues/44) |
 | P-05 | HTTP | fetch | Requests with headers, bodies, timeouts and cancellation; JSON and bytes. | 0.2 P0 | open | [#45](https://github.com/wbaxterh/tide/issues/45) |
@@ -140,7 +140,7 @@ Hardware and system features. One native module per platform each.
 
 | ID | Feature | React Native | Done when | Release | State | Issue |
 |---|---|---|---|---|---|---|
-| D-01 | Key-value storage | AsyncStorage | Get, set and remove small strings that survive restarts. | 0.1 P0 | Android | [#57](https://github.com/wbaxterh/tide/issues/57) |
+| D-01 | Key-value storage | AsyncStorage | Get, set and remove small strings that survive restarts. | 0.1 P0 | done | [#57](https://github.com/wbaxterh/tide/issues/57) |
 | D-02 | File system | expo-file-system | Read, write, list and delete files in the app's directories; download to a file. | 0.2 P1 | open | [#58](https://github.com/wbaxterh/tide/issues/58) |
 | D-03 | Secure storage | expo-secure-store | Secrets in Keychain and Keystore. | 0.2 P1 | open | [#59](https://github.com/wbaxterh/tide/issues/59) |
 | D-04 | SQLite | expo-sqlite | Queries and transactions against a local database. | 0.3 P1 | open | [#60](https://github.com/wbaxterh/tide/issues/60) |
@@ -231,8 +231,8 @@ The first app in both stores.
 
 | ID | Feature | React Native | Done when | Release | State | Issue |
 |---|---|---|---|---|---|---|
-| S-01 | Board as a real grid with box borders |  | Nine by nine cells with thick lines between boxes. | 0.1 P0 | Android | [#108](https://github.com/wbaxterh/tide/issues/108) |
-| S-02 | Highlight row, column, box and matching digits |  | Selecting a cell shows its peers and every equal digit. | 0.1 P0 | Android | [#109](https://github.com/wbaxterh/tide/issues/109) |
+| S-01 | Board as a real grid with box borders |  | Nine by nine cells with thick lines between boxes. | 0.1 P0 | done | [#108](https://github.com/wbaxterh/tide/issues/108) |
+| S-02 | Highlight row, column, box and matching digits |  | Selecting a cell shows its peers and every equal digit. | 0.1 P0 | done | [#109](https://github.com/wbaxterh/tide/issues/109) |
 | S-03 | Timer and statistics |  | A timer that pauses in the background; games won and best times per level. | 0.1 P1 | open | [#110](https://github.com/wbaxterh/tide/issues/110) |
 | S-04 | Screen reader support |  | Every cell announces its position, value and state. | 0.1 P0 | Android | [#111](https://github.com/wbaxterh/tide/issues/111) |
 | S-05 | Store assets and listings |  | Icon, screenshots, description, privacy answers and age rating for both stores. | 0.1 P0 | open | [#112](https://github.com/wbaxterh/tide/issues/112) |

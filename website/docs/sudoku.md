@@ -107,7 +107,7 @@ Scope follows what a store puzzle app is expected to have on day one.
 
 | Requirement | State |
 |---|---|
-| Native controls on both platforms | Android done on the emulator; iOS needs M3 |
+| Native controls on both platforms | done on the Android emulator and the iOS Simulator |
 | Screen reader labels for every cell: position, value, given, clash, selected | done on Android |
 | Dark mode and large text | Android follows the system theme; large text unchecked |
 | Works offline, no account | by design |

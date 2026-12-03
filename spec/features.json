@@ -59,7 +59,7 @@
       "done_when": "Rows and columns nest and draw on both platforms.",
       "release": "0.1",
       "priority": "P0",
-      "state": "android",
+      "state": "done",
       "issue": 1
     },
     {
@@ -139,7 +139,7 @@
       "done_when": "Fixed columns with gaps and per-cell borders. Sudoku's board uses it.",
       "release": "0.1",
       "priority": "P0",
-      "state": "android",
+      "state": "done",
       "issue": 9
     },
     {
@@ -459,7 +459,7 @@
       "done_when": "An app calls native code by name and gets the answer as a message. One class per platform.",
       "release": "0.1",
       "priority": "P0",
-      "state": "android",
+      "state": "done",
       "issue": 41
     },
     {
@@ -469,7 +469,7 @@
       "done_when": "A module can send a stream of messages (sensor readings, lifecycle changes) until the app stops listening.",
       "release": "0.1",
       "priority": "P0",
-      "state": "android",
+      "state": "done",
       "issue": 42
     },
     {
@@ -619,7 +619,7 @@
       "done_when": "Get, set and remove small strings that survive restarts.",
       "release": "0.1",
       "priority": "P0",
-      "state": "android",
+      "state": "done",
       "issue": 57
     },
     {
@@ -1249,7 +1249,7 @@
       "done_when": "Nine by nine cells with thick lines between boxes.",
       "release": "0.1",
       "priority": "P0",
-      "state": "android",
+      "state": "done",
       "issue": 108
     },
     {
@@ -1259,7 +1259,7 @@
       "done_when": "Selecting a cell shows its peers and every equal digit.",
       "release": "0.1",
       "priority": "P0",
-      "state": "android",
+      "state": "done",
       "issue": 109
     },
     {

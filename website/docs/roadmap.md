@@ -21,7 +21,7 @@ flowchart LR
 | M0 Core library | done | view tree, diff, runtime, text snapshots |
 | M1 Sudoku logic, proofs, protocol model | done | 5 proof goals, Quint model in the gate |
 | M2 Compose renderer and Android build | debug build done | Sudoku runs on the Android 15 emulator; signed release bundle and a CI build remain |
-| M3 SwiftUI renderer and iOS build | next | needs a Mac |
+| M3 SwiftUI renderer and iOS build | Simulator build done | Sudoku runs in the iOS Simulator in CI; a physical device and a signed archive need a Mac |
 | M4 Effects: storage, timers, network | started | calls and streams work; Sudoku saves its game and runs a timer on Android; network not built |
 | M5 Benchmark against Expo | | decides requirements R1 to R4 |
 | M6 Sudoku in both stores | | |
@@ -41,9 +41,17 @@ flowchart LR
   a force stop.
 - A [live preview](./preview) runs the same core as Wasm in the browser and
   draws it in an iOS skin and an Android skin side by side.
-- Not yet: a physical device, a signed release bundle, anything on iOS.
+- Sudoku runs in the iOS Simulator from the same core, drawn by a SwiftUI
+  renderer. CI builds it on a macOS runner and checks the first screen, taps,
+  the timer, and the saved game surviving the app being killed.
+- The preview is measured against both: within 1 dp of the Android emulator
+  and of the iOS Simulator on Sudoku's first screen.
+- Not yet: a physical device on either platform, signed release builds, a
+  real finger on iOS (the CI check taps from inside the app).
 
-![Sudoku running on the Android emulator](/img/sudoku-android.png)
+| Android emulator | iOS Simulator |
+|---|---|
+| ![Sudoku running on the Android emulator](/img/sudoku-android.png) | ![Sudoku running in the iOS Simulator](/img/sudoku-ios.png) |
 
 ## Releases
 

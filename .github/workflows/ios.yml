@@ -32,7 +32,7 @@ jobs:
         run: scripts/ios-check.sh ios/build/check
 
       - name: Measure the preview's iOS skin against the Simulator
-        run: scripts/ios-fidelity.sh ios/build/check/ios-layout.json
+        run: scripts/ios-fidelity.sh ios/build/check/ios-layout.json 2
 
       - uses: actions/upload-artifact@v4
         if: always()

@@ -27,8 +27,8 @@ closed component set makes that renderer small.
 | Storage, timers and app state, backed by the browser | yes |
 | Android layout measured against the emulator | yes, see below |
 | Android type | Roboto is bundled, so glyphs match |
-| iOS skin measured against a real device | no: nothing has checked it yet |
-| iOS type | no: San Francisco cannot be shipped, so it falls back off a Mac |
+| iOS layout measured against the Simulator | yes, see below |
+| iOS type | line heights match; glyphs do not off a Mac, where San Francisco is missing |
 | Colour and pixels compared | not yet ([T-14](./spec)) |
 | Device choice, text size, right-to-left | not yet (T-15) |
 | Live reload while editing | not yet (T-17) |
@@ -44,6 +44,11 @@ compares the two for the same screen, in dp.
 | Now, over 126 nodes and 504 measurements | mean 0.2 dp, worst 0.8 dp, all within 1 dp |
 | Now, on a 320 by 640 dp screen at 160 dpi | mean 0.3 dp, worst 0.7 dp, all within 1 dp |
 
+| iOS skin against the iPhone 16 Simulator, 393 points wide | Result |
+|---|---|
+| Before measuring | mean 2.7 points off, worst 14 |
+| Now | mean 0.1 points, worst 0.2, all within 1 |
+
 The first run was wrong in ways nobody had seen by eye: Material gives a button
 a 48 dp touch target, body text a 24 dp line, and the preview modelled neither.
 The small screen then showed two faults in the Android renderer itself: a screen
@@ -51,13 +56,15 @@ taller than the phone could not be scrolled, and a grid whose width did not
 divide evenly grew a little with every row. Both are fixed. What is left is
 the phone rounding each edge to a whole pixel.
 
-`scripts/fidelity-check.sh` runs this on the emulator in CI with a 2 dp limit, so
-the preview cannot drift from the phone unnoticed.
+On iOS the whole gap was text: the system font sets a 17 point line 20.3 points
+tall, and the preview had guessed 23.8.
+
+`scripts/fidelity-check.sh` and `scripts/ios-fidelity.sh` run this in CI against
+the emulator and the Simulator with a 2 dp limit, so the preview cannot drift
+from either phone unnoticed.
 
 This measures layout on one screen of one app on two screen sizes. Colour, pressed
-states and motion are not measured. The iOS skin is not measured at all: that
-needs the SwiftUI renderer and a Mac. Until then, trust the Android skin for
-layout and treat the iOS skin as a sketch.
+states and motion are not measured, and no physical phone has been compared.
 
 ```bash
 adb shell am start -n com.hubersoftware.sudoku/.MainActivity --ez tide.layout true
