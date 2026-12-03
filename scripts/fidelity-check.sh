@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-limit="${1:-3}"
+limit="${1:-2}"
 chrome="${CHROME:-google-chrome}"
 package=com.hubersoftware.sudoku
 work="$(mktemp -d)"

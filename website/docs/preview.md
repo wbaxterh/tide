@@ -41,16 +41,20 @@ compares the two for the same screen, in dp.
 | Android skin against a Pixel emulator, API 35, 411 dp wide | Result |
 |---|---|
 | Before measuring | mean 3.9 dp off, worst 13 dp |
-| Now, over 126 nodes and 504 measurements | mean 0.4 dp, worst 1.9 dp, 85% within 1 dp |
+| Now, over 126 nodes and 504 measurements | mean 0.2 dp, worst 0.8 dp, all within 1 dp |
+| Now, on a 320 by 640 dp screen at 160 dpi | mean 0.3 dp, worst 0.7 dp, all within 1 dp |
 
 The first run was wrong in ways nobody had seen by eye: Material gives a button
 a 48 dp touch target, body text a 24 dp line, and the preview modelled neither.
-What is left is the phone rounding each size to whole pixels.
+The small screen then showed two faults in the Android renderer itself: a screen
+taller than the phone could not be scrolled, and a grid whose width did not
+divide evenly grew a little with every row. Both are fixed. What is left is
+the phone rounding each edge to a whole pixel.
 
-`scripts/fidelity-check.sh` runs this on the emulator in CI with a 3 dp limit, so
+`scripts/fidelity-check.sh` runs this on the emulator in CI with a 2 dp limit, so
 the preview cannot drift from the phone unnoticed.
 
-This measures layout on one screen of one app on one device. Colour, pressed
+This measures layout on one screen of one app on two screen sizes. Colour, pressed
 states and motion are not measured. The iOS skin is not measured at all: that
 needs the SwiftUI renderer and a Mac. Until then, trust the Android skin for
 layout and treat the iOS skin as a sketch.

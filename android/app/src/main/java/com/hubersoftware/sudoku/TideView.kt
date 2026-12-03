@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -32,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -41,9 +41,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 
 /** The colors a Material scheme has no slot for: three strengths of shade and two weights of line. */
 data class TidePalette(val tint: Color, val mid: Color, val fill: Color, val rule: Color, val hairline: Color)
@@ -81,6 +83,45 @@ private fun Modifier.spoken(node: TideNode): Modifier {
 /** The text of a node that has a spoken label is for the eye only. */
 private fun Modifier.silentIfSpoken(node: TideNode): Modifier =
     if (node.text("label").isEmpty()) this else clearAndSetSemantics { }
+
+/**
+ * Lays children out in equal columns. Every edge is the exact position rounded to a pixel, so
+ * a width that does not divide evenly spreads its spare pixels and never adds up down the grid.
+ */
+@Composable
+private fun TideGrid(columns: Int, gap: Dp, square: Boolean, content: @Composable () -> Unit) {
+    Layout(content) { measurables, constraints ->
+        val space = gap.roundToPx()
+        val width = constraints.maxWidth
+        val unit = (width + space).toFloat() / columns
+        val edge = { index: Int -> (index * unit).roundToInt() }
+        val rows = (measurables.size + columns - 1) / columns
+        val placeables = measurables.mapIndexed { index, measurable ->
+            val column = index % columns
+            val wide = edge(column + 1) - edge(column) - space
+            if (square) {
+                val row = index / columns
+                measurable.measure(Constraints.fixed(wide, edge(row + 1) - edge(row) - space))
+            } else {
+                measurable.measure(Constraints.fixedWidth(wide))
+            }
+        }
+        val tops = IntArray(rows + 1)
+        for (row in 0 until rows) {
+            val tall = if (square) {
+                edge(row + 1) - edge(row) - space
+            } else {
+                (0 until columns).maxOf { placeables.getOrNull(row * columns + it)?.height ?: 0 }
+            }
+            tops[row + 1] = tops[row] + tall + space
+        }
+        layout(width, (tops[rows] - space).coerceAtLeast(0)) {
+            placeables.forEachIndexed { index, placeable ->
+                placeable.place(edge(index % columns), tops[index / columns])
+            }
+        }
+    }
+}
 
 /** Draws a Tide screen with Material 3 controls. */
 @Composable
@@ -146,19 +187,9 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
                 // Material pads a control out to a 48 dp touch target. In a square grid the cell is the size.
                 val touch = if (square) 0.dp else LocalMinimumInteractiveComponentSize.current
                 CompositionLocalProvider(LocalCell provides cell, LocalMinimumInteractiveComponentSize provides touch) {
-                    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-                        for (first in 0 until node.children.size step columns) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                                for (offset in 0 until columns) {
-                                    val index = first + offset
-                                    val place = if (square) Modifier.weight(1f).aspectRatio(1f) else Modifier.weight(1f)
-                                    if (index < node.children.size) {
-                                        Render(node.children[index], path + index, screen, place, lines)
-                                    } else {
-                                        Spacer(place)
-                                    }
-                                }
-                            }
+                    TideGrid(columns, gap, square) {
+                        node.children.forEachIndexed { index, child ->
+                            Render(child, path + index, screen, Modifier, lines)
                         }
                     }
                 }
