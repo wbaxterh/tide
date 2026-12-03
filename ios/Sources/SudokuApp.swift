@@ -7,6 +7,11 @@ final class TideHost: ObservableObject {
     private var reporter: Timer?
 
     init() {
+        // `-tide.reset YES` starts from nothing, so a test always meets the same first screen.
+        if UserDefaults.standard.bool(forKey: "tide.reset"), let bundle = Bundle.main.bundleIdentifier {
+            let saved = UserDefaults.standard.persistentDomain(forName: bundle) ?? [:]
+            for key in saved.keys where key.hasPrefix("tide.") { UserDefaults.standard.removeObject(forKey: key) }
+        }
         screen = TideScreen(modules: ["storage": StorageModule(), "clock": ClockModule(), "app": app])
         screen.start()
         check()

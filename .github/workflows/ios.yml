@@ -31,6 +31,9 @@ jobs:
       - name: Check the app in the Simulator
         run: scripts/ios-check.sh ios/build/check
 
+      - name: Press the real buttons in the Simulator
+        run: scripts/ios-touch.sh
+
       - name: Measure the preview's iOS skin against the Simulator
         run: scripts/ios-fidelity.sh ios/build/check/ios-layout.json 2
 

@@ -29,3 +29,25 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         TARGETED_DEVICE_FAMILY: "1"
         GCC_WARN_INHIBIT_ALL_WARNINGS: YES
+  SudokuUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: Sudoku
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hubersoftware.sudoku.uitests
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Sudoku
+schemes:
+  Sudoku:
+    build:
+      targets:
+        Sudoku: all
+        SudokuUITests: [test]
+    test:
+      targets:
+        - SudokuUITests

@@ -13,3 +13,4 @@ ios/Generated/
 ios/build/
 ios/Sudoku.xcodeproj/
 ios/build.log
+ios/test.log
