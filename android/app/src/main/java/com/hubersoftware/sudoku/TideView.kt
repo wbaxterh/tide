@@ -31,7 +31,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -97,8 +97,9 @@ private fun Render(
     ruled: Boolean = false,
 ) {
     val placed = if (!TideLayout.on) modifier else modifier.onGloballyPositioned {
-        val box = it.boundsInRoot()
-        TideLayout.put(path, box.left, box.top, box.width, box.height)
+        // Position and size, not visible bounds: a node scrolled off screen is still laid out.
+        val at = it.positionInRoot()
+        TideLayout.put(path, at.x, at.y, it.size.width.toFloat(), it.size.height.toFloat())
     }
     Draw(node, path, screen, placed, ruled)
 }

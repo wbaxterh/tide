@@ -381,7 +381,12 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
         tone=if model.noting { Accent } else { Plain },
         key="notes",
       ),
-      @tide.button("New game", on_tap=NewGameTapped, key="new-game"),
+      @tide.button(
+        "New",
+        on_tap=NewGameTapped,
+        spoken="New game",
+        key="new-game",
+      ),
     ]),
     @tide.column(spacing=2, [
       @tide.grid(pad, columns=9, spacing=4, square=true, key="pad"),

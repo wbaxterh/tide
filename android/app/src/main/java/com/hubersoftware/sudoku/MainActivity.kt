@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
@@ -91,7 +93,10 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalTidePalette provides if (dark) DarkPalette else LightPalette) {
                     Surface(Modifier.fillMaxSize()) {
                         // Surface stretches its one child to the screen. The box lets the app's root keep its own height.
-                        Box(Modifier.safeDrawingPadding().padding(12.dp)) { TideView(screen) }
+                        // A screen taller than the phone scrolls, as it does in the preview.
+                        Box(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(12.dp)) {
+                            TideView(screen)
+                        }
                     }
                 }
             }
