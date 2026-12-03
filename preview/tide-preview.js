@@ -43,8 +43,14 @@ export function browserModules(namespace = "tide") {
       listen(method, args, emit) {
         if (method !== "state") throw new Error(`app has no stream ${method}`);
         const changed = () => emit(document.hidden ? "background" : "active");
+        // The page can also say so itself: the preview's "Send to background" button does.
+        const told = (event) => emit(event.detail);
         document.addEventListener("visibilitychange", changed);
-        return () => document.removeEventListener("visibilitychange", changed);
+        addEventListener("tide:app-state", told);
+        return () => {
+          document.removeEventListener("visibilitychange", changed);
+          removeEventListener("tide:app-state", told);
+        };
       },
     },
   };
@@ -169,15 +175,16 @@ export function mount(screen, container) {
   draw();
 }
 
-function render(node, path, screen) {
+function render(node, path, screen, cell = false) {
   const el = (tag, className) => {
     const made = document.createElement(tag);
     made.className = className;
     if (node.key) made.dataset.key = node.key;
+    made.dataset.path = path.join("/");
     return made;
   };
-  const children = (parent) => {
-    node.children.forEach((child, index) => parent.append(render(child, [...path, index], screen)));
+  const children = (parent, cells = false) => {
+    node.children.forEach((child, index) => parent.append(render(child, [...path, index], screen, cells)));
     return parent;
   };
   const tone = node.props.tone ? ` tone-${node.props.tone}` : "";
@@ -196,19 +203,22 @@ function render(node, path, screen) {
     case "List":
       return children(el("div", "t-list"));
     case "Grid": {
-      const box = children(el("div", `t-grid${node.props.square ? " square" : ""}`));
+      const ruled = Boolean(node.props.ruled);
+      const box = children(el("div", `t-grid${node.props.square ? " square" : ""}${ruled ? " ruled" : ""}`), ruled);
+      box.style.setProperty("--gap", `${node.props.spacing ?? 0}px`);
+      box.style.setProperty("--cols", Math.max(node.props.columns ?? 1, 1));
       box.style.gridTemplateColumns = `repeat(${Math.max(node.props.columns ?? 1, 1)}, 1fr)`;
       box.style.gap = `${node.props.spacing ?? 0}px`;
       return box;
     }
     case "Text": {
-      const text = el("div", `t-text${tone}`);
+      const text = el("div", `t-text${tone}${node.props.align ? ` align-${node.props.align}` : ""}`);
       text.textContent = node.props.text ?? "";
       return text;
     }
     case "Button": {
       const shade = node.props.shade ? ` shade-${node.props.shade}` : "";
-      const button = el("button", `t-button${tone}${shade}`);
+      const button = el("button", `${cell ? "t-cell" : "t-button"}${tone}${shade}`);
       button.textContent = node.props.text ?? "";
       button.addEventListener("click", () => screen.send(path, "Tap"));
       return button;

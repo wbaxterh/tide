@@ -17,7 +17,7 @@ pub fn[Msg] column(Array[Node[Msg]], spacing? : Double, key? : String) -> Node[M
 
 pub fn diff(Element, Element) -> Array[Patch]
 
-pub fn[Msg] grid(Array[Node[Msg]], columns~ : Int32, spacing? : Double, square? : Bool, key? : String) -> Node[Msg]
+pub fn[Msg] grid(Array[Node[Msg]], columns~ : Int32, spacing? : Double, square? : Bool, ruled? : Bool, key? : String) -> Node[Msg]
 
 pub fn[Msg] image(String, label~ : String, key? : String) -> Node[Msg]
 
@@ -31,7 +31,7 @@ pub fn[Msg] spacer() -> Node[Msg]
 
 pub fn[Msg] tell(String, @json.Json) -> Call[Msg]
 
-pub fn[Msg] text(String, tone? : Tone, key? : String) -> Node[Msg]
+pub fn[Msg] text(String, tone? : Tone, align? : Align, key? : String) -> Node[Msg]
 
 pub fn[Msg] text_field(String, on_input~ : (String) -> Msg, placeholder? : String, key? : String) -> Node[Msg]
 
@@ -50,6 +50,13 @@ pub(all) suberror DispatchError {
 }
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Align {
+  Start
+  Center
+  End
+}
+
 pub(all) struct App[Model, Msg] {
   init : Model
   update : (Model, Msg) -> Model
@@ -187,6 +194,7 @@ pub fn[Model, Msg] Runtime::version(Self[Model, Msg]) -> Int32
 pub(all) enum Shade {
   Flat
   Tint
+  Mid
   Fill
 }
 

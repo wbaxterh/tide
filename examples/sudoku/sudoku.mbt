@@ -199,30 +199,44 @@ pub fn clock_text(seconds : Int32) -> String {
 fn notes_text(mask : Int32) -> String {
   let out = StringBuilder()
   for digit in 1..<10 {
-    if (mask & (1 << digit)) != 0 {
-      out.write_string(digit.to_string())
+    out.write_string(
+      if (mask & (1 << digit)) != 0 {
+        digit.to_string()
+      } else {
+        " "
+      },
+    )
+    if digit % 3 != 0 {
+      out.write_string(" ")
+    } else if digit != 9 {
+      out.write_string("\n")
     }
   }
   out.to_string()
 }
 
 ///|
+/// One square of the board. Tone says what the digit is: a given is
+/// strong, the player's own digit is accent, a clash is danger, notes are
+/// muted. Shade says how it relates to the selection.
 fn cell(model : Model, index : Int32) -> @tide.Node[Msg] {
   let digit = model.cells[index]
   let pencilled = digit == 0 && model.notes[index] != 0
   let label = if digit != 0 {
     digit.to_string()
-  } else {
+  } else if pencilled {
     notes_text(model.notes[index])
+  } else {
+    ""
   }
   let tone : @tide.Tone = if conflicts(model.cells, index) {
     Danger
-  } else if model.selected == Some(index) {
-    Accent
   } else if model.puzzle[index] != 0 {
     Strong
   } else if pencilled {
     Muted
+  } else if digit != 0 {
+    Accent
   } else {
     Plain
   }
@@ -236,18 +250,27 @@ fn cell(model : Model, index : Int32) -> @tide.Node[Msg] {
 }
 
 ///|
-/// Marks what relates to the selected cell: its row, column and box are
-/// tinted, and every cell holding the same digit is filled.
+/// The selected cell is filled, every cell holding the same digit is
+/// marked, and the rest of its row, column and box is tinted.
 fn shade(model : Model, index : Int32) -> @tide.Shade {
-  guard model.selected is Some(selected) && selected != index else { Flat }
+  guard model.selected is Some(selected) else { Flat }
+  if selected == index {
+    return Fill
+  }
   let digit = model.cells[selected]
   if digit != 0 && model.cells[index] == digit {
-    Fill
+    Mid
   } else if peers(selected).contains(index) {
     Tint
   } else {
     Flat
   }
+}
+
+///|
+/// How many of this digit are still to be placed.
+pub fn remaining(model : Model, digit : Int32) -> Int32 {
+  9 - model.cells.filter(fn(cell) { cell == digit }).length()
 }
 
 ///|
@@ -273,8 +296,9 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
         cell(model, (b / 3 * 3 + i / 3) * 9 + b % 3 * 3 + i % 3)
       }),
       columns=3,
-      spacing=2,
+      spacing=1,
       square=true,
+      ruled=true,
     )
   })
   let pad = Array::makei(9, fn(i) {
@@ -282,7 +306,21 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
     @tide.button(
       digit.to_string(),
       on_tap=DigitTapped(digit),
+      tone=if remaining(model, digit) <= 0 { Muted } else { Plain },
       key="digit-\{digit}",
+    )
+  })
+  let left = Array::makei(9, fn(i) {
+    let count = remaining(model, i + 1)
+    @tide.text(
+      if count > 0 {
+        count.to_string()
+      } else {
+        ""
+      },
+      tone=Muted,
+      align=Center,
+      key="left-\{i + 1}",
     )
   })
   @tide.column(spacing=12, [
@@ -294,20 +332,27 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
     ]),
     @tide.row([
       @tide.text(status(model), key="status"),
-      @tide.text(clock_text(model.seconds), tone=Muted, key="clock"),
+      @tide.text(clock_text(model.seconds), tone=Muted, align=End, key="clock"),
     ]),
-    @tide.grid(boxes, columns=3, spacing=8, key="board"),
-    @tide.row(pad, key="pad"),
+    @tide.grid(boxes, columns=3, spacing=2, ruled=true, key="board"),
     @tide.row(spacing=8, [
-      @tide.toggle(
-        "Notes",
-        on=model.noting,
-        on_switch=fn(on) { NotesSwitched(on) },
-        key="notes",
-      ),
       @tide.button("Undo", on_tap=UndoTapped, key="undo"),
       @tide.button("Erase", on_tap=EraseTapped, key="erase"),
+      @tide.button(
+        if model.noting {
+          "Notes on"
+        } else {
+          "Notes off"
+        },
+        on_tap=NotesSwitched(!model.noting),
+        tone=if model.noting { Accent } else { Plain },
+        key="notes",
+      ),
       @tide.button("New game", on_tap=NewGameTapped, key="new-game"),
+    ]),
+    @tide.column(spacing=2, [
+      @tide.grid(pad, columns=9, spacing=4, square=true, key="pad"),
+      @tide.grid(left, columns=9, spacing=4),
     ]),
   ])
 }

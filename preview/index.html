@@ -9,6 +9,7 @@
 <body>
   <header>
     <h1>Tide preview <span>one core, compiled to Wasm, drawn twice</span></h1>
+    <button id="away" type="button">Send to background</button>
     <button id="theme" type="button">Light</button>
     <button id="reset" type="button">Reset app data</button>
   </header>
@@ -50,19 +51,51 @@
     setTheme(params.get("theme") === "dark");
     theme.addEventListener("click", () => setTheme(!dark()));
 
+    // Plays the phone: what the home button and the app switcher do to a real app.
+    const away = document.getElementById("away");
+    away.addEventListener("click", () => {
+      const hidden = away.classList.toggle("on");
+      away.textContent = hidden ? "Bring to front" : "Send to background";
+      dispatchEvent(new CustomEvent("tide:app-state", { detail: hidden ? "background" : "active" }));
+    });
+
     const namespace = "tide-preview";
     document.getElementById("reset").addEventListener("click", () => {
       for (const key of Object.keys(localStorage)) if (key.startsWith(namespace + ":")) localStorage.removeItem(key);
       location.reload();
     });
 
+    // ?bare=android&width=411.43 shows one skin, unframed, at a device's width in dp.
+    const bare = params.get("bare");
+    if (bare) {
+      document.body.classList.add("bare");
+      for (const phone of document.querySelectorAll(".phone")) phone.closest("figure").hidden = !phone.classList.contains(bare);
+      if (params.get("width")) document.documentElement.style.setProperty("--device-width", `${params.get("width")}px`);
+    }
+
     const screen = new Screen(await loadCore("app.wasm"), browserModules(namespace));
     mount(screen, document.getElementById("ios"));
     mount(screen, document.getElementById("android"));
     // For tests and agents: tide.tap("level-Hard"), tide.outline(), tide.log.
     window.tide = screen;
-    // ?tap=level-Hard,cell-1 taps those keys in order after loading.
+    // ?tap=level-Hard,cell-1 taps those keys in order, once the launch calls have been answered.
+    await new Promise((settled) => setTimeout(settled));
     for (const key of (params.get("tap") ?? "").split(",").filter(Boolean)) screen.tap(key);
+    await Promise.all([400, 500, 700].map((weight) => document.fonts.load(`${weight} 16px "Tide Roboto"`)));
+    // ?bounds lists where every node landed, by path, for scripts/fidelity.py.
+    if (params.has("bounds") && bare) {
+      const boxes = {};
+      for (const el of document.querySelectorAll(`#${bare} [data-path]`)) {
+        const box = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        const top = parseFloat(style.marginTop), bottom = parseFloat(style.marginBottom);
+        boxes[el.dataset.path] = [box.x, box.y - top, box.width, box.height + top + bottom];
+      }
+      const out = document.createElement("pre");
+      out.id = "bounds";
+      out.textContent = JSON.stringify(boxes);
+      document.body.append(out);
+    }
     document.body.dataset.ready = "true";
   </script>
 </body>

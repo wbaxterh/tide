@@ -34,7 +34,17 @@ pub(all) enum Tone {
 pub(all) enum Shade {
   Flat
   Tint
+  Mid
   Fill
+}
+
+///|
+/// Where text sits in the width it is given.
+#derive(Eq, Debug)
+pub(all) enum Align {
+  Start
+  Center
+  End
 }
 
 ///|

@@ -6,3 +6,4 @@ target
 .moonagent/
 # Built by scripts/preview-build.sh
 website/static/preview/
+__pycache__/

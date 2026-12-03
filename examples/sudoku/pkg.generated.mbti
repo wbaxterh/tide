@@ -25,6 +25,8 @@ pub fn is_unique(Array[Int32]) -> Bool
 
 pub fn new_game(Int32, difficulty? : Difficulty) -> Model
 
+pub fn remaining(Model, Int32) -> Int32
+
 pub fn restore(String) -> Model?
 
 pub fn save(Model) -> String

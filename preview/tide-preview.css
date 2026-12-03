@@ -10,6 +10,12 @@
 
 * { box-sizing: border-box; }
 
+/* Roboto is what Android draws with, so the Android skin ships it (Apache 2.0, see fonts/NOTICE). */
+@font-face { font-family: "Tide Roboto"; font-weight: 400; src: url("fonts/roboto-400.woff2") format("woff2"); }
+@font-face { font-family: "Tide Roboto"; font-weight: 500; src: url("fonts/roboto-500.woff2") format("woff2"); }
+@font-face { font-family: "Tide Roboto"; font-weight: 700; src: url("fonts/roboto-700.woff2") format("woff2"); }
+@font-face { font-family: "Tide Roboto Mono"; font-weight: 500; src: url("fonts/roboto-mono-500.woff2") format("woff2"); }
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -74,17 +80,19 @@ figcaption { color: var(--dim); font-size: 12px; letter-spacing: 0.08em; text-tr
 /* ---------- skins ---------- */
 
 .phone.android {
-  --font: Roboto, "Segoe UI", system-ui, sans-serif;
+  --font: "Tide Roboto", Roboto, "Segoe UI", system-ui, sans-serif;
   --bg: #fef7ff; --label: #1d1b20; --muted: #49454f;
   --accent: #5b4bdb; --on-accent: #ffffff;
-  --control: #efedf7; --tint: #e0dbff; --fill: #bdb2ff; --on-fill: #1a1446;
+  --control: #efedf7; --tint: #edeafb; --mid: #d3ccff; --fill: #b4a7ff;
+  --rule: #1d1b20; --hairline: #c9c5d6;
   --danger-bg: #f9dedc; --danger: #410e0b; --danger-text: #b3261e;
   --radius: 8px; --control-height: 40px; --body: 16px; --button: 15px; --title: 28px;
 }
 .dark .phone.android {
   --bg: #0b1026; --label: #e6e0ff; --muted: #c9c6e8;
   --accent: #a99bff; --on-accent: #0b1026;
-  --control: #1b2040; --tint: #2a2760; --fill: #453f99; --on-fill: #ffffff;
+  --control: #1b2040; --tint: #1e2247; --mid: #343078; --fill: #4e47b0;
+  --rule: #e6e0ff; --hairline: #3a3f66;
   --danger-bg: #8c1d18; --danger: #f9dedc; --danger-text: #f2b8b5;
 }
 
@@ -92,14 +100,16 @@ figcaption { color: var(--dim); font-size: 12px; letter-spacing: 0.08em; text-tr
   --font: -apple-system, "SF Pro Text", "Helvetica Neue", Inter, "Segoe UI", sans-serif;
   --bg: #ffffff; --label: #000000; --muted: rgba(60, 60, 67, 0.6);
   --accent: #5b4bdb; --on-accent: #ffffff;
-  --control: rgba(120, 120, 128, 0.12); --tint: rgba(91, 75, 219, 0.16); --fill: rgba(91, 75, 219, 0.38); --on-fill: #000000;
+  --control: rgba(120, 120, 128, 0.12); --tint: #eeecfb; --mid: #d3ccff; --fill: #b4a7ff;
+  --rule: #000000; --hairline: #c6c6c8;
   --danger-bg: rgba(255, 59, 48, 0.16); --danger: #d70015; --danger-text: #ff3b30;
   --radius: 10px; --control-height: 38px; --body: 17px; --button: 17px; --title: 34px;
 }
 .dark .phone.ios {
   --bg: #000000; --label: #ffffff; --muted: rgba(235, 235, 245, 0.6);
   --accent: #a99bff; --on-accent: #000000;
-  --control: rgba(120, 120, 128, 0.24); --tint: rgba(169, 155, 255, 0.2); --fill: rgba(169, 155, 255, 0.45); --on-fill: #ffffff;
+  --control: rgba(120, 120, 128, 0.24); --tint: #1c1b33; --mid: #343078; --fill: #4e47b0;
+  --rule: #ffffff; --hairline: #38383a;
   --danger-bg: rgba(255, 69, 58, 0.22); --danger: #ff6961; --danger-text: #ff453a;
 }
 
@@ -111,6 +121,8 @@ figcaption { color: var(--dim); font-size: 12px; letter-spacing: 0.08em; text-tr
 .t-row > * { flex: 1 1 0; min-width: 0; }
 .t-list { display: flex; flex-direction: column; overflow-y: auto; }
 .t-grid { display: grid; }
+.t-grid.ruled { background: var(--rule); padding: var(--gap); }
+.t-grid.ruled .t-grid.ruled { background: var(--hairline); padding: 0; }
 .t-grid > * { min-width: 0; }
 .t-grid.square > * { aspect-ratio: 1; min-height: 0; }
 .t-spacer { width: 8px; height: 8px; }
@@ -118,10 +130,20 @@ figcaption { color: var(--dim); font-size: 12px; letter-spacing: 0.08em; text-tr
 .t-unknown { color: var(--danger-text); }
 
 .t-text { font-size: var(--body); color: var(--label); }
+/* Material 3 type: bodyLarge is 16/24 with 0.5 tracking, headlineMedium 28/36. */
+.android .t-text { line-height: 24px; letter-spacing: 0.5px; }
+.android .t-text.tone-strong { line-height: 36px; letter-spacing: 0; }
+.android .t-button { letter-spacing: 0.1px; }
+/* Material draws a 40 dp button inside a 48 dp touch target, and the target is what takes up room. */
+.android .t-button { margin: 4px 0; }
+.android .t-grid.square > .t-button { margin: 0; }
+.android .t-cell { letter-spacing: 0; }
 .t-text.tone-strong { font-size: var(--title); font-weight: 700; letter-spacing: -0.01em; }
 .t-text.tone-muted { color: var(--muted); }
 .t-text.tone-accent { color: var(--accent); }
 .t-text.tone-danger { color: var(--danger-text); }
+.t-text.align-center { text-align: center; }
+.t-text.align-end { text-align: end; }
 
 .t-button {
   min-height: var(--control-height);
@@ -138,12 +160,36 @@ figcaption { color: var(--dim); font-size: 12px; letter-spacing: 0.08em; text-tr
 }
 .t-button:active { opacity: 0.6; }
 .t-button.tone-strong { font-weight: 700; }
-.t-button.tone-muted { font-size: 9px; color: var(--muted); }
-.t-button.shade-tint { background: var(--tint); }
-.t-button.shade-fill { background: var(--fill); color: var(--on-fill); }
+.t-button.tone-muted { color: var(--muted); opacity: 0.45; }
 .t-button.tone-danger { background: var(--danger-bg); color: var(--danger); }
 .t-button.tone-accent { background: var(--accent); color: var(--on-accent); }
-.ios .t-button:not(.tone-accent):not(.tone-danger):not(.tone-strong):not([data-key^="cell-"]) { color: var(--accent); }
+.ios .t-button:not(.tone-accent):not(.tone-danger):not(.tone-strong):not(.tone-muted) { color: var(--accent); }
+
+/* A button inside a square grid sizes its text to its cell. */
+.t-grid.square { container-type: inline-size; }
+.t-grid.square > .t-button { font-size: calc(50cqw / var(--cols)); padding: 0; min-height: 0; }
+
+/* A button inside a ruled grid is a flat cell: tone colors the text, shade the background. */
+.t-cell {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--label);
+  font: 400 calc(50cqw / var(--cols)) var(--font);
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.t-cell.tone-strong { font-weight: 700; }
+.t-cell.tone-accent { color: var(--accent); }
+.t-cell.tone-muted { color: var(--muted); font: 500 calc(25cqw / var(--cols))/1.2 "Tide Roboto Mono", ui-monospace, Menlo, Consolas, monospace; white-space: pre; }
+.t-cell.shade-tint { background: var(--tint); }
+.t-cell.shade-mid { background: var(--mid); }
+.t-cell.tone-danger { background: var(--danger-bg); color: var(--danger-text); }
+.t-cell.shade-fill { background: var(--fill); }
 
 .t-field {
   min-height: var(--control-height);
@@ -170,5 +216,13 @@ figcaption { color: var(--dim); font-size: 12px; letter-spacing: 0.08em; text-tr
 .ios .t-switch::after { left: 2px; top: 2px; width: 27px; height: 27px; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15); }
 .ios input:checked + .t-switch { background: #34c759; }
 .ios input:checked + .t-switch::after { left: 22px; }
+
+/* ?bare=android draws one skin with no frame at a real device width, to be measured against the device. */
+.bare header, .bare figcaption, .bare .status, .bare .display::after { display: none; }
+.bare figure[hidden] { display: none; }
+.bare figure { display: block; }
+.bare main { display: block; padding: 0; }
+.bare .phone { zoom: 1; width: var(--device-width, 412px); height: auto; border-radius: 0; box-shadow: none; }
+.bare .phone .display, .bare .phone .app { position: static; border-radius: 0; }
 
 @media (max-width: 980px) { main { flex-direction: column; align-items: center; gap: 32px; } }

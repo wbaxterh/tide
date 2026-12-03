@@ -38,15 +38,16 @@ pub fn[Msg] list(children : Array[Node[Msg]], key? : String) -> Node[Msg] {
 pub fn[Msg] text(
   content : String,
   tone~ : Tone = Plain,
+  align~ : Align = Start,
   key? : String,
 ) -> Node[Msg] {
-  {
-    kind: Text,
-    key,
-    props: with_tone([("text", Str(content))], tone),
-    handlers: [],
-    children: [],
+  let props = with_tone([("text", Str(content))], tone)
+  match align {
+    Start => ()
+    Center => props.push(("align", Str("center")))
+    End => props.push(("align", Str("end")))
   }
+  { kind: Text, key, props, handlers: [], children: [], }
 }
 
 ///|
@@ -61,6 +62,7 @@ pub fn[Msg] button(
   match shade {
     Flat => ()
     Tint => props.push(("shade", Str("tint")))
+    Mid => props.push(("shade", Str("mid")))
     Fill => props.push(("shade", Str("fill")))
   }
   { kind: Button, key, props, handlers: [(Tap, Fire(on_tap))], children: [], }
@@ -128,17 +130,23 @@ pub fn[Msg] image(url : String, label~ : String, key? : String) -> Node[Msg] {
 
 ///|
 /// Children laid out left to right, `columns` to a line, in cells of
-/// equal width. `square` makes every cell as tall as it is wide.
+/// equal width. `square` makes every cell as tall as it is wide. `ruled`
+/// draws a line in every gap and around the outside, and its buttons
+/// become flat cells: tone colors their text, shade their background.
 pub fn[Msg] grid(
   children : Array[Node[Msg]],
   columns~ : Int32,
   spacing~ : Double = 0,
   square~ : Bool = false,
+  ruled~ : Bool = false,
   key? : String,
 ) -> Node[Msg] {
   let props = [("columns", Num(columns.to_double())), ("spacing", Num(spacing))]
   if square {
     props.push(("square", Flag(true)))
+  }
+  if ruled {
+    props.push(("ruled", Flag(true)))
   }
   { kind: Grid, key, props, handlers: [], children, }
 }

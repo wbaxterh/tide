@@ -39,12 +39,13 @@ test "a clashing digit is flagged, erasing clears it" {
     fail("row has no given")
   }
   rt.tap("cell-\{empty}")
-  assert_eq(rt.tone_of("cell-\{empty}"), "accent")
+  assert_eq(rt.prop_of("cell-\{empty}", "shade"), "fill")
+  assert_eq(rt.tone_of("cell-\{empty}"), "plain")
   rt.tap("digit-\{clash}")
   assert_eq(rt.tone_of("cell-\{empty}"), "danger")
   rt.tap("erase")
   assert_eq(rt.read("cell-\{empty}"), "")
-  assert_eq(rt.tone_of("cell-\{empty}"), "accent")
+  assert_eq(rt.tone_of("cell-\{empty}"), "plain")
 }
 
 ///|
@@ -94,13 +95,17 @@ test "notes pencil digits in and out without filling the cell" {
   let rt = @tide.Runtime::start(@sudoku.app)
   let (index, _) = open_move(rt.model())
   rt.tap("cell-\{index}")
-  rt.switch("notes", true)
+  assert_eq(rt.read("notes"), "Notes off")
+  rt.tap("notes")
+  assert_eq(rt.read("notes"), "Notes on")
   rt.tap("digit-3")
   rt.tap("digit-7")
-  assert_eq(rt.read("cell-\{index}"), "37")
+  // Notes sit where the digit would on a keypad: three lines of three.
+  assert_eq(rt.read("cell-\{index}"), "    3\n     \n7    ")
+  assert_eq(rt.tone_of("cell-\{index}"), "muted")
   assert_eq(rt.model().cells[index], 0)
   rt.tap("digit-3")
-  assert_eq(rt.read("cell-\{index}"), "7")
+  assert_eq(rt.read("cell-\{index}"), "     \n     \n7    ")
 }
 
 ///|
@@ -116,11 +121,11 @@ test "placing a digit clears that note from its row, column and box" {
   } nobreak {
     fail("row has one empty cell")
   }
-  rt.switch("notes", true)
+  rt.tap("notes")
   rt.tap("cell-\{neighbour}")
   rt.tap("digit-\{digit}")
-  assert_eq(rt.read("cell-\{neighbour}"), digit.to_string())
-  rt.switch("notes", false)
+  assert_true(rt.read("cell-\{neighbour}").contains(digit.to_string()))
+  rt.tap("notes")
   rt.tap("cell-\{index}")
   rt.tap("digit-\{digit}")
   assert_eq(rt.read("cell-\{neighbour}"), "")
@@ -237,19 +242,19 @@ test "the board is nine boxes of nine cells, in reading order" {
 }
 
 ///|
-test "selecting a cell tints its row, column and box and fills equal digits" {
+test "selecting a cell fills it, tints its row, column and box, and marks equal digits" {
   let rt = @tide.Runtime::start(@sudoku.app)
   // Seed 1 on Easy has a 2 at cell 1 and another at cell 14.
   assert_eq(rt.read("cell-1"), "2")
   assert_eq(rt.read("cell-14"), "2")
   assert_eq(rt.prop_of("cell-14", "shade"), "")
   rt.tap("cell-1")
-  assert_eq(rt.tone_of("cell-1"), "accent")
-  assert_eq(rt.prop_of("cell-1", "shade"), "")
+  assert_eq(rt.tone_of("cell-1"), "strong") // a given keeps its own tone
+  assert_eq(rt.prop_of("cell-1", "shade"), "fill")
   assert_eq(rt.prop_of("cell-0", "shade"), "tint") // same row
   assert_eq(rt.prop_of("cell-73", "shade"), "tint") // same column
   assert_eq(rt.prop_of("cell-20", "shade"), "tint") // same box
-  assert_eq(rt.prop_of("cell-14", "shade"), "fill") // same digit
+  assert_eq(rt.prop_of("cell-14", "shade"), "mid") // same digit
   assert_eq(rt.prop_of("cell-80", "shade"), "") // unrelated
   rt.tap("cell-80")
   assert_eq(rt.prop_of("cell-0", "shade"), "")
@@ -305,4 +310,19 @@ test "time reads as minutes and seconds" {
   assert_eq(@sudoku.clock_text(0), "0:00")
   assert_eq(@sudoku.clock_text(67), "1:07")
   assert_eq(@sudoku.clock_text(3600), "60:00")
+}
+
+///|
+test "the pad counts what is left of each digit and dims a finished one" {
+  let rt = @tide.Runtime::start(@sudoku.app)
+  // Seed 1 on Easy starts with six 2s on the board.
+  assert_eq(rt.read("left-2"), "3")
+  assert_eq(rt.tone_of("digit-2"), "plain")
+  let (index, digit) = open_move(rt.model())
+  let before = @sudoku.remaining(rt.model(), digit)
+  rt.tap("cell-\{index}")
+  rt.tap("digit-\{digit}")
+  assert_eq(rt.read("left-\{digit}"), (before - 1).to_string())
+  // A player's own digit is accent, so it is told from a given by more than weight.
+  assert_eq(rt.tone_of("cell-\{index}"), "accent")
 }

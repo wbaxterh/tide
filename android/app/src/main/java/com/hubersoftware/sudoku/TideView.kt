@@ -1,6 +1,10 @@
 package com.hubersoftware.sudoku
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -8,25 +12,64 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+/** The colors a Material scheme has no slot for: three strengths of shade and two weights of line. */
+data class TidePalette(val tint: Color, val mid: Color, val fill: Color, val rule: Color, val hairline: Color)
+
+val LocalTidePalette = staticCompositionLocalOf {
+    TidePalette(Color(0xFFEDEAFB), Color(0xFFD3CCFF), Color(0xFFB4A7FF), Color(0xFF1D1B20), Color(0xFFC9C5D6))
+}
+
+/** The width of one cell of the nearest square grid, so its buttons can size their text to it. */
+private val LocalCell = compositionLocalOf { Dp.Unspecified }
+
+/**
+ * Where every node was laid out, in pixels, by its path from the root. Off unless a debug
+ * build is asked for it: scripts/fidelity.py reads it to measure the browser preview.
+ */
+object TideLayout {
+    var on = false
+    private val boxes = HashMap<String, FloatArray>()
+
+    fun put(path: List<Int>, x: Float, y: Float, w: Float, h: Float) {
+        boxes[path.joinToString("/")] = floatArrayOf(x, y, w, h)
+    }
+
+    fun json(density: Float): String = boxes.entries.joinToString(",", "{", "}") { (path, box) ->
+        "\"$path\":[${box.joinToString(",") { (it / density).toString() }}]"
+    }
+}
 
 /** Draws a Tide screen with Material 3 controls. */
 @Composable
@@ -35,7 +78,22 @@ fun TideView(screen: TideScreen, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Render(node: TideNode, path: List<Int>, screen: TideScreen, modifier: Modifier = Modifier) {
+private fun Render(
+    node: TideNode,
+    path: List<Int>,
+    screen: TideScreen,
+    modifier: Modifier = Modifier,
+    ruled: Boolean = false,
+) {
+    val placed = if (!TideLayout.on) modifier else modifier.onGloballyPositioned {
+        val box = it.boundsInRoot()
+        TideLayout.put(path, box.left, box.top, box.width, box.height)
+    }
+    Draw(node, path, screen, placed, ruled)
+}
+
+@Composable
+private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: Modifier, ruled: Boolean) {
     when (node.kind) {
         "Column" -> Column(modifier, verticalArrangement = Arrangement.spacedBy(node.number("spacing").dp)) {
             node.children.forEachIndexed { index, child ->
@@ -62,16 +120,32 @@ private fun Render(node: TideNode, path: List<Int>, screen: TideScreen, modifier
         "Grid" -> {
             val columns = node.number("columns").toInt().coerceAtLeast(1)
             val gap = node.number("spacing").dp
-            val cell = if (node.flag("square")) Modifier.aspectRatio(1f) else Modifier
-            Column(modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
-                for (first in 0 until node.children.size step columns) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                        for (offset in 0 until columns) {
-                            val index = first + offset
-                            if (index < node.children.size) {
-                                Render(node.children[index], path + index, screen, Modifier.weight(1f).then(cell))
-                            } else {
-                                Spacer(Modifier.weight(1f))
+            val square = node.flag("square")
+            val lines = node.flag("ruled")
+            val palette = LocalTidePalette.current
+            // A ruled grid shows its background through its gaps. Nested in another, it draws the lighter line.
+            val frame = when {
+                lines && ruled -> modifier.background(palette.hairline)
+                lines -> modifier.background(palette.rule).padding(gap)
+                else -> modifier
+            }
+            BoxWithConstraints(frame) {
+                val cell = if (square) (maxWidth - gap * (columns - 1)) / columns else LocalCell.current
+                // Material pads a control out to a 48 dp touch target. In a square grid the cell is the size.
+                val touch = if (square) 0.dp else LocalMinimumInteractiveComponentSize.current
+                CompositionLocalProvider(LocalCell provides cell, LocalMinimumInteractiveComponentSize provides touch) {
+                    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                        for (first in 0 until node.children.size step columns) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                                for (offset in 0 until columns) {
+                                    val index = first + offset
+                                    val place = if (square) Modifier.weight(1f).aspectRatio(1f) else Modifier.weight(1f)
+                                    if (index < node.children.size) {
+                                        Render(node.children[index], path + index, screen, place, lines)
+                                    } else {
+                                        Spacer(place)
+                                    }
+                                }
                             }
                         }
                     }
@@ -92,10 +166,17 @@ private fun Render(node: TideNode, path: List<Int>, screen: TideScreen, modifier
                 },
                 style = if (tone == "strong") MaterialTheme.typography.headlineMedium else MaterialTheme.typography.bodyLarge,
                 fontWeight = if (tone == "strong") FontWeight.Bold else FontWeight.Normal,
+                textAlign = when (node.text("align")) {
+                    "center" -> TextAlign.Center
+                    "end" -> TextAlign.End
+                    else -> TextAlign.Start
+                },
             )
         }
 
-        "Button" -> TideButton(node, modifier) { screen.send(path, "Tap") }
+        "Button" ->
+            if (ruled) TideCell(node, modifier) { screen.send(path, "Tap") }
+            else TideButton(node, modifier) { screen.send(path, "Tap") }
 
         "TextField" -> OutlinedTextField(
             value = node.text("value"),
@@ -129,23 +210,70 @@ private fun TideButton(node: TideNode, modifier: Modifier, onTap: () -> Unit) {
     val (container: Color, content: Color) = when {
         tone == "accent" -> scheme.primary to scheme.onPrimary
         tone == "danger" -> scheme.errorContainer to scheme.onErrorContainer
-        shade == "fill" -> scheme.tertiaryContainer to scheme.onTertiaryContainer
-        shade == "tint" -> scheme.secondaryContainer to scheme.onSecondaryContainer
+        shade == "fill" -> LocalTidePalette.current.fill to scheme.onSurface
+        shade == "mid" -> LocalTidePalette.current.mid to scheme.onSurface
+        shade == "tint" -> LocalTidePalette.current.tint to scheme.onSurface
         else -> scheme.surfaceVariant to scheme.onSurface
     }
+    // Inside a square grid a button fills its cell and sizes its text to it.
+    val cell = LocalCell.current
+    val inGrid = cell != Dp.Unspecified
+    val size = if (inGrid) with(LocalDensity.current) { (cell * 0.5f).toSp() } else 15.sp
     Button(
         onClick = onTap,
-        modifier = modifier.heightIn(min = 40.dp),
+        modifier = if (inGrid) modifier else modifier.heightIn(min = 40.dp),
         shape = RoundedCornerShape(8.dp),
-        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
+        contentPadding = PaddingValues(if (inGrid) 0.dp else 2.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = container,
+            contentColor = if (tone == "muted") scheme.onSurfaceVariant.copy(alpha = 0.45f) else content,
+        ),
     ) {
         Text(
             node.text("text"),
             maxLines = 1,
             softWrap = false,
-            fontSize = if (tone == "muted") 9.sp else 15.sp,
+            fontSize = size,
             fontWeight = if (tone == "strong") FontWeight.Bold else FontWeight.Normal,
+        )
+    }
+}
+
+/** A button inside a ruled grid: a flat cell. Tone colors the text, shade the background. */
+@Composable
+private fun TideCell(node: TideNode, modifier: Modifier, onTap: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val palette = LocalTidePalette.current
+    val tone = node.text("tone")
+    val cell = LocalCell.current
+    val background = when {
+        node.text("shade") == "fill" -> palette.fill
+        tone == "danger" -> scheme.errorContainer
+        node.text("shade") == "mid" -> palette.mid
+        node.text("shade") == "tint" -> palette.tint
+        else -> scheme.surface
+    }
+    val notes = tone == "muted"
+    val size = with(LocalDensity.current) {
+        (if (cell == Dp.Unspecified) 16.dp else cell * (if (notes) 0.25f else 0.5f)).toSp()
+    }
+    Box(
+        modifier.background(background).clickable(role = Role.Button, onClick = onTap),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            node.text("text"),
+            color = when (tone) {
+                "danger" -> scheme.error
+                "accent" -> scheme.primary
+                "muted" -> scheme.onSurfaceVariant
+                else -> scheme.onSurface
+            },
+            fontSize = size,
+            lineHeight = size * (if (notes) 1.2f else 1f),
+            fontFamily = if (notes) FontFamily.Monospace else null,
+            fontWeight = if (tone == "strong") FontWeight.Bold else if (notes) FontWeight.Medium else FontWeight.Normal,
+            softWrap = false,
         )
     }
 }

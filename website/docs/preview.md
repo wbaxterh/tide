@@ -25,13 +25,54 @@ closed component set makes that renderer small.
 | The app's real logic, from the same source as the phone build | yes |
 | Layout, tones, grid, highlighting, light and dark | yes |
 | Storage, timers and app state, backed by the browser | yes |
-| The platform's true controls and fonts | no: the skins imitate them |
-| Checked against real device screenshots | not yet ([T-14](./spec)) |
+| Android layout measured against the emulator | yes, see below |
+| Android type | Roboto is bundled, so glyphs match |
+| iOS skin measured against a real device | no: nothing has checked it yet |
+| iOS type | no: San Francisco cannot be shipped, so it falls back off a Mac |
+| Colour and pixels compared in CI | not yet ([T-14](./spec)) |
 | Device choice, text size, right-to-left | not yet (T-15) |
 | Live reload while editing | not yet (T-17) |
 
-Until T-14 is done, treat the preview as a guide to layout and behaviour and
-keep checking on a device.
+## How close it is
+
+Both renderers can report where they laid out every node. `scripts/fidelity.py`
+compares the two for the same screen, in dp.
+
+| Android skin against a Pixel emulator, API 35, 411 dp wide | Result |
+|---|---|
+| Before measuring | mean 3.9 dp off, worst 13 dp |
+| Now, over 126 nodes and 504 measurements | mean 0.4 dp, worst 1.9 dp, 85% within 1 dp |
+
+The first run was wrong in ways nobody had seen by eye: Material gives a button
+a 48 dp touch target, body text a 24 dp line, and the preview modelled neither.
+What is left is the phone rounding each size to whole pixels.
+
+This measures layout on one screen of one app on one device. Colour, pressed
+states and motion are not measured. The iOS skin is not measured at all: that
+needs the SwiftUI renderer and a Mac. Until then, trust the Android skin for
+layout and treat the iOS skin as a sketch.
+
+```bash
+adb shell am start -n com.hubersoftware.sudoku/.MainActivity --ez tide.layout true
+adb shell run-as com.hubersoftware.sudoku cat files/tide-layout.json > device.json
+chrome --headless --dump-dom "http://127.0.0.1:8791/?bare=android&width=411.43&bounds" > preview.html
+scripts/fidelity.py device.json preview.html 2.5
+```
+
+## Device features
+
+An app reaches the phone through named modules, and the preview supplies a
+browser twin for each one, with the same names and answers.
+
+| Module | On Android | In the preview |
+|---|---|---|
+| `storage` | SharedPreferences | localStorage, cleared by **Reset app data** |
+| `clock` | Handler timers | browser timers |
+| `app.state` | activity start and stop | tab visibility, or **Send to background** |
+
+Camera, location, clipboard, share and the rest get a twin as each module is
+built ([T-16](./spec)). A module without a twin fails its call with an error
+the app can handle, as a phone without that hardware would.
 
 ## Run it
 
@@ -46,6 +87,7 @@ python3 -m http.server --directory out 8791
 |---|---|
 | Tap keys after loading | `?tap=level-Hard,cell-1` in the address |
 | Start dark | `?theme=dark` |
+| One skin, unframed, at a device width | `?bare=android&width=411.43` |
 | Tap from the console | `tide.tap("digit-7")` |
 | Read the screen as text | `tide.outline()` |
 | See every message and reply | `tide.log` |
