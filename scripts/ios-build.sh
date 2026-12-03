@@ -17,9 +17,11 @@ cp "$generated" "$runtime/runtime.c" "$runtime/env.c" "$runtime/utf.c" "$runtime
 cp -R "$moon_home/include" ios/Generated/include
 
 (cd ios && xcodegen generate --quiet)
-xcodebuild -project ios/Sudoku.xcodeproj -scheme Sudoku -configuration Debug \
-  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-  -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO build \
-  | grep -E "error:|BUILD (SUCCEEDED|FAILED)|\*\* " || true
+set +e
+xcodebuild -project ios/Sudoku.xcodeproj -scheme Sudoku -configuration Debug   -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'   -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO build > ios/build.log 2>&1
+built=$?
+set -e
+grep -E "error:|BUILD (SUCCEEDED|FAILED)" ios/build.log | sort -u | head -60 || true
+[ "$built" -eq 0 ] || exit 1
 test -d ios/build/Build/Products/Debug-iphonesimulator/Sudoku.app
 echo "app: ios/build/Build/Products/Debug-iphonesimulator/Sudoku.app"

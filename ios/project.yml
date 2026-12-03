@@ -21,7 +21,7 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         SWIFT_OBJC_BRIDGING_HEADER: Core/tide_ios.h
-        HEADER_SEARCH_PATHS: $(SRCROOT)/Generated/include
+        HEADER_SEARCH_PATHS: $(SRCROOT)/Core/shim $(SRCROOT)/Generated/include
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Sudoku
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
