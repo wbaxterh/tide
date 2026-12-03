@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -70,6 +71,16 @@ object TideLayout {
         "\"$path\":[${box.joinToString(",") { (it / density).toString() }}]"
     }
 }
+
+/** A screen reader says a node's `label` when it has one, and its text otherwise. */
+private fun Modifier.spoken(node: TideNode): Modifier {
+    val words = node.text("label")
+    return if (words.isEmpty()) this else semantics { contentDescription = words }
+}
+
+/** The text of a node that has a spoken label is for the eye only. */
+private fun Modifier.silentIfSpoken(node: TideNode): Modifier =
+    if (node.text("label").isEmpty()) this else clearAndSetSemantics { }
 
 /** Draws a Tide screen with Material 3 controls. */
 @Composable
@@ -221,7 +232,7 @@ private fun TideButton(node: TideNode, modifier: Modifier, onTap: () -> Unit) {
     val size = if (inGrid) with(LocalDensity.current) { (cell * 0.5f).toSp() } else 15.sp
     Button(
         onClick = onTap,
-        modifier = if (inGrid) modifier else modifier.heightIn(min = 40.dp),
+        modifier = (if (inGrid) modifier else modifier.heightIn(min = 40.dp)).spoken(node),
         shape = RoundedCornerShape(8.dp),
         contentPadding = PaddingValues(if (inGrid) 0.dp else 2.dp),
         colors = ButtonDefaults.buttonColors(
@@ -231,6 +242,7 @@ private fun TideButton(node: TideNode, modifier: Modifier, onTap: () -> Unit) {
     ) {
         Text(
             node.text("text"),
+            Modifier.silentIfSpoken(node),
             maxLines = 1,
             softWrap = false,
             fontSize = size,
@@ -258,11 +270,12 @@ private fun TideCell(node: TideNode, modifier: Modifier, onTap: () -> Unit) {
         (if (cell == Dp.Unspecified) 16.dp else cell * (if (notes) 0.25f else 0.5f)).toSp()
     }
     Box(
-        modifier.background(background).clickable(role = Role.Button, onClick = onTap),
+        modifier.background(background).clickable(role = Role.Button, onClick = onTap).spoken(node),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             node.text("text"),
+            Modifier.silentIfSpoken(node),
             color = when (tone) {
                 "danger" -> scheme.error
                 "accent" -> scheme.primary

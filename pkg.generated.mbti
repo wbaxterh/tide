@@ -9,7 +9,7 @@ import {
 // Values
 pub fn apply(Element, Array[Patch]) -> Element
 
-pub fn[Msg] button(String, on_tap~ : Msg, tone? : Tone, shade? : Shade, key? : String) -> Node[Msg]
+pub fn[Msg] button(String, on_tap~ : Msg, tone? : Tone, shade? : Shade, spoken? : String, key? : String) -> Node[Msg]
 
 pub fn[Msg] call(String, @json.Json, reply~ : (Result[@json.Json, String]) -> Msg?) -> Call[Msg]
 

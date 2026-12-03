@@ -326,3 +326,28 @@ test "the pad counts what is left of each digit and dims a finished one" {
   // A player's own digit is accent, so it is told from a given by more than weight.
   assert_eq(rt.tone_of("cell-\{index}"), "accent")
 }
+
+///|
+test "a screen reader hears where a square is, what it holds and its state" {
+  let rt = @tide.Runtime::start(@sudoku.app)
+  // Seed 1 on Easy: the first square is empty and the second is a given 2.
+  assert_eq(rt.prop_of("cell-0", "label"), "Row 1, column 1, empty")
+  assert_eq(rt.prop_of("cell-1", "label"), "Row 1, column 2, 2, given")
+  rt.tap("cell-0")
+  assert_eq(rt.prop_of("cell-0", "label"), "Row 1, column 1, empty, selected")
+  rt.tap("digit-2")
+  assert_eq(
+    rt.prop_of("cell-0", "label"),
+    "Row 1, column 1, 2, clashes, selected",
+  )
+  assert_eq(rt.prop_of("cell-1", "label"), "Row 1, column 2, 2, given, clashes")
+  rt.tap("erase")
+  rt.tap("notes")
+  rt.tap("digit-4")
+  rt.tap("digit-8")
+  assert_eq(
+    rt.prop_of("cell-0", "label"),
+    "Row 1, column 1, notes 4 8, selected",
+  )
+  assert_eq(rt.prop_of("digit-2", "label"), "2, 3 left")
+}

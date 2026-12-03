@@ -220,6 +220,7 @@ function render(node, path, screen, cell = false) {
       const shade = node.props.shade ? ` shade-${node.props.shade}` : "";
       const button = el("button", `${cell ? "t-cell" : "t-button"}${tone}${shade}`);
       button.textContent = node.props.text ?? "";
+      if (node.props.label) button.setAttribute("aria-label", node.props.label);
       button.addEventListener("click", () => screen.send(path, "Tap"));
       return button;
     }

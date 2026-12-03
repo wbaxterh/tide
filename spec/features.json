@@ -1279,7 +1279,7 @@
       "done_when": "Every cell announces its position, value and state.",
       "release": "0.1",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 111
     },
     {

@@ -51,14 +51,21 @@ pub fn[Msg] text(
 }
 
 ///|
+/// `spoken` is what a screen reader says in place of the label. Give it
+/// when the label alone would not make sense to someone who cannot see
+/// where the button is or how it is colored.
 pub fn[Msg] button(
   label : String,
   on_tap~ : Msg,
   tone~ : Tone = Plain,
   shade~ : Shade = Flat,
+  spoken? : String,
   key? : String,
 ) -> Node[Msg] {
   let props = with_tone([("text", Str(label))], tone)
+  if spoken is Some(words) {
+    props.push(("label", Str(words)))
+  }
   match shade {
     Flat => ()
     Tint => props.push(("shade", Str("tint")))

@@ -245,8 +245,40 @@ fn cell(model : Model, index : Int32) -> @tide.Node[Msg] {
     on_tap=CellTapped(index),
     tone~,
     shade=shade(model, index),
+    spoken=spoken(model, index),
     key="cell-\{index}",
   )
+}
+
+///|
+/// What a screen reader says for a square: where it is, what it holds,
+/// and everything the colors would have told a sighted player.
+fn spoken(model : Model, index : Int32) -> String {
+  let out = StringBuilder()
+  out.write_string("Row \{index / 9 + 1}, column \{index % 9 + 1}, ")
+  let digit = model.cells[index]
+  if digit != 0 {
+    out.write_string(digit.to_string())
+    if model.puzzle[index] != 0 {
+      out.write_string(", given")
+    }
+    if conflicts(model.cells, index) {
+      out.write_string(", clashes")
+    }
+  } else if model.notes[index] != 0 {
+    out.write_string("notes")
+    for note in 1..<10 {
+      if (model.notes[index] & (1 << note)) != 0 {
+        out.write_string(" \{note}")
+      }
+    }
+  } else {
+    out.write_string("empty")
+  }
+  if model.selected == Some(index) {
+    out.write_string(", selected")
+  }
+  out.to_string()
 }
 
 ///|
@@ -307,6 +339,7 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
       digit.to_string(),
       on_tap=DigitTapped(digit),
       tone=if remaining(model, digit) <= 0 { Muted } else { Plain },
+      spoken="\{digit}, \{remaining(model, digit)} left",
       key="digit-\{digit}",
     )
   })
