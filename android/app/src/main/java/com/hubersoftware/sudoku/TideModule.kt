@@ -74,9 +74,14 @@ class ClockModule : TideModule {
 class AppModule : TideModule {
     private val listeners = mutableSetOf<(Any) -> Unit>()
 
-    /** The activity calls this from onStart and onStop. */
+    private var started = 0
+
+    /** Every activity calls this from onStart and onStop. Counting keeps a recreation quiet. */
     fun moved(inFront: Boolean) {
-        listeners.toList().forEach { it(if (inFront) "active" else "background") }
+        val before = started > 0
+        started = (started + if (inFront) 1 else -1).coerceAtLeast(0)
+        val now = started > 0
+        if (now != before) listeners.toList().forEach { it(if (now) "active" else "background") }
     }
 
     override fun call(method: String, args: JSONObject, reply: (Any) -> Unit) {

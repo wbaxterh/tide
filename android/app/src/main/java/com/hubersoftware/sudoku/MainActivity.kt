@@ -1,5 +1,6 @@
 package com.hubersoftware.sudoku
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -38,21 +39,32 @@ private val Light = lightColorScheme(
     surfaceVariant = Color(0xFFEFEDF7),
 )
 
+/**
+ * The core is one per process, so everything that talks to it is too. An activity can be
+ * destroyed and recreated at any time; the screen, its streams and the modules must not be.
+ */
+object TideHost {
+    val app = AppModule()
+    private var running: TideScreen? = null
+
+    fun screen(context: Context): TideScreen = running ?: TideScreen(
+        mapOf(
+            "storage" to StorageModule(context.applicationContext),
+            "clock" to ClockModule(),
+            "app" to app,
+        ),
+    ).also {
+        running = it
+        it.start()
+    }
+}
+
 class MainActivity : ComponentActivity() {
-    private lateinit var screen: TideScreen
-    private val app = AppModule()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        screen = TideScreen(
-            mapOf(
-                "storage" to StorageModule(applicationContext),
-                "clock" to ClockModule(),
-                "app" to app,
-            ),
-        )
-        screen.start()
+        val screen = TideHost.screen(this)
         setContent {
             MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light) {
                 Surface(Modifier.fillMaxSize()) {
@@ -64,11 +76,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        app.moved(inFront = true)
+        TideHost.app.moved(inFront = true)
     }
 
     override fun onStop() {
         super.onStop()
-        app.moved(inFront = false)
+        TideHost.app.moved(inFront = false)
     }
 }

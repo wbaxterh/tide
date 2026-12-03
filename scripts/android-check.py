@@ -81,6 +81,13 @@ def step(what):
 
 
 def main():
+    try:
+        check()
+    finally:
+        subprocess.run(["adb", "shell", "cmd", "uimode", "night", "no"], capture_output=True)
+
+
+def check():
     apk = sys.argv[1] if len(sys.argv) > 1 else APK
     adb("install", "-r", apk)
     adb("shell", "pm", "clear", PACKAGE)
@@ -97,15 +104,32 @@ def main():
     wait_for(lambda text: text == "53 to go")
     step("a tap reached the core and its patches were applied: 53 to go")
 
+    # Android destroys and recreates the activity on a theme change. The game,
+    # its streams and its modules belong to the process and must carry on.
+    adb("shell", "cmd", "uimode", "night", "yes")
+    time.sleep(3)
+    wait_for(lambda text: text == "53 to go")
+    step("the screen survived the activity being recreated")
+
     first = clock()
     time.sleep(4)
     running = clock()
+    if running > first + 12:
+        raise SystemExit(f"the clock is running fast, as if two timers were live: {first}s then {running}s")
     if running < first + 2:
         raise SystemExit(f"the clock should tick: {first}s then {running}s four seconds later")
     step(f"a native timer streams into the core: {first}s then {running}s")
 
     read_at = time.time()
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    left = time.time() + 20
+    while "Sudoku" in texts():
+        if time.time() > left:
+            raise SystemExit("the HOME key did not send the app to the background, so the pause cannot be checked")
+        time.sleep(1)
+    focus = adb("shell", "dumpsys", "activity", "activities")
+    if "mResumedActivity" in focus and PACKAGE in focus.split("mResumedActivity", 1)[1].splitlines()[0]:
+        raise SystemExit("the app is off screen but Android still reports it resumed")
     time.sleep(8)
     launch()
     resumed = clock()
