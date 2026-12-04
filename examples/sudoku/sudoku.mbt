@@ -26,6 +26,30 @@ fn Difficulty::name(self : Difficulty) -> String {
 }
 
 ///|
+/// Where this level sits in `Model::records`.
+fn Difficulty::index(self : Difficulty) -> Int32 {
+  match self {
+    Easy => 0
+    Medium => 1
+    Hard => 2
+  }
+}
+
+///|
+/// Games won at one level, and the fastest of them in seconds.
+#derive(Eq, Debug)
+pub(all) struct Record {
+  won : Int32
+  best : Int32?
+}
+
+///|
+/// One empty record per level: Easy, Medium, Hard.
+pub fn no_records() -> Array[Record] {
+  Array::make(3, { won: 0, best: None, })
+}
+
+///|
 /// The board as it was before a move, for undo.
 #derive(Eq, Debug)
 pub(all) struct Snapshot {
@@ -49,6 +73,10 @@ pub(all) struct Model {
   seconds : Int32
   /// False while the app is in the background, so the clock stops.
   in_front : Bool
+  /// Wins and best times, one per level. They outlive the game.
+  records : Array[Record]
+  /// True once this game's win is in `records`, so it counts once.
+  counted : Bool
 }
 
 ///|
@@ -62,6 +90,8 @@ pub(all) enum Msg {
   NewGameTapped
   /// A saved game came back from the phone's storage.
   Restored(String)
+  /// The saved records came back from the phone's storage.
+  RecordsRestored(String)
   /// One second of play passed.
   Ticked
   /// The app came to the front or went to the background.
@@ -69,7 +99,11 @@ pub(all) enum Msg {
 }
 
 ///|
-pub fn new_game(seed : Int32, difficulty~ : Difficulty = Easy) -> Model {
+pub fn new_game(
+  seed : Int32,
+  difficulty~ : Difficulty = Easy,
+  records~ : Array[Record] = no_records(),
+) -> Model {
   let puzzle = generate(seed, clues=difficulty.clues())
   {
     seed,
@@ -82,24 +116,61 @@ pub fn new_game(seed : Int32, difficulty~ : Difficulty = Easy) -> Model {
     history: [],
     seconds: 0,
     in_front: true,
+    records,
+    counted: false,
   }
 }
 
 ///|
 pub fn update(model : Model, msg : Msg) -> Model {
+  count_win(step(model, msg))
+}
+
+///|
+/// Adds a game that has just been solved to its level's record. Erasing a
+/// digit and putting it back does not win the same game twice.
+fn count_win(model : Model) -> Model {
+  if model.counted || !is_solved(model) {
+    return model
+  }
+  let at = model.difficulty.index()
+  let records = model.records.copy()
+  let best = match records[at].best {
+    Some(best) if best <= model.seconds => best
+    _ => model.seconds
+  }
+  records[at] = { won: records[at].won + 1, best: Some(best), }
+  { ..model, records, counted: true, }
+}
+
+///|
+fn step(model : Model, msg : Msg) -> Model {
   match msg {
     CellTapped(index) => { ..model, selected: Some(index), }
     DigitTapped(digit) => write(model, digit)
     EraseTapped => write(model, 0)
     UndoTapped => undo(model)
     NotesSwitched(noting) => { ..model, noting, }
-    DifficultyTapped(difficulty) => new_game(model.seed + 1, difficulty~)
-    NewGameTapped => new_game(model.seed + 1, difficulty=model.difficulty)
+    DifficultyTapped(difficulty) =>
+      new_game(model.seed + 1, difficulty~, records=model.records)
+    NewGameTapped =>
+      new_game(
+        model.seed + 1,
+        difficulty=model.difficulty,
+        records=model.records,
+      )
     Ticked => { ..model, seconds: model.seconds + 1, }
     AppMoved(in_front~) => { ..model, in_front, }
     Restored(text) =>
       match restore(text) {
-        Some(saved) => saved
+        // A game saved after it was won has been counted already.
+        Some(saved) =>
+          { ..saved, records: model.records, counted: is_solved(saved), }
+        None => model
+      }
+    RecordsRestored(text) =>
+      match read_records(text) {
+        Some(records) => { ..model, records, }
         None => model
       }
   }
@@ -185,6 +256,17 @@ fn status(model : Model) -> String {
   }
   let empty = model.cells.filter(fn(cell) { cell == 0 }).length()
   "\{empty} to go"
+}
+
+///|
+/// The record at the level being played, like `Easy: 3 won, best 4:07`.
+fn record_text(model : Model) -> String {
+  let record = model.records[model.difficulty.index()]
+  let level = model.difficulty.name()
+  match record.best {
+    Some(best) => "\{level}: \{record.won} won, best \{clock_text(best)}"
+    None => "\{level}: no wins yet"
+  }
 }
 
 ///|
@@ -367,6 +449,7 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
       @tide.text(status(model), key="status"),
       @tide.text(clock_text(model.seconds), tone=Muted, align=End, key="clock"),
     ]),
+    @tide.text(record_text(model), tone=Muted, key="record"),
     @tide.grid(boxes, columns=3, spacing=2, ruled=true, key="board"),
     @tide.row(spacing=8, [
       @tide.button("Undo", on_tap=UndoTapped, key="undo"),
@@ -440,6 +523,41 @@ pub fn restore(text : String) -> Model? {
 }
 
 ///|
+/// The records as text for the phone's storage.
+pub fn save_records(records : Array[Record]) -> String {
+  let levels : Array[Json] = records.map(fn(record) {
+    let best = match record.best {
+      Some(best) => ToJson::to_json(best)
+      None => Json::null()
+    }
+    { "won": ToJson::to_json(record.won), "best": best }
+  })
+  ToJson::to_json(levels).stringify()
+}
+
+///|
+/// Reads saved records: three levels, each with a count that is not
+/// negative and a best time only if something was won.
+pub fn read_records(text : String) -> Array[Record]? {
+  let json = @json.parse(text) catch { _ => return None }
+  guard json is Array(levels) && levels.length() == 3 else { return None }
+  let out = []
+  for level in levels {
+    guard level is Object(fields) else { return None }
+    guard fields.get("won") is Some(Number(won, ..)) && won >= 0 else {
+      return None
+    }
+    let best = match fields.get("best") {
+      Some(Number(best, ..)) if best >= 0 && won > 0 => Some(best.to_int())
+      Some(Null) | None if won == 0 => None
+      _ => return None
+    }
+    out.push(Record::{ won: won.to_int(), best, })
+  }
+  Some(out)
+}
+
+///|
 /// 81 whole numbers from 0 to `most`, or nothing.
 fn board_of(json : Json?, most : Int32) -> Array[Int32]? {
   guard json is Some(Array(items)) && items.length() == 81 else { return None }
@@ -454,8 +572,9 @@ fn board_of(json : Json?, most : Int32) -> Array[Int32]? {
 }
 
 ///|
-/// Loads the saved game at launch and saves after every change to the
-/// board, every ten seconds of play, and when the app leaves the front.
+/// Loads the saved game and the records at launch. Saves the game after
+/// every change to the board, every ten seconds of play, and when the app
+/// leaves the front. Saves the records whenever the game on screen is won.
 /// The clock ticks only while there is a game to play and the app is in
 /// front: when either stops being true the stream is closed for us.
 pub let effects : @tide.Effects[Model, Msg] = {
@@ -466,21 +585,38 @@ pub let effects : @tide.Effects[Model, Msg] = {
         _ => None
       }
     }),
+    @tide.call("storage.get", { "key": "records" }, reply=fn(result) {
+      match result {
+        Ok(String(text)) => Some(RecordsRestored(text))
+        _ => None
+      }
+    }),
   ],
   after: fn(model, msg) {
     match msg {
       Restored(_)
+      | RecordsRestored(_)
       | CellTapped(_)
       | NotesSwitched(_)
       | AppMoved(in_front=true) => []
       Ticked if model.seconds % 10 != 0 => []
-      _ =>
-        [
+      _ => {
+        let calls = [
           @tide.tell("storage.set", {
             "key": "game",
             "value": ToJson::to_json(save(model)),
           }),
         ]
+        if is_solved(model) {
+          calls.push(
+            @tide.tell("storage.set", {
+              "key": "records",
+              "value": ToJson::to_json(save_records(model.records)),
+            }),
+          )
+        }
+        calls
+      }
     }
   },
   listen: fn(model) {

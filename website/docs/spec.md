@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**125 features:** 13 done, 9 working on Android only,
-6 in the core only, 97 open.
+**125 features:** 13 done, 10 working on Android only,
+6 in the core only, 96 open.
 
 ## States
 
@@ -233,7 +233,7 @@ The first app in both stores.
 |---|---|---|---|---|---|---|
 | S-01 | Board as a real grid with box borders |  | Nine by nine cells with thick lines between boxes. | 0.1 P0 | done | [#108](https://github.com/wbaxterh/tide/issues/108) |
 | S-02 | Highlight row, column, box and matching digits |  | Selecting a cell shows its peers and every equal digit. | 0.1 P0 | done | [#109](https://github.com/wbaxterh/tide/issues/109) |
-| S-03 | Timer and statistics |  | A timer that pauses in the background; games won and best times per level. | 0.1 P1 | open | [#110](https://github.com/wbaxterh/tide/issues/110) |
+| S-03 | Timer and statistics |  | A timer that pauses in the background; games won and best times per level. | 0.1 P1 | Android | [#110](https://github.com/wbaxterh/tide/issues/110) |
 | S-04 | Screen reader support |  | Every cell announces its position, value and state. | 0.1 P0 | done | [#111](https://github.com/wbaxterh/tide/issues/111) |
 | S-05 | Store assets and listings |  | Icon, screenshots, description, privacy answers and age rating for both stores. | 0.1 P0 | open | [#112](https://github.com/wbaxterh/tide/issues/112) |
 | S-06 | Release to both stores |  | Sudoku by Huber Software is live on the App Store and Google Play after a staged rollout. | 0.1 P0 | open | [#113](https://github.com/wbaxterh/tide/issues/113) |

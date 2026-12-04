@@ -3,8 +3,9 @@
 
 It proves, on real Android: the MoonBit library loads, the first screen
 draws, a tap reaches the core and its patches are applied, a native stream
-starts and stops with the app, and a call to a native module survives the
-process being killed.
+starts and stops with the app, a call to a native module survives the
+process being killed, and a game played to the end by touch is recorded as
+a win that is still there after the process is killed.
 
   scripts/android-check.py [path/to/app.apk]
 """
@@ -13,6 +14,8 @@ import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
+
+from sudoku_solve import solve
 
 PACKAGE = "com.hubersoftware.sudoku"
 APK = "android/app/build/outputs/apk/debug/app-debug.apk"
@@ -59,9 +62,9 @@ def wait_for(wanted, seconds=30):
 
 def tap(label):
     for node in screen():
-        if node.get("text") == label:
-            x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
-            adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+        if label in (node.get("text"), node.get("content-desc")):
+            x, y = center(node)
+            adb("shell", "input", "tap", str(x), str(y))
             return
     raise SystemExit(f"nothing on screen says {label!r}")
 
@@ -70,6 +73,48 @@ def clock():
     """The game clock on screen, in seconds."""
     minutes, seconds = wait_for(lambda text: re.fullmatch(r"\d+:\d\d", text)).split(":")
     return int(minutes) * 60 + int(seconds)
+
+
+def center(node):
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+    return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+def board():
+    """The squares and the digit pad as a screen reader hears them, with where to touch each."""
+    cells, squares, pad = [0] * 81, {}, {}
+    for node in screen():
+        heard = node.get("content-desc") or ""
+        square = re.match(r"Row (\d), column (\d), (\d|empty|notes)", heard)
+        digit = re.fullmatch(r"(\d), -?\d left", heard)
+        if square:
+            index = (int(square[1]) - 1) * 9 + int(square[2]) - 1
+            cells[index] = int(square[3]) if square[3].isdigit() else 0
+            squares[index] = center(node)
+        elif digit:
+            pad[int(digit[1])] = center(node)
+    if len(squares) != 81 or len(pad) != 9:
+        raise SystemExit(f"the board is not all on screen: {len(squares)} squares and {len(pad)} pad digits")
+    return cells, squares, pad
+
+
+def win():
+    """Plays the game on screen to the end by touch. Returns how many digits it placed."""
+    placed = 0
+    for _ in range(4):
+        cells, squares, pad = board()
+        solution = list(cells)
+        if not solve(solution):
+            raise SystemExit("the board on screen has no solution")
+        todo = [index for index in range(81) if cells[index] == 0]
+        if not todo:
+            return placed
+        for index in todo:
+            for x, y in (squares[index], pad[solution[index]]):
+                adb("shell", "input", "tap", str(x), str(y))
+                time.sleep(0.2)
+            placed += 1
+    raise SystemExit("four passes over the board did not fill it")
 
 
 def launch():
@@ -146,6 +191,23 @@ def check():
     refused = adb("logcat", "-d", "-s", "Tide:W").count("refused")
     if refused:
         raise SystemExit(f"the core refused {refused} message(s)")
+
+    # Spec S-03. A whole game by touch: the win is counted at its level with
+    # its time, and the record outlives the process.
+    tap("Easy")
+    wait_for(lambda text: text == "41 to go")
+    wait_for(lambda text: text == "Easy: no wins yet")
+    placed = win()
+    wait_for(lambda text: text == "Solved")
+    record = wait_for(lambda text: re.fullmatch(r"Easy: 1 won, best \d+:\d\d", text))
+    step(f"{placed} digits placed by touch won the game: {record}")
+    adb("shell", "am", "force-stop", PACKAGE)
+    launch()
+    wait_for(lambda text: text == record)
+    tap("New game")
+    wait_for(lambda text: text == "41 to go")
+    wait_for(lambda text: text == record)
+    step("the record came back from storage after a force stop and outlived the game")
     print("android check passed")
 
 

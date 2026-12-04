@@ -28,7 +28,7 @@ flowchart LR
 
 ## Today
 
-- 30 tests pass on the Wasm, JS and native targets.
+- 35 tests pass on the Wasm, JS and native targets.
 - An app can call native code by name and get the answer back as a message.
   Sudoku uses it to keep the game across a force stop, checked on the emulator.
 - The Sudoku core builds as a native library and is driven from C on Linux.
@@ -39,8 +39,8 @@ flowchart LR
 - Sudoku installs and plays on the Android 15 emulator (x86_64), drawn by a
   Jetpack Compose renderer. `scripts/android-build.sh` builds it.
 - CI builds the APK on every push and drives it on an emulator: first screen,
-  a tap, a timer that stops in the background, and the saved game surviving
-  a force stop.
+  a tap, a timer that stops in the background, the saved game surviving a
+  force stop, and a whole game won by touch with its record kept.
 - A [live preview](./preview) runs the same core as Wasm in the browser and
   draws it in an iOS skin and an Android skin side by side.
 - Sudoku runs in the iOS Simulator from the same core, drawn by a SwiftUI

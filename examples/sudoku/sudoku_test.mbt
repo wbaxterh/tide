@@ -188,8 +188,9 @@ test "a saved game restores, tampered saves are refused" {
 test "the game loads from storage at launch and saves after each move" {
   let rt = @tide.Runtime::start(@sudoku.app, effects=@sudoku.effects)
   let first = rt.take_calls()
-  assert_eq(first.map(fn(call) { call.name }), ["storage.get"])
+  assert_eq(first.map(fn(call) { call.name }), ["storage.get", "storage.get"])
   assert_eq(first[0].args.stringify(), "{\"key\":\"game\"}")
+  assert_eq(first[1].args.stringify(), "{\"key\":\"records\"}")
   let earlier = @tide.Runtime::start(@sudoku.app)
   earlier.tap("level-Medium")
   rt.answer("storage.get", Ok(ToJson::to_json(@sudoku.save(earlier.model()))))
@@ -228,7 +229,7 @@ test "an answer is delivered once, over the JSON bridge" {
 ///|
 test "the board is nine boxes of nine cells, in reading order" {
   let rt = @tide.Runtime::start(@sudoku.app)
-  let board = rt.element().children[3]
+  let board = rt.element().children[4]
   assert_eq(board.key, Some("board"))
   assert_eq(board.children.length(), 9)
   // The middle box starts at row 3, column 3, which is cell 30.
@@ -288,17 +289,17 @@ test "the clock ticks while the app is in front and stops in the background" {
 test "a stream event crosses the JSON bridge, and a late one is dropped" {
   let rt = @tide.Runtime::start(@sudoku.app, effects=@sudoku.effects)
   let frame = rt.first_frame()
-  assert_true(frame.contains("\"listen\":[{\"id\":1,\"name\":\"app.state\""))
+  assert_true(frame.contains("\"listen\":[{\"id\":2,\"name\":\"app.state\""))
   assert_true(
-    frame.contains("{\"id\":2,\"name\":\"clock.every\",\"args\":{\"ms\":1000}"),
+    frame.contains("{\"id\":3,\"name\":\"clock.every\",\"args\":{\"ms\":1000}"),
   )
-  assert_true(rt.handle("{\"signal\":2,\"value\":null}").contains("0:01"))
-  let reply = rt.handle("{\"signal\":1,\"value\":\"background\"}")
+  assert_true(rt.handle("{\"signal\":3,\"value\":null}").contains("0:01"))
+  let reply = rt.handle("{\"signal\":2,\"value\":\"background\"}")
   assert_true(reply.contains("\"name\":\"storage.set\""))
-  assert_true(reply.has_suffix("\"unlisten\":[2]}"))
+  assert_true(reply.has_suffix("\"unlisten\":[3]}"))
   // The host had not heard yet and sends one more tick. Nothing happens.
   inspect(
-    rt.handle("{\"signal\":2,\"value\":null}"),
+    rt.handle("{\"signal\":3,\"value\":null}"),
     content=(
       #|{"version":2,"patches":[]}
     ),
@@ -350,4 +351,118 @@ test "a screen reader hears where a square is, what it holds and its state" {
     "Row 1, column 1, notes 4 8, selected",
   )
   assert_eq(rt.prop_of("digit-2", "label"), "2, 3 left")
+}
+
+///|
+/// Fills every empty cell with its solution, through the screen.
+fn play_out(rt : @tide.Runtime[@sudoku.Model, @sudoku.Msg]) -> Unit raise {
+  let solution = @sudoku.solve(rt.model().puzzle).unwrap()
+  for index in 0..<81 {
+    if rt.model().cells[index] == 0 {
+      rt.tap("cell-\{index}")
+      rt.tap("digit-\{solution[index]}")
+    }
+  }
+}
+
+///|
+/// S-03: games won and best times per level.
+test "a win is counted once at its level, with the best time, and saved" {
+  let rt = @tide.Runtime::start(@sudoku.app, effects=@sudoku.effects)
+  assert_eq(rt.read("record"), "Easy: no wins yet")
+  for _ in 0..<75 {
+    rt.signal("clock.every", Json::null())
+  }
+  rt.take_calls() |> ignore
+  play_out(rt)
+  assert_eq(rt.read("status"), "Solved")
+  assert_eq(rt.read("record"), "Easy: 1 won, best 1:15")
+  let saved = rt
+    .take_calls()
+    .filter(fn(call) { call.args.stringify().contains("\"key\":\"records\"") })
+  assert_true(saved.length() >= 1)
+  assert_eq(
+    @sudoku.read_records(
+      match saved[saved.length() - 1].args {
+        { "value": String(text), .. } => text
+        _ => ""
+      },
+    ),
+    Some(rt.model().records),
+  )
+  // Taking a digit out and putting it back is the same win, not a second one.
+  let last = rt.model().selected.unwrap()
+  let digit = rt.model().cells[last]
+  rt.tap("erase")
+  assert_eq(rt.read("status"), "1 to go")
+  rt.tap("digit-\{digit}")
+  assert_eq(rt.read("record"), "Easy: 1 won, best 1:15")
+  // The record outlives the game and belongs to its level.
+  rt.tap("new-game")
+  assert_eq(rt.read("record"), "Easy: 1 won, best 1:15")
+  // A slower win adds to the count and leaves the best time alone.
+  for _ in 0..<80 {
+    rt.signal("clock.every", Json::null())
+  }
+  play_out(rt)
+  assert_eq(rt.read("record"), "Easy: 2 won, best 1:15")
+  // A faster one replaces it.
+  rt.tap("new-game")
+  rt.signal("clock.every", Json::null())
+  play_out(rt)
+  assert_eq(rt.read("record"), "Easy: 3 won, best 0:01")
+  rt.tap("level-Hard")
+  assert_eq(rt.read("record"), "Hard: no wins yet")
+}
+
+///|
+/// S-03: records come back at launch, and stored text is never trusted.
+test "records load from storage at launch, bad ones are refused" {
+  let rt = @tide.Runtime::start(@sudoku.app, effects=@sudoku.effects)
+  let records : Array[@sudoku.Record] = [
+    { won: 4, best: Some(187), },
+    { won: 0, best: None, },
+    { won: 1, best: Some(754), },
+  ]
+  assert_eq(@sudoku.read_records(@sudoku.save_records(records)), Some(records))
+  // The game is asked for first, then the records.
+  rt.answer("storage.get", Ok(Json::null()))
+  rt.answer("storage.get", Ok(ToJson::to_json(@sudoku.save_records(records))))
+  assert_eq(rt.read("record"), "Easy: 4 won, best 3:07")
+  rt.tap("level-Medium")
+  assert_eq(rt.read("record"), "Medium: no wins yet")
+  rt.tap("level-Hard")
+  assert_eq(rt.read("record"), "Hard: 1 won, best 12:34")
+  assert_true(@sudoku.read_records("not json") is None)
+  assert_true(@sudoku.read_records("[]") is None)
+  let negative = "[{\"won\":-1,\"best\":null},{\"won\":0,\"best\":null},{\"won\":0,\"best\":null}]"
+  assert_true(@sudoku.read_records(negative) is None)
+  // A best time with nothing won, and a win with no time, are both forged.
+  let timed = "[{\"won\":0,\"best\":9},{\"won\":0,\"best\":null},{\"won\":0,\"best\":null}]"
+  assert_true(@sudoku.read_records(timed) is None)
+  let untimed = "[{\"won\":2,\"best\":null},{\"won\":0,\"best\":null},{\"won\":0,\"best\":null}]"
+  assert_true(@sudoku.read_records(untimed) is None)
+}
+
+///|
+/// S-03: a solved game that was saved and comes back is not won again.
+test "a restored solved game is not counted a second time" {
+  let earlier = @tide.Runtime::start(@sudoku.app)
+  play_out(earlier)
+  assert_eq(earlier.read("record"), "Easy: 1 won, best 0:00")
+  let rt = @tide.Runtime::start(@sudoku.app, effects=@sudoku.effects)
+  rt.answer("storage.get", Ok(ToJson::to_json(@sudoku.save(earlier.model()))))
+  rt.answer(
+    "storage.get",
+    Ok(ToJson::to_json(@sudoku.save_records(earlier.model().records))),
+  )
+  assert_eq(rt.read("status"), "Solved")
+  assert_eq(rt.read("record"), "Easy: 1 won, best 0:00")
+  let last = earlier.model().selected.unwrap()
+  let digit = rt.model().cells[last]
+  rt.tap("cell-\{last}")
+  rt.tap("erase")
+  rt.tap("digit-\{digit}")
+  assert_eq(rt.read("status"), "Solved")
+  assert_eq(rt.read("record"), "Easy: 1 won, best 0:00")
 }

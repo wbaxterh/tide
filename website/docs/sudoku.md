@@ -99,7 +99,7 @@ Scope follows what a store puzzle app is expected to have on day one.
 | Given cells cannot be changed | done |
 | Game survives closing the app | done; undo history is not kept |
 | Timer that pauses in the background | done |
-| Statistics: games won, best times | not started |
+| Games won and best time at each level | on Android; kept across restarts. iOS is waiting on its Simulator check |
 | Real 9 by 9 grid with separated boxes | done |
 | Highlight the selected row, column, box and matching digits | done |
 

@@ -23,13 +23,19 @@ pub fn is_solved(Model) -> Bool
 
 pub fn is_unique(Array[Int32]) -> Bool
 
-pub fn new_game(Int32, difficulty? : Difficulty) -> Model
+pub fn new_game(Int32, difficulty? : Difficulty, records? : Array[Record]) -> Model
+
+pub fn no_records() -> Array[Record]
+
+pub fn read_records(String) -> Array[Record]?
 
 pub fn remaining(Model, Int32) -> Int32
 
 pub fn restore(String) -> Model?
 
 pub fn save(Model) -> String
+
+pub fn save_records(Array[Record]) -> String
 
 pub fn solve(Array[Int32]) -> Array[Int32]?
 
@@ -60,6 +66,8 @@ pub(all) struct Model {
   history : Array[Snapshot]
   seconds : Int32
   in_front : Bool
+  records : Array[Record]
+  counted : Bool
 }
 
 pub(all) enum Msg {
@@ -71,8 +79,15 @@ pub(all) enum Msg {
   DifficultyTapped(Difficulty)
   NewGameTapped
   Restored(String)
+  RecordsRestored(String)
   Ticked
   AppMoved(in_front~ : Bool)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Record {
+  won : Int32
+  best : Int32?
 }
 
 #derive(Eq, @debug.Debug)
