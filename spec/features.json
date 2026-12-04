@@ -1149,7 +1149,7 @@
       "done_when": "The gate shows the model can reach the states its invariants talk about, so an invariant cannot pass by being vacuous.",
       "release": "0.1",
       "priority": "P1",
-      "state": "open",
+      "state": "done",
       "issue": 117
     },
     {

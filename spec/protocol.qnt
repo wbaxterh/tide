@@ -81,6 +81,16 @@ module protocol {
   val settled = wire.length() == 0 implies shown == core
 
   val safe = routed and intact and accounted and settled
+
+  // The states the invariants are about. The gate requires each one to be
+  // reachable, so no invariant can hold only because its case never comes up.
+
+  /// The renderer is behind and the user can still tap: where `routed` is at stake.
+  val lateTap = shown != core and core < MAX_VERSION
+  /// Two batches in flight at once: where `intact` is at stake.
+  val queued = wire.length() >= 2
+  /// The wire has drained after at least one change: where `settled` is at stake.
+  val caughtUp = core > 0 and wire.length() == 0
 }
 
 /// The protocol as built: `Runtime::dispatch` raises `Stale`.

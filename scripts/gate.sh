@@ -40,6 +40,18 @@ if ! grep -q "\[violation\]" <<<"$broken"; then
   exit 1
 fi
 
+# An invariant that never meets its case proves nothing. Each of these states
+# must be reachable in the model the invariants are checked on.
+for state in lateTap queued caughtUp; do
+  seen="$(quint run spec/protocol.qnt --main=versioned --observation="$state" --max-steps=40 --max-samples=2000 --backend=typescript 2>&1 || true)"
+  if ! grep -q "^\[observed\]" <<<"$seen"; then
+    echo "the versioned model never reached $state; an invariant may be vacuous:" >&2
+    echo "$seen" | tail -5 >&2
+    exit 1
+  fi
+  echo "reachable: $state"
+done
+
 # The core as a native library, driven from C like a renderer would.
 scripts/native-smoke.sh
 python3 scripts/spec.py check

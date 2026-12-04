@@ -11,7 +11,8 @@ Run `scripts/gate.sh` before calling any change done. It runs, in order:
 2. `moon fmt` and `moon info`, then fails if either changed a file
 3. `moon test` on the Wasm and JS targets
 4. `moon prove` on every proof-enabled package (needs `z3` on `PATH`)
-5. the Quint protocol model: `versioned` must hold, `unversioned` must fail
+5. the Quint protocol model: `versioned` must hold, `unversioned` must fail,
+   and the states the invariants are about must be reachable
 6. `scripts/native-smoke.sh`: the Sudoku core as a native library, driven from C
 7. `scripts/spec.py check`: the spec page matches `spec/features.json`
 8. `scripts/preview-check.mjs`: the browser renderer rebuilds the core's screen exactly

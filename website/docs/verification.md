@@ -62,6 +62,15 @@ between them. It has two instances:
 The gate requires the second one to fail. A model that cannot see the bug it
 guards against is not evidence.
 
+The gate also requires three states to be reachable in `versioned`, because an
+invariant that never meets its case holds for no reason:
+
+| State | Meaning | Invariant it keeps honest |
+|---|---|---|
+| `lateTap` | the renderer is behind and the user can still tap | `routed` |
+| `queued` | two patch batches are in flight at once | `intact` |
+| `caughtUp` | the wire has drained after at least one change | `settled` |
+
 ### Replay against the code
 
 A model says nothing about code it is not tied to. So the gate asks Quint for
