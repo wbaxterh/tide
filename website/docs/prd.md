@@ -72,7 +72,7 @@ target reading and retries, not syntax.
 | R4 | Hidden acceptance tests passed | at least the Expo arm's rate | not measured |
 | R5 | Primer size: `AGENTS.md` plus the generated interface | at most 3,000 tokens | about 1,300 today |
 | R6 | Type check of the example app | under 3 seconds | about 2 seconds |
-| R7 | Full gate, including proofs and the protocol model | under 60 seconds | about 9 seconds locally |
+| R7 | Full gate, including proofs and the protocol model | under 60 seconds | about 40 seconds locally, with the preview build and the trace replay |
 
 ### App quality
 
@@ -104,7 +104,7 @@ target reading and retries, not syntax.
 | ID | Requirement | Target | Status |
 |---|---|---|---|
 | R15 | Proof goals in proof-enabled packages | all discharged, gate fails otherwise | met: 5 of 5 |
-| R16 | Renderer protocol model | invariants hold; the unversioned variant must fail | met in simulation |
+| R16 | Renderer protocol model | invariants hold; the unversioned variant must fail; the core agrees with replayed traces | met in simulation, and the replay is in the gate |
 | R17 | `apply(prev, diff(prev, next)) == next` | holds for random trees | met: 2,000 cases per run |
 
 The [verification page](./verification) lists the evidence for each.

@@ -31,7 +31,9 @@ quint() { npx --yes "@informalsystems/quint@$(pin quint)" "$@"; }
 quint typecheck spec/protocol.qnt
 # The TypeScript backend needs no download at run time.
 quint run spec/protocol.qnt --main=versioned --invariant=safe   --max-steps=40 --max-samples=20000 --backend=typescript
-broken="$(quint run spec/protocol.qnt --main=unversioned --invariant=routed   --max-steps=40 --max-samples=20000 --backend=typescript 2>&1 || true)"
+traces="$(mktemp -d)"
+mkdir "$traces/versioned" "$traces/unversioned"
+broken="$(quint run spec/protocol.qnt --main=unversioned --invariant=routed   --max-steps=40 --max-samples=20000 --backend=typescript --mbt --out-itf="$traces/unversioned/t{seq}.itf.json" 2>&1 || true)"
 if ! grep -q "\[violation\]" <<<"$broken"; then
   echo "the unversioned model did not report a violation; the model lost its teeth:" >&2
   echo "$broken" | tail -5 >&2
@@ -46,5 +48,12 @@ python3 scripts/spec.py check
 preview="$(mktemp -d)"
 scripts/preview-build.sh "$preview" >/dev/null
 node scripts/preview-check.mjs "$preview/app.wasm"
+
+# The model and the code must be the same protocol. Traces of the model are
+# performed on the real core, which must agree after every step. The trace
+# that breaks the unversioned model must be refused, or the replay is blind.
+quint run spec/protocol.qnt --main=versioned --invariant=safe --max-steps=40 --max-samples=200 --n-traces=200 --backend=typescript --mbt --out-itf="$traces/versioned/t{seq}.itf.json" >/dev/null
+node scripts/replay.mjs "$preview/app.wasm" "$traces/versioned"
+node scripts/replay.mjs "$preview/app.wasm" "$traces/unversioned" --must-disagree
 
 echo "gate passed"

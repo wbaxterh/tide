@@ -15,6 +15,8 @@ Run `scripts/gate.sh` before calling any change done. It runs, in order:
 6. `scripts/native-smoke.sh`: the Sudoku core as a native library, driven from C
 7. `scripts/spec.py check`: the spec page matches `spec/features.json`
 8. `scripts/preview-check.mjs`: the browser renderer rebuilds the core's screen exactly
+9. `scripts/replay.mjs`: traces of the Quint model are performed on the Wasm core,
+   which must agree at every step; the trace that breaks `unversioned` must be rejected
 
 The Android app is outside the gate. After changing `android/`, the bridge or
 the Sudoku view, run `scripts/android-build.sh` (needs `ANDROID_NDK_HOME` and

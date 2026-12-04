@@ -21,6 +21,7 @@ Everything on this page runs in `scripts/gate.sh`, locally and in CI.
 | An event never reaches a node the user did not see | Quint model, 20,000 random traces | **simulated** | `spec/protocol.qnt`, module `versioned` |
 | The renderer never applies a patch to the wrong screen | same model | **simulated** | invariant `intact` |
 | The core refuses an event from an older screen | unit test | **tested** | `tide_test.mbt` |
+| The core behaves as the model says, step for step | 200 model traces per run, replayed on the Wasm core | **tested** | `scripts/replay.mjs` |
 | Generated puzzles have exactly one solution | solver count in tests | **tested** | `examples/sudoku/sudoku_test.mbt` |
 | A full game reaches "Solved" | scripted play through the runtime | **tested** | same file |
 
@@ -61,6 +62,29 @@ between them. It has two instances:
 The gate requires the second one to fail. A model that cannot see the bug it
 guards against is not evidence.
 
+### Replay against the code
+
+A model says nothing about code it is not tied to. So the gate asks Quint for
+200 traces of `versioned` and `scripts/replay.mjs` performs each one on the
+real core: the Sudoku app built as Wasm, driven through `handle`, the same
+function a native host calls. The script plays the renderer and the phone.
+
+| Model step | What the replay does |
+|---|---|
+| `tap` | taps a node on the screen the renderer has drawn, with that screen's version |
+| `push` | fires a stream the app is listening to |
+| `deliver` | applies the oldest patch batch in flight to the renderer's tree |
+
+After every step the core's version, the shown version, the batches in flight
+and the two failure flags must equal the model's. A tap the model refuses must
+come back `stale`. Whenever nothing is in flight the renderer's tree must
+equal the core's, which is stronger than the model's `settled`.
+
+Two guards keep the replay honest. It fails if the traces never produced a
+refused tap, an accepted tap, a push, a delivery or a settled screen. And the
+trace that breaks `unversioned` is replayed too and must be rejected: there
+the model accepts a late tap and the core refuses it.
+
 ## What is not verified
 
 - **The proofs cover the rules package only.** The core uses growable arrays,
@@ -72,8 +96,9 @@ guards against is not evidence.
   needs Apalache and a JVM, which the gate does not install yet.
 - **Calls and streams are not in the model.** The Quint model covers events and patches
   only. Calls to native modules and their answers are tested, not modeled.
-- **The model is not tied to the code.** Nothing proves the MoonBit runtime
-  implements the Quint protocol; a unit test covers the `Stale` path.
+- **The model is tied to the code by test, not by proof.** The replay covers
+  200 random traces per run, one app and the Wasm build. It shows the runtime
+  agreed with the model on those traces, not that it always will.
 - **The trust base** is Z3, Why3 and MoonBit's translation to Why3.
 - **Not adopted from Selûne:** the MARS obligation compiler, Lean proofs, and
   sandboxed worktree cells. The table above is kept by hand.

@@ -34,6 +34,8 @@ flowchart LR
 - The Sudoku core builds as a native library and is driven from C on Linux.
 - 5 of 5 proof goals are discharged.
 - The protocol model holds with the version check and breaks without it.
+- 200 traces of the model are replayed on the real core in every gate run, and
+  the core must agree with the model at each step.
 - Sudoku installs and plays on the Android 15 emulator (x86_64), drawn by a
   Jetpack Compose renderer. `scripts/android-build.sh` builds it.
 - CI builds the APK on every push and drives it on an emulator: first screen,

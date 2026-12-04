@@ -1119,7 +1119,7 @@
       "done_when": "Traces the Quint model produces are run through the MoonBit runtime in the gate, and the two must agree at every step. This ties the model to the code. Borrowed from Vibestack's replay stage.",
       "release": "0.1",
       "priority": "P0",
-      "state": "open",
+      "state": "done",
       "issue": 114
     },
     {
