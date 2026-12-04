@@ -45,7 +45,8 @@ flowchart LR
   draws it in an iOS skin and an Android skin side by side.
 - Sudoku runs in the iOS Simulator from the same core, drawn by a SwiftUI
   renderer. CI builds it on a macOS runner and checks the first screen, taps,
-  the timer, and the saved game surviving the app being killed.
+  the timer, the saved game surviving the app being killed, and a whole game
+  won with its record kept.
 - The preview is measured against both: within 1 dp of the Android emulator
   and of the iOS Simulator on Sudoku's first screen.
 - An XCUITest presses the real buttons in the Simulator and checks the clock

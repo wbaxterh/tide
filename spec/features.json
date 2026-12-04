@@ -1269,7 +1269,7 @@
       "done_when": "A timer that pauses in the background; games won and best times per level.",
       "release": "0.1",
       "priority": "P1",
-      "state": "android",
+      "state": "done",
       "issue": 110
     },
     {
