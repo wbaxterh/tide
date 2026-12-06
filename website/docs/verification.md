@@ -18,10 +18,12 @@ Everything on this page runs in `scripts/gate.sh`, locally and in CI.
 | Sudoku array reads stay inside the 81 cells | `moon prove` | **proved** | same package |
 | Patches rebuild the next tree | 2,000 random tree pairs per run | **tested** | `tide_test.mbt` |
 | Identical trees produce no patches | same random run | **tested** | `tide_test.mbt` |
-| An event never reaches a node the user did not see | Quint model, 20,000 random traces | **simulated** | `spec/protocol.qnt`, module `versioned` |
+| An event never reaches a node the user did not see | Quint model, 8,000 random traces of 40 steps | **simulated** | `spec/protocol.qnt`, module `versioned` |
 | The renderer never applies a patch to the wrong screen | same model | **simulated** | invariant `intact` |
+| The app hears the answer to a call at most once | same model | **simulated** | invariant `once` |
+| The app hears nothing from a stream after closing it | same model | **simulated** | invariant `quiet` |
 | The core refuses an event from an older screen | unit test | **tested** | `tide_test.mbt` |
-| The core behaves as the model says, step for step | 200 model traces per run, replayed on the Wasm core | **tested** | `scripts/replay.mjs` |
+| The core behaves as the model says, step for step | 200 model traces per run, replayed on the Wasm core | **tested** | `scripts/replay.mjs`, `examples/probe` |
 | Generated puzzles have exactly one solution | solver count in tests | **tested** | `examples/sudoku/sudoku_test.mbt` |
 | A full game reaches "Solved" | scripted play through the runtime | **tested** | same file |
 
@@ -51,18 +53,25 @@ early fails with a timeout on the postcondition.
 
 ## Protocol model
 
-`spec/protocol.qnt` models the core, the renderer and the patches in flight
-between them. It has two instances:
+`spec/protocol.qnt` models the core and a host it does not trust to keep up.
+The renderer draws patches late, so a tap can come from an old screen. The
+phone answers calls and sends stream events, and it may answer a call twice
+or send an event on a stream the app has already closed.
 
-| Module | Version check | `routed` invariant |
-|---|---|---|
-| `versioned` | on, as built | holds |
-| `unversioned` | off | fails in two steps |
+The model has four instances. One is the protocol as built. Each of the
+others has one check removed:
 
-The gate requires the second one to fail. A model that cannot see the bug it
+| Module | Check removed | Invariant | Result |
+|---|---|---|---|
+| `versioned` | none | all of them | hold |
+| `unversioned` | a tap from an older screen is refused | `routed` | fails |
+| `doubling` | an answer to a call not being waited on is refused | `once` | fails |
+| `leaking` | an event from a stream the app closed is dropped | `quiet` | fails |
+
+The gate requires the last three to fail. A model that cannot see the bug it
 guards against is not evidence.
 
-The gate also requires three states to be reachable in `versioned`, because an
+The gate also requires five states to be reachable in `versioned`, because an
 invariant that never meets its case holds for no reason:
 
 | State | Meaning | Invariant it keeps honest |
@@ -70,29 +79,41 @@ invariant that never meets its case holds for no reason:
 | `lateTap` | the renderer is behind and the user can still tap | `routed` |
 | `queued` | two patch batches are in flight at once | `intact` |
 | `caughtUp` | the wire has drained after at least one change | `settled` |
+| `answeredCall` | a call has been answered and the host can answer it again | `once` |
+| `closedStream` | a stream has been closed and the host can still send on it | `quiet` |
 
 ### Replay against the code
 
 A model says nothing about code it is not tied to. So the gate asks Quint for
 200 traces of `versioned` and `scripts/replay.mjs` performs each one on the
-real core: the Sudoku app built as Wasm, driven through `handle`, the same
-function a native host calls. The script plays the renderer and the phone.
+real core, built as Wasm and driven through `handle`, the same function a
+native host calls. The script plays the renderer and the phone.
+
+The app it runs is the probe, `examples/probe`. The model chooses at random
+whether a message makes a call and whether it opens or closes a stream. A real
+app decides that for itself and could not follow. The probe does what each
+message tells it: it has one button per choice, and an answer or a stream
+event carries the choice with it.
 
 | Model step | What the replay does |
 |---|---|
-| `tap` | taps a node on the screen the renderer has drawn, with that screen's version |
-| `push` | fires a stream the app is listening to |
+| `tap` | presses the button for the model's choice on the screen the renderer has drawn, with that screen's version |
+| `answer` | answers a call, sometimes one already answered |
+| `signal` | sends an event on a stream, sometimes one already closed |
 | `deliver` | applies the oldest patch batch in flight to the renderer's tree |
 
-After every step the core's version, the shown version, the batches in flight
-and the two failure flags must equal the model's. A tap the model refuses must
-come back `stale`. Whenever nothing is in flight the renderer's tree must
-equal the core's, which is stronger than the model's `settled`.
+The replay keeps its own account from what the core says and nothing else: its
+replies, the calls it makes and the streams it starts and stops. After every
+step that account must equal the model's state: the versions, the batches in
+flight, the calls waiting and spent, the streams open and closed, and the
+failure flags. Whenever nothing is in flight the renderer's tree must equal
+the core's, which is stronger than the model's `settled`.
 
-Two guards keep the replay honest. It fails if the traces never produced a
-refused tap, an accepted tap, a push, a delivery or a settled screen. And the
-trace that breaks `unversioned` is replayed too and must be rejected: there
-the model accepts a late tap and the core refuses it.
+Two guards keep the replay honest. It fails if the traces never produced one
+of the ten cases a step can meet, among them a refused tap, a refused second
+answer and a dropped late event. And the trace that breaks each weakened
+model is replayed too. It must be rejected because the model set that model's
+failure flag and the core did not.
 
 ## What is not verified
 
@@ -103,11 +124,18 @@ the model accepts a late tap and the core refuses it.
   stay under 81, so this does not bite here.
 - **The model is simulated, not exhaustively checked.** Exhaustive checking
   needs Apalache and a JVM, which the gate does not install yet.
-- **Calls and streams are not in the model.** The Quint model covers events and patches
-  only. Calls to native modules and their answers are tested, not modeled.
+- **Parts of calls and streams are outside the model.** It has no call
+  without an answer, no answer that is an error, and no id the core never
+  issued. It does not say when two requests are the same stream. Those are
+  tested, not modeled.
 - **The model is tied to the code by test, not by proof.** The replay covers
-  200 random traces per run, one app and the Wasm build. It shows the runtime
-  agreed with the model on those traces, not that it always will.
+  200 random traces per run, the probe app and the Wasm build. It shows the
+  runtime agreed with the model on those traces, not that it always will.
+  Sudoku is not replayed: it decides its own calls, so it cannot follow a
+  trace.
+- **The main run is smaller than it was.** It was 20,000 traces of about 16
+  steps. Traces now run to the 40 step limit, so it is 8,000 traces to keep
+  the gate under a minute: about the same number of steps.
 - **The trust base** is Z3, Why3 and MoonBit's translation to Why3.
 - **Not adopted from Selûne:** the MARS obligation compiler, Lean proofs, and
   sandboxed worktree cells. The table above is kept by hand.

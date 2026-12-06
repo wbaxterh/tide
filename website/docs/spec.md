@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**125 features:** 14 done, 9 working on Android only,
-6 in the core only, 96 open.
+**125 features:** 15 done, 9 working on Android only,
+6 in the core only, 95 open.
 
 ## States
 
@@ -27,7 +27,7 @@ React Native's side.
 
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
-| 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 18 |
+| 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 17 |
 | 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 61 | 60 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
@@ -198,7 +198,7 @@ Evidence that the framework is correct and fast.
 | ID | Feature | React Native | Done when | Release | State | Issue |
 |---|---|---|---|---|---|---|
 | V-01 | Benchmark against Expo |  | The token and cost comparison in the PRD is run across models and published with its harness. | 0.2 P0 | open | [#92](https://github.com/wbaxterh/tide/issues/92) |
-| V-02 | Calls and subscriptions in the protocol model |  | The Quint model covers calls, answers and streams, and the gate checks it. | 0.1 P1 | open | [#93](https://github.com/wbaxterh/tide/issues/93) |
+| V-02 | Calls and subscriptions in the protocol model |  | The Quint model covers calls, answers and streams, and the gate checks it. | 0.1 P1 | done | [#93](https://github.com/wbaxterh/tide/issues/93) |
 | V-03 | Exhaustive model checking |  | The gate runs Apalache, not only random simulation. | 0.2 P2 | open | [#94](https://github.com/wbaxterh/tide/issues/94) |
 | V-04 | Renderer conformance suite |  | One set of patch sequences that every renderer must apply identically, run on Android, iOS and web. | 0.2 P0 | open | [#95](https://github.com/wbaxterh/tide/issues/95) |
 | V-05 | Performance budgets |  | Cold start, frame time, memory and app size are measured in CI against stated budgets and against an Expo baseline. | 0.2 P0 | open | [#96](https://github.com/wbaxterh/tide/issues/96) |

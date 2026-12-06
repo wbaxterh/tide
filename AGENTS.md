@@ -11,13 +11,14 @@ Run `scripts/gate.sh` before calling any change done. It runs, in order:
 2. `moon fmt` and `moon info`, then fails if either changed a file
 3. `moon test` on the Wasm and JS targets
 4. `moon prove` on every proof-enabled package (needs `z3` on `PATH`)
-5. the Quint protocol model: `versioned` must hold, `unversioned` must fail,
-   and the states the invariants are about must be reachable
+5. the Quint protocol model: `versioned` must hold, each module with a check
+   removed must fail, and the states the invariants are about must be reachable
 6. `scripts/native-smoke.sh`: the Sudoku core as a native library, driven from C
 7. `scripts/spec.py check`: the spec page matches `spec/features.json`
 8. `scripts/preview-check.mjs`: the browser renderer rebuilds the core's screen exactly
-9. `scripts/replay.mjs`: traces of the Quint model are performed on the Wasm core,
-   which must agree at every step; the trace that breaks `unversioned` must be rejected
+9. `scripts/replay.mjs`: traces of the Quint model are performed on the Wasm core
+   running the probe app, which must agree at every step; the trace that breaks
+   each weakened module must be rejected
 
 The Android app is outside the gate. After changing `android/`, the bridge or
 the Sudoku view, run `scripts/android-build.sh` (needs `ANDROID_NDK_HOME` and
@@ -39,7 +40,8 @@ Report what the gate printed. A step that did not run has not passed.
 | `testing.mbt` | `outline`, `find`, `tap`, `type_text`, `switch` |
 | `examples/todo` | a full app and its tests |
 | `examples/sudoku` | the app that ships; `rules/` is the proved package |
-| `spec/protocol.qnt` | Quint model of the core and renderer bridge |
+| `examples/probe` | an app that does what each message tells it, so a model trace can steer the runtime |
+| `spec/protocol.qnt` | Quint model of the bridge: taps, patches, calls, answers and streams |
 | `spec/features.json` | the functional spec: every feature, its state and its issue |
 | `preview/` | the browser renderer: the Wasm core drawn in an iOS and an Android skin |
 | `android/` | the Android host and Compose renderer |

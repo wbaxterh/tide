@@ -85,6 +85,7 @@ example in `examples/todo`.
 | Sudoku placement rules are sound | `moon prove` with Z3 | proved |
 | Patches rebuild the next screen | 2,000 random tree pairs per run | tested |
 | A tap never reaches a node the user did not see | Quint model of the renderer protocol | simulated |
+| An answer is heard once, a closed stream not at all | same model | simulated |
 
 The full list, and what is not verified, is on the
 [verification page](https://wbaxterh.github.io/tide/verification).
