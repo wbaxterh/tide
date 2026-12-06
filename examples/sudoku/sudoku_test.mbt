@@ -334,23 +334,33 @@ test "a screen reader hears where a square is, what it holds and its state" {
   // Seed 1 on Easy: the first square is empty and the second is a given 2.
   assert_eq(rt.prop_of("cell-0", "label"), "Row 1, column 1, empty")
   assert_eq(rt.prop_of("cell-1", "label"), "Row 1, column 2, 2, given")
+  // Selected is a state the screen reader announces, not a word in the label.
+  assert_eq(rt.prop_of("cell-0", "selected"), "")
   rt.tap("cell-0")
-  assert_eq(rt.prop_of("cell-0", "label"), "Row 1, column 1, empty, selected")
+  assert_eq(rt.prop_of("cell-0", "label"), "Row 1, column 1, empty")
+  assert_eq(rt.prop_of("cell-0", "selected"), "true")
+  assert_eq(rt.prop_of("cell-1", "selected"), "")
   rt.tap("digit-2")
-  assert_eq(
-    rt.prop_of("cell-0", "label"),
-    "Row 1, column 1, 2, clashes, selected",
-  )
+  assert_eq(rt.prop_of("cell-0", "label"), "Row 1, column 1, 2, clashes")
   assert_eq(rt.prop_of("cell-1", "label"), "Row 1, column 2, 2, given, clashes")
   rt.tap("erase")
   rt.tap("notes")
   rt.tap("digit-4")
   rt.tap("digit-8")
-  assert_eq(
-    rt.prop_of("cell-0", "label"),
-    "Row 1, column 1, notes 4 8, selected",
-  )
+  assert_eq(rt.prop_of("cell-0", "label"), "Row 1, column 1, notes 4 8")
   assert_eq(rt.prop_of("digit-2", "label"), "2, 3 left")
+  // I-09: the level in play is the selected one of three, and the title is a heading.
+  assert_eq(rt.prop_of("level-Easy", "selected"), "true")
+  assert_eq(rt.prop_of("level-Hard", "selected"), "")
+  rt.tap("level-Hard")
+  assert_eq(rt.prop_of("level-Easy", "selected"), "")
+  assert_eq(rt.prop_of("level-Hard", "selected"), "true")
+  assert_true(
+    rt
+    .element()
+    .outline()
+    .contains("Text \"Sudoku\" tone=\"strong\" heading=true"),
+  )
 }
 
 ///|

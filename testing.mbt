@@ -15,7 +15,9 @@ pub fn[Model, Msg] Runtime::prop_of(
   }
   match el.props.get(name) {
     Some(Str(value)) => value
-    _ => ""
+    Some(Flag(value)) => value.to_string()
+    Some(Num(value)) => value.to_string()
+    None => ""
   }
 }
 

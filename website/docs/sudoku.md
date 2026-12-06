@@ -128,7 +128,7 @@ them the build is signed with the debug key and says so.
 | Requirement | State |
 |---|---|
 | Native controls on both platforms | done on the Android emulator and the iOS Simulator |
-| Screen reader labels for every cell: position, value, given, clash, selected | done; the iOS UI test finds every control by them. No TalkBack or VoiceOver listening pass yet |
+| Screen reader labels for every cell: position, value, given, clash. Selected is a state, not a word in the label | done on Android, where Google's accessibility checks pass in three states; the iOS UI test finds every control by its label, and Apple's audit runs in CI. No TalkBack or VoiceOver listening pass yet |
 | Dark mode and large text | Android follows the system theme; large text unchecked |
 | Works offline, no account | by design |
 | No ads, no tracking, no data collected | by design |

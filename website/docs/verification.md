@@ -115,6 +115,30 @@ answer and a dropped late event. And the trace that breaks each weakened
 model is replayed too. It must be rejected because the model set that model's
 failure flag and the core did not.
 
+## Accessibility audit
+
+Each platform's own audit runs over the Sudoku screen in three states: the
+first screen, a game in play with a selected square, a clash and notes, and
+the same in dark mode.
+
+| Platform | Audit | Run by |
+|---|---|---|
+| Android | Google's Accessibility Test Framework, 13 checks over the tree of nodes TalkBack reads, with a screenshot for contrast | `scripts/android-audit.sh`, in CI |
+| iOS | `performAccessibilityAudit` in an XCUITest | `scripts/ios-touch.sh`, in CI |
+
+One kind of finding is exempt and counted in the output: the squares of the
+board and the digits of the pad are nine across, and nine touch targets of 48
+dp (44 points on iOS) do not fit across a phone. On Android they must still be
+24 dp each way.
+
+The audit has found one real defect so far. A selected square said "selected"
+in its label, and Android's check for redundant descriptions flagged it.
+Selected is a state of a button now, which each screen reader announces in
+its own words.
+
+An audit is not a person using a screen reader. Nobody has yet played a game
+with TalkBack or VoiceOver on.
+
 ## What is not verified
 
 - **The proofs cover the rules package only.** The core uses growable arrays,

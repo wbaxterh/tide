@@ -9,7 +9,7 @@ import {
 // Values
 pub fn apply(Element, Array[Patch]) -> Element
 
-pub fn[Msg] button(String, on_tap~ : Msg, tone? : Tone, shade? : Shade, spoken? : String, key? : String) -> Node[Msg]
+pub fn[Msg] button(String, on_tap~ : Msg, tone? : Tone, shade? : Shade, selected? : Bool, spoken? : String, key? : String) -> Node[Msg]
 
 pub fn[Msg] call(String, @json.Json, reply~ : (Result[@json.Json, String]) -> Msg?) -> Call[Msg]
 
@@ -31,7 +31,7 @@ pub fn[Msg] spacer() -> Node[Msg]
 
 pub fn[Msg] tell(String, @json.Json) -> Call[Msg]
 
-pub fn[Msg] text(String, tone? : Tone, align? : Align, key? : String) -> Node[Msg]
+pub fn[Msg] text(String, tone? : Tone, align? : Align, heading? : Bool, key? : String) -> Node[Msg]
 
 pub fn[Msg] text_field(String, on_input~ : (String) -> Msg, placeholder? : String, key? : String) -> Node[Msg]
 

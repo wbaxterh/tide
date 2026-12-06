@@ -62,4 +62,5 @@ jobs:
           script: |
             python3 scripts/android-check.py
             scripts/fidelity-check.sh
+            scripts/android-audit.sh
             python3 scripts/android-check.py android/app/build/outputs/apk/release/app-release.apk

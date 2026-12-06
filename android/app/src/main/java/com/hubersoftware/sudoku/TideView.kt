@@ -28,16 +28,21 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -74,10 +79,18 @@ object TideLayout {
     }
 }
 
-/** A screen reader says a node's `label` when it has one, and its text otherwise. */
+/**
+ * A screen reader says a node's `label` when it has one, and its text otherwise. It is told
+ * apart from that when a button is the selected one of several.
+ */
 private fun Modifier.spoken(node: TideNode): Modifier {
     val words = node.text("label")
-    return if (words.isEmpty()) this else semantics { contentDescription = words }
+    val chosen = node.flag("selected")
+    if (words.isEmpty() && !chosen) return this
+    return semantics {
+        if (words.isNotEmpty()) contentDescription = words
+        if (chosen) selected = true
+    }
 }
 
 /** The text of a node that has a spoken label is for the eye only. */
@@ -123,10 +136,14 @@ private fun TideGrid(columns: Int, gap: Dp, square: Boolean, content: @Composabl
     }
 }
 
-/** Draws a Tide screen with Material 3 controls. */
+/**
+ * Draws a Tide screen with Material 3 controls. A node's key is its resource id, so a test
+ * or an audit can find on the phone the node it knows from the core.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun TideView(screen: TideScreen, modifier: Modifier = Modifier) {
-    screen.root?.let { Render(it, emptyList(), screen, modifier) }
+    screen.root?.let { Render(it, emptyList(), screen, modifier.semantics { testTagsAsResourceId = true }) }
 }
 
 @Composable
@@ -142,7 +159,7 @@ private fun Render(
         val at = it.positionInRoot()
         TideLayout.put(path, at.x, at.y, it.size.width.toFloat(), it.size.height.toFloat())
     }
-    Draw(node, path, screen, placed, ruled)
+    Draw(node, path, screen, node.key?.let { placed.testTag(it) } ?: placed, ruled)
 }
 
 @Composable
@@ -200,7 +217,7 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
             val tone = node.text("tone")
             Text(
                 node.text("text"),
-                modifier,
+                if (node.flag("heading")) modifier.semantics { heading() } else modifier,
                 color = when (tone) {
                     "muted" -> MaterialTheme.colorScheme.onSurfaceVariant
                     "accent" -> MaterialTheme.colorScheme.primary

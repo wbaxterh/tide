@@ -79,7 +79,7 @@ target reading and retries, not syntax.
 | ID | Requirement | Target | Status |
 |---|---|---|---|
 | R8 | Controls are the platform's own (SwiftUI, Jetpack Compose) | every component | Compose: 4 of 9 components seen on the emulator; SwiftUI not built |
-| R9 | Accessibility labels, dynamic type, dark mode | on by default | not built |
+| R9 | Accessibility labels, dynamic type, dark mode | on by default | partly: labels, selected and heading states, dark mode, and an audit on each platform. No disabled state, no custom actions, dynamic type untested |
 | R10 | Cold start and install size | no worse than the Expo build of the same app | not measured |
 | R11 | Scrolling and input | no dropped frames on a mid-range phone | not measured |
 

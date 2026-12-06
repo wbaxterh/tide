@@ -327,6 +327,7 @@ fn cell(model : Model, index : Int32) -> @tide.Node[Msg] {
     on_tap=CellTapped(index),
     tone~,
     shade=shade(model, index),
+    selected=model.selected == Some(index),
     spoken=spoken(model, index),
     key="cell-\{index}",
   )
@@ -334,7 +335,8 @@ fn cell(model : Model, index : Int32) -> @tide.Node[Msg] {
 
 ///|
 /// What a screen reader says for a square: where it is, what it holds,
-/// and everything the colors would have told a sighted player.
+/// and what the colors would have told a sighted player. That it is the
+/// selected square is a state of the button, not part of these words.
 fn spoken(model : Model, index : Int32) -> String {
   let out = StringBuilder()
   out.write_string("Row \{index / 9 + 1}, column \{index % 9 + 1}, ")
@@ -356,9 +358,6 @@ fn spoken(model : Model, index : Int32) -> String {
     }
   } else {
     out.write_string("empty")
-  }
-  if model.selected == Some(index) {
-    out.write_string(", selected")
   }
   out.to_string()
 }
@@ -398,6 +397,7 @@ fn level(model : Model, difficulty : Difficulty) -> @tide.Node[Msg] {
     difficulty.name(),
     on_tap=DifficultyTapped(difficulty),
     tone~,
+    selected=model.difficulty == difficulty,
     key="level-\{difficulty.name()}",
   )
 }
@@ -439,7 +439,7 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
     )
   })
   @tide.column(spacing=12, [
-    @tide.text("Sudoku", tone=Strong),
+    @tide.text("Sudoku", tone=Strong, heading=true),
     @tide.row(spacing=8, [
       level(model, Easy),
       level(model, Medium),

@@ -214,6 +214,10 @@ function render(node, path, screen, cell = false) {
     case "Text": {
       const text = el("div", `t-text${tone}${node.props.align ? ` align-${node.props.align}` : ""}`);
       text.textContent = node.props.text ?? "";
+      if (node.props.heading) {
+        text.setAttribute("role", "heading");
+        text.setAttribute("aria-level", "1");
+      }
       return text;
     }
     case "Button": {
@@ -221,6 +225,7 @@ function render(node, path, screen, cell = false) {
       const button = el("button", `${cell ? "t-cell" : "t-button"}${tone}${shade}`);
       button.textContent = node.props.text ?? "";
       if (node.props.label) button.setAttribute("aria-label", node.props.label);
+      if (node.props.selected) button.setAttribute("aria-pressed", "true");
       button.addEventListener("click", () => screen.send(path, "Tap"));
       return button;
     }

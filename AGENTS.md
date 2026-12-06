@@ -22,8 +22,9 @@ Run `scripts/gate.sh` before calling any change done. It runs, in order:
 
 The Android app is outside the gate. After changing `android/`, the bridge or
 the Sudoku view, run `scripts/android-build.sh` (needs `ANDROID_NDK_HOME` and
-JDK 17), then `scripts/android-check.py` against a running emulator. CI does
-both on every push. For anything visual, also look at a screenshot.
+JDK 17), then `scripts/android-check.py` against a running emulator, and
+`scripts/android-audit.sh` for anything a screen reader would notice. CI does
+all three on every push. For anything visual, also look at a screenshot.
 
 Report what the gate printed. A step that did not run has not passed.
 

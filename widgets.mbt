@@ -35,13 +35,19 @@ pub fn[Msg] list(children : Array[Node[Msg]], key? : String) -> Node[Msg] {
 }
 
 ///|
+/// `heading` marks a title. A screen reader announces it as one and lets
+/// its user jump between headings.
 pub fn[Msg] text(
   content : String,
   tone~ : Tone = Plain,
   align~ : Align = Start,
+  heading~ : Bool = false,
   key? : String,
 ) -> Node[Msg] {
   let props = with_tone([("text", Str(content))], tone)
+  if heading {
+    props.push(("heading", Flag(true)))
+  }
   match align {
     Start => ()
     Center => props.push(("align", Str("center")))
@@ -53,18 +59,24 @@ pub fn[Msg] text(
 ///|
 /// `spoken` is what a screen reader says in place of the label. Give it
 /// when the label alone would not make sense to someone who cannot see
-/// where the button is or how it is colored.
+/// where the button is or how it is colored. `selected` says this button
+/// is the chosen one of several. A screen reader announces that itself, so
+/// leave the word out of `spoken`.
 pub fn[Msg] button(
   label : String,
   on_tap~ : Msg,
   tone~ : Tone = Plain,
   shade~ : Shade = Flat,
+  selected~ : Bool = false,
   spoken? : String,
   key? : String,
 ) -> Node[Msg] {
   let props = with_tone([("text", Str(label))], tone)
   if spoken is Some(words) {
     props.push(("label", Str(words)))
+  }
+  if selected {
+    props.push(("selected", Flag(true)))
   }
   match shade {
     Flat => ()

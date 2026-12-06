@@ -80,15 +80,22 @@ private struct Reported: ViewModifier {
     }
 }
 
-/// A screen reader says a node's `label` when it has one, and its text otherwise.
+/// A screen reader says a node's `label` when it has one, and its text otherwise. It is told
+/// apart from that when a button is the selected one of several, or a text is a heading.
 private struct Spoken: ViewModifier {
-    let words: String
+    let node: TideNode
 
     func body(content: Content) -> some View {
-        if words.isEmpty {
-            content
-        } else {
-            content.accessibilityLabel(words)
+        let words = node.text("label")
+        var traits: AccessibilityTraits = []
+        if node.flag("selected") { traits.insert(.isSelected) }
+        if node.flag("heading") { traits.insert(.isHeader) }
+        return Group {
+            if words.isEmpty {
+                content.accessibilityAddTraits(traits)
+            } else {
+                content.accessibilityLabel(words).accessibilityAddTraits(traits)
+            }
         }
     }
 }
@@ -239,6 +246,7 @@ struct TideNodeView: View {
             .font(tone == "strong" ? .system(size: 34, weight: .bold) : .system(size: 17))
             .foregroundColor(color)
             .frame(maxWidth: .infinity, alignment: align)
+            .modifier(Spoken(node: node))
     }
 
     private var button: some View {
@@ -280,7 +288,7 @@ struct TideNodeView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .modifier(Spoken(words: node.text("label")))
+        .modifier(Spoken(node: node))
     }
 
     /// A button inside a ruled grid: a flat cell. Tone colors the text, shade the background.
@@ -318,7 +326,7 @@ struct TideNodeView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .modifier(Spoken(words: node.text("label")))
+        .modifier(Spoken(node: node))
     }
 }
 
