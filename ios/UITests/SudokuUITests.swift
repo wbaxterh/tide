@@ -80,6 +80,7 @@ final class SudokuUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Sudoku"].firstMatch.exists)
         XCTAssertTrue(app.buttons["Easy"].isSelected, "the level in play is the selected one")
         XCTAssertFalse(app.buttons["Hard"].isSelected)
+        XCTAssertFalse(app.buttons["Undo"].isEnabled, "with nothing to undo, Undo is disabled")
         var findings = try audit(app, "first screen")
 
         // Every state a square can be in: selected, clashing, the player's own digit, notes.
@@ -93,6 +94,7 @@ final class SudokuUITests: XCTestCase {
         pad(app, 8).tap()
         app.buttons["Row 1, column 1, 2, clashes"].tap()
         XCTAssertTrue(app.buttons["Row 1, column 1, 2, clashes"].isSelected)
+        XCTAssertTrue(app.buttons["Undo"].isEnabled, "after a move, Undo is enabled")
         findings += try audit(app, "a game in play")
 
         XCUIDevice.shared.appearance = .dark

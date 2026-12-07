@@ -136,15 +136,21 @@ test "undo steps back one move at a time" {
   let rt = @tide.Runtime::start(@sudoku.app)
   let start = rt.model().cells
   let (index, digit) = open_move(rt.model())
-  rt.tap("undo")
+  // I-09: with nothing to undo the button is disabled, and the core
+  // refuses a tap on it whatever a renderer sends.
+  assert_eq(rt.prop_of("undo", "disabled"), "true")
+  let refused = Ok(rt.tap("undo")) catch { e => Err(e) }
+  assert_true(refused is Err(NotListening(_, Tap)))
   assert_eq(rt.model().cells, start)
   rt.tap("cell-\{index}")
   rt.tap("digit-\{digit}")
+  assert_eq(rt.prop_of("undo", "disabled"), "")
   rt.tap("erase")
   rt.tap("undo")
   assert_eq(rt.read("cell-\{index}"), digit.to_string())
   rt.tap("undo")
   assert_eq(rt.model().cells, start)
+  assert_eq(rt.prop_of("undo", "disabled"), "true")
 }
 
 ///|

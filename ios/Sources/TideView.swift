@@ -177,7 +177,11 @@ struct TideNodeView: View {
     private var palette: TidePalette { TidePalette.of(scheme) }
 
     var body: some View {
-        content.modifier(Reported(path: path))
+        // A disabled control is dimmed and refuses touches. The system announces it as dimmed.
+        content
+            .disabled(node.flag("disabled"))
+            .opacity(node.flag("disabled") ? 0.4 : 1)
+            .modifier(Reported(path: path))
     }
 
     private func children(ruled: Bool = false) -> some View {
@@ -208,13 +212,16 @@ struct TideNodeView: View {
                 .padding(.horizontal, 12)
                 .frame(minHeight: 38)
                 .background(RoundedRectangle(cornerRadius: 10).fill(palette.control))
+                .modifier(Spoken(node: node))
         case "Toggle":
             VStack(spacing: 4) {
-                Text(node.text("text")).font(.system(size: 12)).lineLimit(1)
+                // The switch says the label, so the text above it is for the eye only.
+                Text(node.text("text")).font(.system(size: 12)).lineLimit(1).accessibilityHidden(true)
                 Toggle(node.text("text"), isOn: Binding(
                     get: { node.flag("on") },
                     set: { screen.send(path, "Switch", flag: $0) }))
                     .labelsHidden()
+                    .modifier(Spoken(node: node))
             }
             .frame(maxWidth: .infinity)
         case "Image":

@@ -39,6 +39,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hubersoftware.sudoku.uitests
+        # performAccessibilityAudit needs iOS 17. The app itself still runs on 16.
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Sudoku

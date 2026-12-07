@@ -162,6 +162,7 @@ figcaption { color: var(--dim); font-size: 12px; letter-spacing: 0.08em; text-tr
   -webkit-tap-highlight-color: transparent;
 }
 .t-button:active { opacity: 0.6; }
+.t-button:disabled, .t-cell:disabled, .t-field:disabled { opacity: 0.4; }
 .t-button.tone-strong { font-weight: 700; }
 .t-button.tone-muted { color: var(--muted); opacity: 0.45; }
 .t-button.tone-danger { background: var(--danger-bg); color: var(--danger); }

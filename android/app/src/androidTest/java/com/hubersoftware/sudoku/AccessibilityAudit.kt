@@ -94,6 +94,7 @@ class AccessibilityAudit {
         // Compose reports a selected button as checked.
         assertTrue("the level in play is the selected one", device.findObject(By.res("level-Easy")).isChecked)
         assertTrue("no other level is", !device.findObject(By.res("level-Hard")).isChecked)
+        assertTrue("with nothing to undo, Undo is disabled", !device.findObject(By.res("undo")).isEnabled)
         var findings = audit("first screen")
 
         // Every state a square can be in: selected, clashing, the player's own digit, notes.
@@ -108,6 +109,7 @@ class AccessibilityAudit {
         tap("cell-0")
         assertTrue("a tapped square is selected", device.findObject(By.res("cell-0")).isChecked)
         assertTrue("and only that one", !device.findObject(By.res("cell-2")).isChecked)
+        assertTrue("after a move, Undo is enabled", device.findObject(By.res("undo")).isEnabled)
         findings += audit("a game in play")
 
         try {

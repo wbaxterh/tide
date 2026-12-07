@@ -218,6 +218,7 @@ function render(node, path, screen, cell = false) {
         text.setAttribute("role", "heading");
         text.setAttribute("aria-level", "1");
       }
+      if (node.props.label) text.setAttribute("aria-label", node.props.label);
       return text;
     }
     case "Button": {
@@ -226,6 +227,7 @@ function render(node, path, screen, cell = false) {
       button.textContent = node.props.text ?? "";
       if (node.props.label) button.setAttribute("aria-label", node.props.label);
       if (node.props.selected) button.setAttribute("aria-pressed", "true");
+      button.disabled = Boolean(node.props.disabled);
       button.addEventListener("click", () => screen.send(path, "Tap"));
       return button;
     }
@@ -233,6 +235,8 @@ function render(node, path, screen, cell = false) {
       const input = el("input", "t-field");
       input.value = node.props.value ?? "";
       input.placeholder = node.props.placeholder ?? "";
+      input.disabled = Boolean(node.props.disabled);
+      if (node.props.label) input.setAttribute("aria-label", node.props.label);
       input.addEventListener("input", () => screen.send(path, "Input", { text: input.value }));
       return input;
     }
@@ -244,6 +248,8 @@ function render(node, path, screen, cell = false) {
       input.type = "checkbox";
       input.role = "switch";
       input.checked = Boolean(node.props.on);
+      input.disabled = Boolean(node.props.disabled);
+      if (node.props.label) input.setAttribute("aria-label", node.props.label);
       input.addEventListener("change", () => screen.send(path, "Switch", { flag: input.checked }));
       const track = document.createElement("span");
       track.className = "t-switch";

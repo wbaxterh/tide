@@ -29,6 +29,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.positionInRoot
@@ -39,6 +40,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -93,9 +95,15 @@ private fun Modifier.spoken(node: TideNode): Modifier {
     }
 }
 
-/** The text of a node that has a spoken label is for the eye only. */
-private fun Modifier.silentIfSpoken(node: TideNode): Modifier =
-    if (node.text("label").isEmpty()) this else clearAndSetSemantics { }
+/**
+ * The text of a node that has a spoken label is for the eye only. The text of a disabled
+ * control says it is disabled too, so a contrast check knows the dimming is meant.
+ */
+private fun Modifier.silentIfSpoken(node: TideNode): Modifier = when {
+    node.text("label").isNotEmpty() -> clearAndSetSemantics { }
+    node.flag("disabled") -> semantics { disabled() }
+    else -> this
+}
 
 /**
  * Lays children out in equal columns. Every edge is the exact position rounded to a pixel, so
@@ -217,7 +225,7 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
             val tone = node.text("tone")
             Text(
                 node.text("text"),
-                if (node.flag("heading")) modifier.semantics { heading() } else modifier,
+                (if (node.flag("heading")) modifier.semantics { heading() } else modifier).spoken(node),
                 color = when (tone) {
                     "muted" -> MaterialTheme.colorScheme.onSurfaceVariant
                     "accent" -> MaterialTheme.colorScheme.primary
@@ -241,17 +249,20 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
         "TextField" -> OutlinedTextField(
             value = node.text("value"),
             onValueChange = { screen.send(path, "Input", text = it) },
-            modifier = modifier,
+            modifier = modifier.spoken(node),
+            enabled = !node.flag("disabled"),
             placeholder = { Text(node.text("placeholder")) },
             singleLine = true,
         )
 
         "Toggle" -> Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(node.text("text"), maxLines = 1, softWrap = false, fontSize = 12.sp)
+            // The switch says the label, so the text above it is for the eye only.
+            Text(node.text("text"), Modifier.clearAndSetSemantics { }, maxLines = 1, softWrap = false, fontSize = 12.sp)
             Switch(
                 checked = node.flag("on"),
                 onCheckedChange = { screen.send(path, "Switch", flag = it) },
-                modifier = Modifier.semantics { contentDescription = node.text("text") },
+                modifier = Modifier.semantics { contentDescription = node.text("label").ifEmpty { node.text("text") } },
+                enabled = !node.flag("disabled"),
             )
         }
 
@@ -282,6 +293,7 @@ private fun TideButton(node: TideNode, modifier: Modifier, onTap: () -> Unit) {
     Button(
         onClick = onTap,
         modifier = (if (inGrid) modifier else modifier.heightIn(min = 40.dp)).spoken(node),
+        enabled = !node.flag("disabled"),
         shape = RoundedCornerShape(8.dp),
         contentPadding = PaddingValues(if (inGrid) 0.dp else 2.dp),
         colors = ButtonDefaults.buttonColors(
@@ -318,13 +330,14 @@ private fun TideCell(node: TideNode, modifier: Modifier, onTap: () -> Unit) {
     val size = with(LocalDensity.current) {
         (if (cell == Dp.Unspecified) 16.dp else cell * (if (notes) 0.25f else 0.5f)).toSp()
     }
+    val off = node.flag("disabled")
     Box(
-        modifier.background(background).clickable(role = Role.Button, onClick = onTap).spoken(node),
+        modifier.background(background).clickable(enabled = !off, role = Role.Button, onClick = onTap).spoken(node),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             node.text("text"),
-            Modifier.silentIfSpoken(node),
+            Modifier.silentIfSpoken(node).alpha(if (off) 0.38f else 1f),
             color = when (tone) {
                 "danger" -> scheme.error
                 "accent" -> scheme.primary

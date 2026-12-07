@@ -131,10 +131,15 @@ board and the digits of the pad are nine across, and nine touch targets of 48
 dp (44 points on iOS) do not fit across a phone. On Android they must still be
 24 dp each way.
 
-The audit has found one real defect so far. A selected square said "selected"
-in its label, and Android's check for redundant descriptions flagged it.
-Selected is a state of a button now, which each screen reader announces in
-its own words.
+The audit has found two real defects so far. A selected square said
+"selected" in its label, and Android's check for redundant descriptions
+flagged it. Selected is a state of a button now, which each screen reader
+announces in its own words. And the dimmed label of a disabled button failed
+the contrast check, because the label did not say it was part of a disabled
+control. It does now.
+
+Disabled is enforced in the core, not left to the renderer: a disabled
+control has no handler, so an event for it is refused as `NotListening`.
 
 An audit is not a person using a screen reader. Nobody has yet played a game
 with TalkBack or VoiceOver on.

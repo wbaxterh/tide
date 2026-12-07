@@ -452,7 +452,12 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
     @tide.text(record_text(model), tone=Muted, key="record"),
     @tide.grid(boxes, columns=3, spacing=2, ruled=true, key="board"),
     @tide.row(spacing=8, [
-      @tide.button("Undo", on_tap=UndoTapped, key="undo"),
+      @tide.button(
+        "Undo",
+        on_tap=UndoTapped,
+        disabled=model.history.is_empty(),
+        key="undo",
+      ),
       @tide.button("Erase", on_tap=EraseTapped, key="erase"),
       @tide.button(
         if model.noting {

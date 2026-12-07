@@ -36,15 +36,20 @@ pub fn[Msg] list(children : Array[Node[Msg]], key? : String) -> Node[Msg] {
 
 ///|
 /// `heading` marks a title. A screen reader announces it as one and lets
-/// its user jump between headings.
+/// its user jump between headings. `spoken` is what it says in place of
+/// the text, for text that only makes sense seen, like "3:07" or "2/9".
 pub fn[Msg] text(
   content : String,
   tone~ : Tone = Plain,
   align~ : Align = Start,
   heading~ : Bool = false,
+  spoken? : String,
   key? : String,
 ) -> Node[Msg] {
   let props = with_tone([("text", Str(content))], tone)
+  if spoken is Some(words) {
+    props.push(("label", Str(words)))
+  }
   if heading {
     props.push(("heading", Flag(true)))
   }
@@ -61,13 +66,16 @@ pub fn[Msg] text(
 /// when the label alone would not make sense to someone who cannot see
 /// where the button is or how it is colored. `selected` says this button
 /// is the chosen one of several. A screen reader announces that itself, so
-/// leave the word out of `spoken`.
+/// leave the word out of `spoken`. The same goes for `disabled`: the
+/// button is drawn dimmed, announced as unavailable, and a tap on it is
+/// refused by the core whatever the renderer does.
 pub fn[Msg] button(
   label : String,
   on_tap~ : Msg,
   tone~ : Tone = Plain,
   shade~ : Shade = Flat,
   selected~ : Bool = false,
+  disabled~ : Bool = false,
   spoken? : String,
   key? : String,
 ) -> Node[Msg] {
@@ -84,7 +92,29 @@ pub fn[Msg] button(
     Mid => props.push(("shade", Str("mid")))
     Fill => props.push(("shade", Str("fill")))
   }
-  { kind: Button, key, props, handlers: [(Tap, Fire(on_tap))], children: [], }
+  {
+    kind: Button,
+    key,
+    props,
+    handlers: unless(disabled, props, (Tap, Fire(on_tap))),
+    children: [],
+  }
+}
+
+///|
+/// The handlers of a control. A disabled one has none, so the core refuses
+/// its events, and says so in its props for the renderer to draw.
+fn[Msg] unless(
+  disabled : Bool,
+  props : Array[(String, Prop)],
+  handler : (Event, Handler[Msg]),
+) -> Array[(Event, Handler[Msg])] {
+  if disabled {
+    props.push(("disabled", Flag(true)))
+    []
+  } else {
+    [handler]
+  }
 }
 
 ///|
@@ -104,33 +134,50 @@ fn with_tone(
 }
 
 ///|
+/// `spoken` names the field for a screen reader. Give it whenever the
+/// placeholder is not a name, since the placeholder goes away once there
+/// is a value.
 pub fn[Msg] text_field(
   value : String,
   on_input~ : (String) -> Msg,
   placeholder~ : String = "",
+  disabled~ : Bool = false,
+  spoken? : String,
   key? : String,
 ) -> Node[Msg] {
+  let props = [("value", Str(value)), ("placeholder", Str(placeholder))]
+  if spoken is Some(words) {
+    props.push(("label", Str(words)))
+  }
   {
     kind: TextField,
     key,
-    props: [("value", Str(value)), ("placeholder", Str(placeholder))],
-    handlers: [(Input, WithText(on_input))],
+    props,
+    handlers: unless(disabled, props, (Input, WithText(on_input))),
     children: [],
   }
 }
 
 ///|
+/// A screen reader says the label, then on or off. `spoken` replaces the
+/// label for it.
 pub fn[Msg] toggle(
   label : String,
   on~ : Bool,
   on_switch~ : (Bool) -> Msg,
+  disabled~ : Bool = false,
+  spoken? : String,
   key? : String,
 ) -> Node[Msg] {
+  let props = [("text", Str(label)), ("on", Flag(on))]
+  if spoken is Some(words) {
+    props.push(("label", Str(words)))
+  }
   {
     kind: Toggle,
     key,
-    props: [("text", Str(label)), ("on", Flag(on))],
-    handlers: [(Switch, WithFlag(on_switch))],
+    props,
+    handlers: unless(disabled, props, (Switch, WithFlag(on_switch))),
     children: [],
   }
 }
