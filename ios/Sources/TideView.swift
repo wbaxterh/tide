@@ -16,7 +16,7 @@ struct TidePalette {
                 dangerBackground: Color(hex: 0xFF453A, opacity: 0.22), danger: Color(hex: 0xFF6961),
                 dangerText: Color(hex: 0xFF453A))
             : TidePalette(
-                background: .white, label: .black, muted: Color(hex: 0x3C3C43, opacity: 0.6),
+                background: .white, label: .black, muted: Color(hex: 0x3C3C43, opacity: 0.74),
                 accent: Color(hex: 0x5B4BDB), onAccent: .white, control: Color(hex: 0x787880, opacity: 0.12),
                 tint: Color(hex: 0xEEECFB), mid: Color(hex: 0xD3CCFF), fill: Color(hex: 0xB4A7FF),
                 rule: .black, hairline: Color(hex: 0xC6C6C8),
@@ -224,7 +224,7 @@ struct TideNodeView: View {
         case "Toggle":
             VStack(spacing: 4) {
                 // The switch says the label, so the text above it is for the eye only.
-                Text(node.text("text")).font(.system(size: 12)).lineLimit(1).accessibilityHidden(true)
+                Text(node.text("text")).font(.caption).lineLimit(1).accessibilityHidden(true)
                 Toggle(node.text("text"), isOn: Binding(
                     get: { node.flag("on") },
                     set: { screen.send(path, "Switch", flag: $0) }))
@@ -258,7 +258,9 @@ struct TideNodeView: View {
         default: align = .leading
         }
         return Text(node.text("text"))
-            .font(tone == "strong" ? .system(size: 34, weight: .bold) : .system(size: 17))
+            // Text styles, not fixed sizes, so text follows the system's Dynamic Type setting.
+            // At the default setting these are 34 and 17 points.
+            .font(tone == "strong" ? .largeTitle.weight(.bold) : .body)
             .foregroundColor(color)
             .frame(maxWidth: .infinity, alignment: align)
             .modifier(Spoken(node: node))
@@ -295,8 +297,13 @@ struct TideNodeView: View {
         let size: CGFloat = cell.map { max($0 * 0.5, 1) } ?? 17
         return Button(action: { screen.send(path, "Tap") }) {
             Text(node.text("text"))
-                .font(.system(size: size, weight: tone == "strong" ? .bold : .regular))
-                .lineLimit(1)
+                // In a grid the text is sized to its cell. Elsewhere it follows Dynamic Type, and
+                // wraps at a large setting before it is cut off.
+                .font(cell == nil
+                    ? .body.weight(tone == "strong" ? .bold : .regular)
+                    : .system(size: size, weight: tone == "strong" ? .bold : .regular))
+                .lineLimit(cell == nil ? 2 : 1)
+                .multilineTextAlignment(.center)
                 .foregroundColor(foreground)
                 .frame(maxWidth: .infinity, minHeight: cell == nil ? 38 : 0, maxHeight: cell == nil ? nil : .infinity)
                 .background(RoundedRectangle(cornerRadius: 10).fill(background))

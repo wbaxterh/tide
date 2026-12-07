@@ -311,8 +311,10 @@ private fun TideButton(node: TideNode, modifier: Modifier, onAct: (String) -> Un
         Text(
             node.text("text"),
             Modifier.silentIfSpoken(node),
-            maxLines = 1,
-            softWrap = false,
+            // At a large system font a label wraps before it is cut off. In a grid the text is sized to the cell.
+            maxLines = if (inGrid) 1 else 2,
+            softWrap = !inGrid,
+            textAlign = TextAlign.Center,
             fontSize = size,
             fontWeight = if (tone == "strong") FontWeight.Bold else FontWeight.Normal,
         )

@@ -50,6 +50,7 @@ final class SudokuUITests: XCTestCase {
     private func audit(_ app: XCUIApplication, _ what: String) throws -> Int {
         var found: [String] = []
         var exempt = 0
+        var dimmed = 0
         try app.performAccessibilityAudit { issue in
             let label = issue.element?.label ?? ""
             // The one exemption. The board and the digit pad are nine across, and nine
@@ -57,12 +58,15 @@ final class SudokuUITests: XCTestCase {
             let nineAcross = label.range(of: "^(Row [1-9], column [1-9], |[1-9], -?[0-9] left$)", options: .regularExpression) != nil
             if issue.auditType == .hitRegion && nineAcross {
                 exempt += 1
+            } else if issue.auditType == .contrast && issue.element?.isEnabled == false {
+                // A disabled control is dimmed on purpose. Contrast rules do not apply to it.
+                dimmed += 1
             } else {
                 found.append("\(issue.compactDescription) [\(label)] \(issue.detailedDescription)")
             }
             return true
         }
-        print("TideAudit: \(what): \(found.count) findings, \(exempt) hit regions exempt as nine across")
+        print("TideAudit: \(what): \(found.count) findings, \(exempt) hit regions exempt as nine across, \(dimmed) disabled controls exempt from contrast")
         for line in found { print("TideAudit:   \(line)") }
         return found.count
     }

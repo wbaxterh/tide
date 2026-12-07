@@ -98,7 +98,7 @@ figcaption { color: var(--dim); font-size: 12px; letter-spacing: 0.08em; text-tr
 
 .phone.ios {
   --font: -apple-system, "SF Pro Text", "Helvetica Neue", Inter, "Segoe UI", sans-serif;
-  --bg: #ffffff; --label: #000000; --muted: rgba(60, 60, 67, 0.6);
+  --bg: #ffffff; --label: #000000; --muted: rgba(60, 60, 67, 0.74);
   --accent: #5b4bdb; --on-accent: #ffffff;
   --control: rgba(120, 120, 128, 0.12); --tint: #eeecfb; --mid: #d3ccff; --fill: #b4a7ff;
   --rule: #000000; --hairline: #c6c6c8;
