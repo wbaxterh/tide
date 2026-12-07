@@ -69,6 +69,11 @@ pub fn[Msg] text(
 /// leave the word out of `spoken`. The same goes for `disabled`: the
 /// button is drawn dimmed, announced as unavailable, and a tap on it is
 /// refused by the core whatever the renderer does.
+///
+/// `actions` are things to do with this button besides tapping it, each
+/// with the name a screen reader offers it under: TalkBack's actions menu,
+/// VoiceOver's rotor. They save someone who cannot see the screen a trip
+/// to another control and back. A name may not contain a line break.
 pub fn[Msg] button(
   label : String,
   on_tap~ : Msg,
@@ -76,6 +81,7 @@ pub fn[Msg] button(
   shade~ : Shade = Flat,
   selected~ : Bool = false,
   disabled~ : Bool = false,
+  actions~ : Array[(String, Msg)] = [],
   spoken? : String,
   key? : String,
 ) -> Node[Msg] {
@@ -92,13 +98,12 @@ pub fn[Msg] button(
     Mid => props.push(("shade", Str("mid")))
     Fill => props.push(("shade", Str("fill")))
   }
-  {
-    kind: Button,
-    key,
-    props,
-    handlers: unless(disabled, props, (Tap, Fire(on_tap))),
-    children: [],
+  let handlers = unless(disabled, props, (Tap, Fire(on_tap)))
+  if !disabled && !actions.is_empty() {
+    props.push(("actions", Str(actions.map(fn(a) { a.0 }).join("\n"))))
+    handlers.push((Act, Choose(actions)))
   }
+  { kind: Button, key, props, handlers, children: [], }
 }
 
 ///|

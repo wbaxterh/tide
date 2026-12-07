@@ -228,6 +228,9 @@ function render(node, path, screen, cell = false) {
       if (node.props.label) button.setAttribute("aria-label", node.props.label);
       if (node.props.selected) button.setAttribute("aria-pressed", "true");
       button.disabled = Boolean(node.props.disabled);
+      // The web has no menu of named actions for a screen reader. They are kept on the node
+      // so a test can read them.
+      if (node.props.actions) button.dataset.actions = node.props.actions;
       button.addEventListener("click", () => screen.send(path, "Tap"));
       return button;
     }

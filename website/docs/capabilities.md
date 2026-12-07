@@ -67,6 +67,8 @@ nobody has seen them work. `image` shows its label only: there is no loader.
 | Press | `Tap` | Android |
 | Text change | `Input` | core only |
 | Value change | `Switch` | Android |
+| `accessibilityActions` | `actions` on a button, sent as `Act` with the action's name | Android. Built for iOS, not yet shown there |
+| `accessibilityState` (selected, disabled) | `selected` and `disabled` on a control | Android. Built for iOS, not yet shown there |
 | Long press, swipe, drag | | none |
 | `Animated`, layout animation | | none |
 | Navigation stacks and tabs | | none |

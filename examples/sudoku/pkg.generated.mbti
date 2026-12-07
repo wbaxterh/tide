@@ -74,6 +74,7 @@ pub(all) enum Msg {
   CellTapped(Int32)
   DigitTapped(Int32)
   EraseTapped
+  CellErased(Int32)
   UndoTapped
   NotesSwitched(Bool)
   DifficultyTapped(Difficulty)

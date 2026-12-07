@@ -62,6 +62,8 @@ pub(all) enum Event {
   Tap
   Input
   Switch
+  /// One of a node's named actions, chosen from a screen reader's menu.
+  Act
 }
 
 ///|
@@ -79,6 +81,8 @@ pub(all) enum Handler[Msg] {
   Fire(Msg)
   WithText((String) -> Msg)
   WithFlag((Bool) -> Msg)
+  /// A message for each name. Any other name is refused.
+  Choose(Array[(String, Msg)])
 }
 
 ///|

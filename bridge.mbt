@@ -13,7 +13,7 @@ pub fn[Model, Msg] Runtime::first_frame(self : Runtime[Model, Msg]) -> String {
 /// native host needs, so it is the only thing that crosses the FFI.
 ///
 /// An event: `{"version":0,"path":[1,0],"event":"Tap"}`, plus `"text"` for
-/// `Input` or `"flag"` for `Switch`.
+/// `Input`, `"flag"` for `Switch`, or the action's name in `"text"` for `Act`.
 /// An answer to a call: `{"result":3,"ok":<json>}` or
 /// `{"result":3,"error":"why"}`.
 ///
@@ -130,6 +130,7 @@ fn parse_request(request : String) -> Incoming raise DispatchError {
     Some(String("Tap")) => Tap
     Some(String("Input")) => Input
     Some(String("Switch")) => Switch
+    Some(String("Act")) => Act
     _ => raise BadRequest("event")
   }
   let payload = match (fields.get("text"), fields.get("flag")) {

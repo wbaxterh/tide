@@ -37,9 +37,11 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
@@ -85,13 +87,18 @@ object TideLayout {
  * A screen reader says a node's `label` when it has one, and its text otherwise. It is told
  * apart from that when a button is the selected one of several.
  */
-private fun Modifier.spoken(node: TideNode): Modifier {
+private fun Modifier.spoken(node: TideNode, onAct: (String) -> Unit = {}): Modifier {
     val words = node.text("label")
     val chosen = node.flag("selected")
-    if (words.isEmpty() && !chosen) return this
+    // Named actions go in TalkBack's actions menu.
+    val actions = node.text("actions").split("\n").filter { it.isNotEmpty() }
+    if (words.isEmpty() && !chosen && actions.isEmpty()) return this
     return semantics {
         if (words.isNotEmpty()) contentDescription = words
         if (chosen) selected = true
+        if (actions.isNotEmpty()) {
+            customActions = actions.map { name -> CustomAccessibilityAction(name) { onAct(name); true } }
+        }
     }
 }
 
@@ -243,8 +250,8 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
         }
 
         "Button" ->
-            if (ruled) TideCell(node, modifier) { screen.send(path, "Tap") }
-            else TideButton(node, modifier) { screen.send(path, "Tap") }
+            if (ruled) TideCell(node, modifier, { screen.send(path, "Act", text = it) }) { screen.send(path, "Tap") }
+            else TideButton(node, modifier, { screen.send(path, "Act", text = it) }) { screen.send(path, "Tap") }
 
         "TextField" -> OutlinedTextField(
             value = node.text("value"),
@@ -274,7 +281,7 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
 }
 
 @Composable
-private fun TideButton(node: TideNode, modifier: Modifier, onTap: () -> Unit) {
+private fun TideButton(node: TideNode, modifier: Modifier, onAct: (String) -> Unit, onTap: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val tone = node.text("tone")
     val shade = node.text("shade")
@@ -292,7 +299,7 @@ private fun TideButton(node: TideNode, modifier: Modifier, onTap: () -> Unit) {
     val size = if (inGrid) with(LocalDensity.current) { (cell * 0.5f).toSp() } else 15.sp
     Button(
         onClick = onTap,
-        modifier = (if (inGrid) modifier else modifier.heightIn(min = 40.dp)).spoken(node),
+        modifier = (if (inGrid) modifier else modifier.heightIn(min = 40.dp)).spoken(node, onAct),
         enabled = !node.flag("disabled"),
         shape = RoundedCornerShape(8.dp),
         contentPadding = PaddingValues(if (inGrid) 0.dp else 2.dp),
@@ -314,7 +321,7 @@ private fun TideButton(node: TideNode, modifier: Modifier, onTap: () -> Unit) {
 
 /** A button inside a ruled grid: a flat cell. Tone colors the text, shade the background. */
 @Composable
-private fun TideCell(node: TideNode, modifier: Modifier, onTap: () -> Unit) {
+private fun TideCell(node: TideNode, modifier: Modifier, onAct: (String) -> Unit, onTap: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val palette = LocalTidePalette.current
     val tone = node.text("tone")
@@ -332,7 +339,7 @@ private fun TideCell(node: TideNode, modifier: Modifier, onTap: () -> Unit) {
     }
     val off = node.flag("disabled")
     Box(
-        modifier.background(background).clickable(enabled = !off, role = Role.Button, onClick = onTap).spoken(node),
+        modifier.background(background).clickable(enabled = !off, role = Role.Button, onClick = onTap).spoken(node, onAct),
         contentAlignment = Alignment.Center,
     ) {
         Text(

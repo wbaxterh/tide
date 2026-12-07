@@ -2,6 +2,7 @@ package com.hubersoftware.sudoku
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -49,8 +50,8 @@ class AccessibilityAudit {
             bounds.width / density >= 24 && bounds.height / density >= 24
     }
 
-    /** Audits what is on screen now. Returns how many findings are left after the exemption. */
-    private fun audit(what: String): Int {
+    /** The app's window as the system hands it to a screen reader. */
+    private fun window(): AccessibilityNodeInfo {
         val automation = instrumentation.uiAutomation
         // Ask for every window, then take the app's. The system needs a moment after launch
         // before it hands one over, and a system dialog may be the active window instead.
@@ -59,8 +60,34 @@ class AccessibilityAudit {
         }
         val ours = instrumentation.targetContext.packageName
         fun find() = automation.windows.mapNotNull { it.root }.firstOrNull { it.packageName == ours }
-        val root = generateSequence { find() ?: run { Thread.sleep(500); null } }.take(40).firstOrNull()
+        return generateSequence { find() ?: run { Thread.sleep(500); null } }.take(40).firstOrNull()
             ?: error("no window of $ours to audit; on screen: " + automation.windows.map { it.root?.packageName ?: it.title })
+    }
+
+    /** The node a screen reader sees for this key. */
+    private fun node(key: String, from: AccessibilityNodeInfo = window()): AccessibilityNodeInfo? {
+        if (from.viewIdResourceName == key) return from
+        for (i in 0 until from.childCount) {
+            from.getChild(i)?.let { child -> node(key, child)?.let { return it } }
+        }
+        return null
+    }
+
+    /** What a screen reader says for this key. Compose puts a button's label on a child node. */
+    private fun says(key: String): String? {
+        val found = node(key) ?: return null
+        return (sequenceOf(found) + (0 until found.childCount).asSequence().mapNotNull { found.getChild(it) })
+            .firstNotNullOfOrNull { it.contentDescription?.toString() }
+    }
+
+    /** The names of the actions TalkBack's menu would offer on this node. */
+    private fun actions(key: String) =
+        node(key)!!.actionList.filter { it.label != null && it.id >= 0x01020000 }.map { it.label.toString() }
+
+    /** Audits what is on screen now. Returns how many findings are left after the exemption. */
+    private fun audit(what: String): Int {
+        val automation = instrumentation.uiAutomation
+        val root = window()
         val hierarchy = AccessibilityHierarchyAndroid.newBuilder(root, instrumentation.targetContext).build()
         val parameters = Parameters()
         automation.takeScreenshot()?.let { parameters.putScreenCapture(BitmapImage(it)) }
@@ -111,6 +138,17 @@ class AccessibilityAudit {
         assertTrue("and only that one", !device.findObject(By.res("cell-2")).isChecked)
         assertTrue("after a move, Undo is enabled", device.findObject(By.res("undo")).isEnabled)
         findings += audit("a game in play")
+
+        // A square the player filled can be erased from the actions menu, without a trip to
+        // the Erase button. A given offers no such action.
+        assertTrue("a filled square offers Erase: ${actions("cell-2")}", actions("cell-2") == listOf("Erase"))
+        assertTrue("a given offers nothing: ${actions("cell-1")}", actions("cell-1").isEmpty())
+        val filled = node("cell-2")!!
+        assertTrue(filled.performAction(filled.actionList.first { it.label?.toString() == "Erase" }.id))
+        val said = generateSequence { says("cell-2").also { Thread.sleep(250) } }.take(20).first { it != "Row 1, column 3, 5" }
+        assertTrue("the action erased the square, which now says: $said", said == "Row 1, column 3, empty")
+        assertTrue("and then has nothing left to erase", actions("cell-2").isEmpty())
+        Log.w("TideAudit", "a custom action: Erase on a filled square emptied it")
 
         try {
             device.executeShellCommand("cmd uimode night yes")

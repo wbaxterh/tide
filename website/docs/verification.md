@@ -141,6 +141,12 @@ control. It does now.
 Disabled is enforced in the core, not left to the renderer: a disabled
 control has no handler, so an event for it is refused as `NotListening`.
 
+The Android run also uses a named action the way TalkBack would. A square
+the player filled offers Erase in the actions menu, the test performs it
+through the system's accessibility interface, and the square empties. A
+given offers no such action. XCUITest has no way to perform a named action,
+so on iOS the core test is the only check that one arrives.
+
 An audit is not a person using a screen reader. Nobody has yet played a game
 with TalkBack or VoiceOver on.
 

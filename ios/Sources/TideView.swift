@@ -84,17 +84,25 @@ private struct Reported: ViewModifier {
 /// apart from that when a button is the selected one of several, or a text is a heading.
 private struct Spoken: ViewModifier {
     let node: TideNode
+    /// Called with the name of an action chosen from VoiceOver's rotor.
+    var act: (String) -> Void = { _ in }
 
     func body(content: Content) -> some View {
         let words = node.text("label")
         var traits: AccessibilityTraits = []
         if node.flag("selected") { traits.insert(.isSelected) }
         if node.flag("heading") { traits.insert(.isHeader) }
+        let actions = node.text("actions").split(separator: "\n").map(String.init)
         return Group {
             if words.isEmpty {
                 content.accessibilityAddTraits(traits)
             } else {
                 content.accessibilityLabel(words).accessibilityAddTraits(traits)
+            }
+        }
+        .accessibilityActions {
+            ForEach(actions, id: \.self) { name in
+                Button(name) { act(name) }
             }
         }
     }
@@ -295,7 +303,7 @@ struct TideNodeView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .modifier(Spoken(node: node))
+        .modifier(Spoken(node: node, act: { screen.send(path, "Act", text: $0) }))
     }
 
     /// A button inside a ruled grid: a flat cell. Tone colors the text, shade the background.
@@ -333,7 +341,7 @@ struct TideNodeView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .modifier(Spoken(node: node))
+        .modifier(Spoken(node: node, act: { screen.send(path, "Act", text: $0) }))
     }
 }
 

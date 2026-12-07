@@ -9,7 +9,7 @@ import {
 // Values
 pub fn apply(Element, Array[Patch]) -> Element
 
-pub fn[Msg] button(String, on_tap~ : Msg, tone? : Tone, shade? : Shade, selected? : Bool, disabled? : Bool, spoken? : String, key? : String) -> Node[Msg]
+pub fn[Msg] button(String, on_tap~ : Msg, tone? : Tone, shade? : Shade, selected? : Bool, disabled? : Bool, actions? : Array[(String, Msg)], spoken? : String, key? : String) -> Node[Msg]
 
 pub fn[Msg] call(String, @json.Json, reply~ : (Result[@json.Json, String]) -> Msg?) -> Call[Msg]
 
@@ -91,12 +91,14 @@ pub(all) enum Event {
   Tap
   Input
   Switch
+  Act
 }
 
 pub(all) enum Handler[Msg] {
   Fire(Msg)
   WithText((String) -> Msg)
   WithFlag((Bool) -> Msg)
+  Choose(Array[(String, Msg)])
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
@@ -168,6 +170,7 @@ pub struct Runtime[Model, Msg] {
   closed : Array[Int32]
   mut next_call : Int32
 }
+pub fn[Model, Msg] Runtime::act(Self[Model, Msg], String, String) -> Unit raise DispatchError
 pub fn[Model, Msg] Runtime::answer(Self[Model, Msg], String, Result[@json.Json, String]) -> Unit raise DispatchError
 pub fn[Model, Msg] Runtime::dispatch(Self[Model, Msg], Array[Int32], Event, version~ : Int32, payload? : Payload) -> Array[Patch] raise DispatchError
 pub fn[Model, Msg] Runtime::element(Self[Model, Msg]) -> Element

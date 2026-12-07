@@ -235,6 +235,19 @@ pub fn[Model, Msg] Runtime::dispatch(
         (Fire(msg), _) => msg
         (WithText(make), TextPayload(value)) => make(value)
         (WithFlag(make), FlagPayload(value)) => make(value)
+        (Choose(named), TextPayload(name)) => {
+          let mut chosen : Msg? = None
+          for pair in named {
+            if pair.0 == name {
+              chosen = Some(pair.1)
+              break
+            }
+          }
+          match chosen {
+            Some(msg) => msg
+            None => raise WrongPayload(event, payload)
+          }
+        }
         _ => raise WrongPayload(event, payload)
       }
       return self.send(msg)

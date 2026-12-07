@@ -84,6 +84,8 @@ pub(all) enum Msg {
   CellTapped(Int32)
   DigitTapped(Int32)
   EraseTapped
+  /// A square was erased by name, from a screen reader's actions.
+  CellErased(Int32)
   UndoTapped
   NotesSwitched(Bool)
   DifficultyTapped(Difficulty)
@@ -149,6 +151,7 @@ fn step(model : Model, msg : Msg) -> Model {
     CellTapped(index) => { ..model, selected: Some(index), }
     DigitTapped(digit) => write(model, digit)
     EraseTapped => write(model, 0)
+    CellErased(index) => write({ ..model, selected: Some(index), }, 0)
     UndoTapped => undo(model)
     NotesSwitched(noting) => { ..model, noting, }
     DifficultyTapped(difficulty) =>
@@ -328,6 +331,11 @@ fn cell(model : Model, index : Int32) -> @tide.Node[Msg] {
     tone~,
     shade=shade(model, index),
     selected=model.selected == Some(index),
+    actions=if model.puzzle[index] == 0 && (digit != 0 || pencilled) {
+      [("Erase", CellErased(index))]
+    } else {
+      []
+    },
     spoken=spoken(model, index),
     key="cell-\{index}",
   )

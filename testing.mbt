@@ -130,6 +130,7 @@ fn event_name(event : Event) -> String {
     Tap => "tap"
     Input => "input"
     Switch => "switch"
+    Act => "act"
   }
 }
 
@@ -170,6 +171,22 @@ pub fn[Model, Msg] Runtime::type_text(
     Input,
     version=self.version,
     payload=TextPayload(value),
+  )
+  |> ignore
+}
+
+///|
+/// Chooses one of a node's named actions, as a screen reader's user would.
+pub fn[Model, Msg] Runtime::act(
+  self : Runtime[Model, Msg],
+  target : String,
+  name : String,
+) -> Unit raise DispatchError {
+  self.dispatch(
+    self.locate(target),
+    Act,
+    version=self.version,
+    payload=TextPayload(name),
   )
   |> ignore
 }

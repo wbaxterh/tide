@@ -132,6 +132,30 @@ test "placing a digit clears that note from its row, column and box" {
 }
 
 ///|
+test "I-09: a filled square can be erased by name, a given cannot" {
+  let rt = @tide.Runtime::start(@sudoku.app)
+  let (index, digit) = open_move(rt.model())
+  // An empty square offers nothing to erase.
+  assert_eq(rt.prop_of("cell-\{index}", "actions"), "")
+  rt.tap("cell-\{index}")
+  rt.tap("digit-\{digit}")
+  assert_eq(rt.prop_of("cell-\{index}", "actions"), "Erase")
+  // Select somewhere else: the action names its own square.
+  let given = rt.model().puzzle.search_by(fn(d) { d != 0 }).unwrap()
+  rt.tap("cell-\{given}")
+  assert_eq(rt.prop_of("cell-\{given}", "actions"), "")
+  let refused = Ok(rt.act("cell-\{given}", "Erase")) catch { e => Err(e) }
+  assert_true(refused is Err(NotListening(_, Act)))
+  let unknown = Ok(rt.act("cell-\{index}", "Explode")) catch { e => Err(e) }
+  assert_true(unknown is Err(WrongPayload(Act, _)))
+  rt.act("cell-\{index}", "Erase")
+  assert_eq(rt.read("cell-\{index}"), "")
+  assert_eq(rt.prop_of("cell-\{index}", "actions"), "")
+  rt.tap("undo")
+  assert_eq(rt.read("cell-\{index}"), digit.to_string())
+}
+
+///|
 test "undo steps back one move at a time" {
   let rt = @tide.Runtime::start(@sudoku.app)
   let start = rt.model().cells
