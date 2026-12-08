@@ -138,6 +138,14 @@ announces in its own words. And the dimmed label of a disabled button failed
 the contrast check, because the label did not say it was part of a disabled
 control. It does now.
 
+Android's contrast check estimates colours from a screenshot, and the
+estimate depends on the screen. On a 160 dpi emulator it read the near-black
+label of a level button as grey, a ratio of 1.89, because at that density
+the edges of small text outnumber its solid pixels. CI runs the audit on a
+phone's screen at 440 dpi, narrowed to 320 dp, where the same label passes.
+On iOS each kind of check is its own pass, because all of them in one pass
+ran out of Apple's time limit.
+
 Disabled is enforced in the core, not left to the renderer: a disabled
 control has no handler, so an event for it is refused as `NotListening`.
 

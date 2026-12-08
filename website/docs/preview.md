@@ -42,7 +42,7 @@ compares the two for the same screen, in dp.
 |---|---|
 | Before measuring | mean 3.9 dp off, worst 13 dp |
 | Now, over 126 nodes and 504 measurements | mean 0.2 dp, worst 0.8 dp, all within 1 dp |
-| Now, on a 320 by 640 dp screen at 160 dpi | mean 0.3 dp, worst 0.7 dp, all within 1 dp |
+| Now, on a screen 320 dp wide at 440 dpi | mean 0.2 dp, worst 0.9 dp, all within 1 dp |
 
 | iOS skin against the iPhone 16 Simulator, 393 points wide | Result |
 |---|---|

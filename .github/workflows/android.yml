@@ -58,8 +58,13 @@ jobs:
           api-level: 35
           arch: x86_64
           target: default
+          # A phone's screen, narrowed to 320 dp. The default device is 160 dpi, where small text
+          # is mostly antialiasing and the contrast check cannot tell its colour: it read
+          # near-black on white as 1.89. It also has no navigation bar, which no phone lacks.
+          profile: pixel_3
           disable-animations: true
           script: |
+            adb shell wm size 880x2160
             python3 scripts/android-check.py
             scripts/fidelity-check.sh
             scripts/android-audit.sh

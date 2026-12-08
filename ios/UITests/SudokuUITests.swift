@@ -51,20 +51,34 @@ final class SudokuUITests: XCTestCase {
         var found: [String] = []
         var exempt = 0
         var dimmed = 0
-        try app.performAccessibilityAudit { issue in
-            let label = issue.element?.label ?? ""
-            // The one exemption. The board and the digit pad are nine across, and nine
-            // targets of 44 points do not fit across a phone.
-            let nineAcross = label.range(of: "^(Row [1-9], column [1-9], |[1-9], -?[0-9] left$)", options: .regularExpression) != nil
-            if issue.auditType == .hitRegion && nineAcross {
-                exempt += 1
-            } else if issue.auditType == .contrast && issue.element?.isEnabled == false {
-                // A disabled control is dimmed on purpose. Contrast rules do not apply to it.
-                dimmed += 1
-            } else {
-                found.append("\(issue.compactDescription) [\(label)] \(issue.detailedDescription)")
+        // One pass for each kind of check. All of them in one pass ran out of Apple's time
+        // limit on the first screen once every text had a text style to try at other sizes.
+        let kinds: [(String, XCUIAccessibilityAuditType)] = [
+            ("contrast", .contrast), ("element detection", .elementDetection), ("hit region", .hitRegion),
+            ("description", .sufficientElementDescription), ("dynamic type", .dynamicType),
+            ("clipped text", .textClipped), ("trait", .trait),
+        ]
+        for (kind, type) in kinds {
+            do {
+                try app.performAccessibilityAudit(for: type) { issue in
+                    let label = issue.element?.label ?? ""
+                    // The one exemption. The board and the digit pad are nine across, and nine
+                    // targets of 44 points do not fit across a phone.
+                    let nineAcross = label.range(of: "^(Row [1-9], column [1-9], |[1-9], -?[0-9] left$)", options: .regularExpression) != nil
+                    if issue.auditType == .hitRegion && nineAcross {
+                        exempt += 1
+                    } else if issue.auditType == .contrast && issue.element?.isEnabled == false {
+                        // A disabled control is dimmed on purpose. Contrast rules do not apply to it.
+                        dimmed += 1
+                    } else {
+                        found.append("\(issue.compactDescription) [\(label)] \(issue.detailedDescription)")
+                    }
+                    return true
+                }
+            } catch {
+                print("TideAudit: \(what): the \(kind) pass did not finish: \(error)")
+                throw error
             }
-            return true
         }
         print("TideAudit: \(what): \(found.count) findings, \(exempt) hit regions exempt as nine across, \(dimmed) disabled controls exempt from contrast")
         for line in found { print("TideAudit:   \(line)") }

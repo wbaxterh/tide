@@ -8,6 +8,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiScrollable
+import androidx.test.uiautomator.UiSelector
 import androidx.test.uiautomator.Until
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckPreset
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckResult.AccessibilityCheckResultType
@@ -109,6 +111,10 @@ class AccessibilityAudit {
     }
 
     private fun tap(key: String) {
+        // On a short screen the number pad starts below the fold, so scroll to a node first.
+        if (!device.hasObject(By.res(key))) {
+            UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().resourceId(key))
+        }
         val node = device.wait(Until.findObject(By.res(key)), 5000)
         assertNotNull("no node on screen has the key $key", node)
         node.click()
