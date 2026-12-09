@@ -5,9 +5,10 @@
 An agent-first way to build iOS and Android apps, written in
 [MoonBit](https://www.moonbitlang.com).
 
-**Status: early.** The core library, a Sudoku example and a verification gate
-work today. The native renderers do not exist yet, so nothing here produces an
-app you can install.
+**Status: early.** The core library, a verification gate and a Sudoku example
+work today. Sudoku runs on the Android emulator and in the iOS Simulator from
+one core, drawn by a Jetpack Compose renderer and a SwiftUI renderer. No
+physical phone has run it yet, and nothing is in a store.
 
 Docs, the PRD and the roadmap: **https://wbaxterh.github.io/tide/**
 
@@ -72,7 +73,7 @@ drift from the code.
 |---|---|---|
 | App code | `init`, `update`, `view` | your package |
 | Core | lowers the view to plain data, diffs it, routes events | this repo |
-| Renderer | draws the tree with SwiftUI or Jetpack Compose | Compose in `android/`; SwiftUI not built yet |
+| Renderer | draws the tree with SwiftUI or Jetpack Compose | Compose in `android/`, SwiftUI in `ios/`, and a browser one in `preview/` |
 
 The core hands a renderer the first screen as JSON, then a list of patches
 after every event. `moon run cmd/main` prints that stream for the todo

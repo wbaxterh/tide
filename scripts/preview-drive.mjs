@@ -70,7 +70,8 @@ const profile = join(work, "profile");
 chrome = spawn(binary, ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
   "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
 const until = async (what, ready) => {
-  for (let tries = 0; tries < 200; tries++) {
+  // Half a minute: Chrome can take a while to start on a busy machine.
+  for (let tries = 0; tries < 600; tries++) {
     const value = await ready();
     if (value) return value;
     await new Promise((later) => setTimeout(later, 50));
@@ -82,7 +83,7 @@ const port = await until("Chrome to start", () => {
   return existsSync(file) && readFileSync(file, "utf8").split("\n")[0];
 });
 const pages = await until("a page", async () => {
-  const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json().catch(() => []);
+  const list = await fetch(`http://127.0.0.1:${port}/json/list`).then((reply) => reply.json()).catch(() => []);
   return list.filter((target) => target.type === "page").length && list;
 });
 const socket = new WebSocket(pages.find((target) => target.type === "page").webSocketDebuggerUrl);
@@ -94,10 +95,15 @@ socket.addEventListener("message", (event) => {
   waiting.get(message.id)?.(message);
   waiting.delete(message.id);
 });
-const command = (method, params = {}) => new Promise((done) => {
-  waiting.set(++sent, (message) => (message.error ? fail(`${method}: ${message.error.message}`) : done(message.result)));
+const ask = (method, params = {}) => new Promise((done) => {
+  waiting.set(++sent, done);
   socket.send(JSON.stringify({ id: sent, method, params }));
 });
+const command = async (method, params) => {
+  const message = await ask(method, params);
+  if (message.error) await fail(`${method}: ${message.error.message}`);
+  return message.result;
+};
 /** Runs an expression in the page and returns its value. A throw in the page ends the run. */
 const page = async (expression) => {
   const { result, exceptionDetails } = await command("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
@@ -108,7 +114,11 @@ const page = async (expression) => {
 // Tall enough that both phones are drawn at full size, wide enough for them side by side.
 await command("Emulation.setDeviceMetricsOverride", { width: 1100, height: 1100, deviceScaleFactor: 2, mobile: false });
 await command("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/index.html?still&theme=${options.theme}` });
-await until("the preview to load", () => page(`document.body?.dataset.ready === "true"`));
+// While the page is still loading a question to it can fail. That is not yet an error.
+await until("the preview to load", async () => {
+  const reply = await ask("Runtime.evaluate", { expression: `document.body?.dataset.ready === "true"`, returnByValue: true });
+  return reply.result?.result?.value === true;
+});
 
 for (const key of options.tap.split(",").filter(Boolean)) {
   // A tap is answered at once. Calls it sets off are answered a moment later.

@@ -10,7 +10,12 @@ site="$1"
 shots="$(mktemp -d)"
 trap 'rm -rf "$shots"' EXIT
 
-screen="$(node scripts/preview-drive.mjs --site "$site" --tap level-Hard,cell-0,digit-7 --shots "$shots" 2>/dev/null)"
+# What the command says on its error stream is kept, and shown if it fails.
+screen="$(node scripts/preview-drive.mjs --site "$site" --tap level-Hard,cell-0,digit-7 --shots "$shots" 2>"$shots/errors")" || {
+  echo "the headless preview command failed:" >&2
+  cat "$shots/errors" >&2
+  exit 1
+}
 grep -q '#status "52 to go"' <<<"$screen" || { echo "three taps should leave 52 to go; the screen was:" >&2; echo "$screen" >&2; exit 1; }
 echo "ok   three taps by key, and the screen read back as text: 52 to go"
 
