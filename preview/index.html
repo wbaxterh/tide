@@ -73,7 +73,10 @@
       if (params.get("width")) document.documentElement.style.setProperty("--device-width", `${params.get("width")}px`);
     }
 
-    const screen = new Screen(await loadCore("app.wasm"), browserModules(namespace));
+    const modules = browserModules(namespace);
+    // ?still stops the clock, so a screen read or photographed by a script is the same every run.
+    if (params.has("still")) modules.clock.listen = () => () => {};
+    const screen = new Screen(await loadCore("app.wasm"), modules);
     mount(screen, document.getElementById("ios"));
     mount(screen, document.getElementById("android"));
     // For tests and agents: tide.tap("level-Hard"), tide.outline(), tide.log.

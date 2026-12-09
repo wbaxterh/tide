@@ -1029,7 +1029,7 @@
       "done_when": "One command runs a preview headless: tap by key, read the screen as text, and save a screenshot of each skin. An agent can check its work without an emulator.",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "done",
       "issue": 124
     },
     {

@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**125 features:** 15 done, 9 working on Android only,
-6 in the core only, 95 open.
+**125 features:** 16 done, 9 working on Android only,
+6 in the core only, 94 open.
 
 ## States
 
@@ -28,7 +28,7 @@ React Native's side.
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
 | 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 17 |
-| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 61 | 60 |
+| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 61 | 59 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
 
@@ -188,7 +188,7 @@ What a developer or an agent uses to build, run and ship.
 | T-17 | Live reload in the preview |  | A saved change recompiles the core and redraws both skins in under one second, with the app's state kept. | 0.2 P0 | open | [#121](https://github.com/wbaxterh/tide/issues/121) |
 | T-18 | Smooth interaction in the preview |  | Scrolling, gestures and animation in the preview hold the display's frame rate on a mid-range laptop. | 0.3 P1 | open | [#122](https://github.com/wbaxterh/tide/issues/122) |
 | T-19 | Previews that can be shared and embedded |  | A preview builds to static files that run from any web host. Every example in the docs is a live preview. | 0.2 P1 | open | [#123](https://github.com/wbaxterh/tide/issues/123) |
-| T-20 | Agents can drive the preview |  | One command runs a preview headless: tap by key, read the screen as text, and save a screenshot of each skin. An agent can check its work without an emulator. | 0.2 P0 | open | [#124](https://github.com/wbaxterh/tide/issues/124) |
+| T-20 | Agents can drive the preview |  | One command runs a preview headless: tap by key, read the screen as text, and save a screenshot of each skin. An agent can check its work without an emulator. | 0.2 P0 | done | [#124](https://github.com/wbaxterh/tide/issues/124) |
 | T-21 | Install on a phone from the preview |  | A QR code beside the preview installs the current build on an Android phone, and on an iPhone through TestFlight. | 0.3 P1 | open | [#125](https://github.com/wbaxterh/tide/issues/125) |
 
 ## Verification and performance

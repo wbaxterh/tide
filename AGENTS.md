@@ -16,7 +16,9 @@ Run `scripts/gate.sh` before calling any change done. It runs, in order:
 6. `scripts/native-smoke.sh`: the Sudoku core as a native library, driven from C
 7. `scripts/spec.py check`: the spec page matches `spec/features.json`
 8. `scripts/preview-check.mjs`: the browser renderer rebuilds the core's screen exactly
-9. `scripts/replay.mjs`: traces of the Quint model are performed on the Wasm core
+9. `scripts/preview-drive-check.sh`: the headless preview command taps, reads
+   the screen and saves both pictures
+10. `scripts/replay.mjs`: traces of the Quint model are performed on the Wasm core
    running the probe app, which must agree at every step; the trace that breaks
    each weakened module must be rejected
 
@@ -25,6 +27,10 @@ the Sudoku view, run `scripts/android-build.sh` (needs `ANDROID_NDK_HOME` and
 JDK 17), then `scripts/android-check.py` against a running emulator, and
 `scripts/android-audit.sh` for anything a screen reader would notice. CI does
 all three on every push. For anything visual, also look at a screenshot.
+
+To see a screen without an emulator, run `node scripts/preview-drive.mjs
+--tap key,key --shots out`. It prints the screen as text and saves a picture
+of the iOS skin and the Android skin. Look at the pictures.
 
 Report what the gate printed. A step that did not run has not passed.
 

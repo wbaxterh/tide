@@ -70,6 +70,9 @@ preview="$(mktemp -d)"
 scripts/preview-build.sh "$preview" >/dev/null
 node scripts/preview-check.mjs "$preview/app.wasm"
 
+# The preview without a window: what an agent uses to check its work.
+scripts/preview-drive-check.sh "$preview"
+
 # The model and the code must be the same protocol. Traces of the model are
 # performed on the real core, running the probe app, which must agree after
 # every step. Each trace that breaks a model with a check removed must be

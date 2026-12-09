@@ -30,6 +30,11 @@ jobs:
           rm z3.zip
           echo "$RUNNER_TEMP/$name/bin" >> "$GITHUB_PATH"
 
+      # The headless preview command speaks to Chrome over a WebSocket, which Node has from 22.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Gate
         run: scripts/gate.sh
 

@@ -53,6 +53,9 @@ flowchart LR
 - An XCUITest presses the real buttons in the Simulator and checks the clock
   stops in the background.
 - The minified Android release build passes the same device check as debug.
+- One command drives the preview with no window: it taps by key, prints the
+  screen as text and saves a picture of each skin, so an agent can check its
+  work without an emulator.
 - Not yet: a physical device on either platform, the store signing keys, a
   signed iOS archive.
 

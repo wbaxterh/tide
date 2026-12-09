@@ -97,9 +97,40 @@ python3 -m http.server --directory out 8791
 
 ## Drive it from a script or an agent
 
+One command taps nodes by key, prints the screen as text and saves a picture
+of each skin, with no window and no emulator. It takes about three seconds.
+
+```bash
+node scripts/preview-drive.mjs --tap level-Hard,cell-0,digit-7 --shots out
+```
+
+```
+Column
+  Text "Sudoku"
+  Row
+    Button #level-Easy "Easy"
+    Button #level-Medium "Medium"
+    Button #level-Hard "Hard"
+  Row
+    Text #status "52 to go"
+    Text #clock "0:00"
+  ...
+saved out/ios.png
+saved out/android.png
+```
+
+It builds the preview first, or takes one already built with `--site`, and
+`--theme dark` starts dark. The run fails if a key is not on screen or the
+core refuses an event. The clock is stopped, so the same taps give the same
+screen every time; an app's timers are therefore not exercised this way. It
+needs Chrome and Node 22.
+
+The same things can be done by hand in the page:
+
 | Do | How |
 |---|---|
 | Tap keys after loading | `?tap=level-Hard,cell-1` in the address |
+| Stop the clock | `?still` |
 | Start dark | `?theme=dark` |
 | One skin, unframed, at a device width | `?bare=android&width=411.43` |
 | Tap from the console | `tide.tap("digit-7")` |
@@ -112,3 +143,7 @@ python3 -m http.server --directory out 8791
 taps, calls and streams, then requires the tree this renderer built from
 patches to equal the core's own screen. That is the same contract the native
 renderers rely on.
+
+`scripts/preview-drive-check.sh` also runs in the gate. It runs the command
+above and requires the text to show the three taps, both pictures to be the
+size of a phone, and a tap on a missing key to fail.
