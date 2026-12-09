@@ -28,6 +28,13 @@ JDK 17), then `scripts/android-check.py` against a running emulator, and
 `scripts/android-audit.sh` for anything a screen reader would notice. CI does
 all three on every push. For anything visual, also look at a screenshot.
 
+After changing how a renderer draws or announces any component, also run the
+gallery on a device: `scripts/android-build.sh debug gallery`, then
+`scripts/android-gallery-check.py` and `scripts/android-audit.sh gallery`. On
+iOS, `scripts/ios-build.sh gallery` and `scripts/ios-touch.sh gallery`. Sudoku
+uses few components, so its checks say nothing about a field or a toggle.
+Build Sudoku again afterwards: the gallery takes its place in the app.
+
 To see a screen without an emulator, run `node scripts/preview-drive.mjs
 --tap key,key --shots out`. It prints the screen as text and saves a picture
 of the iOS skin and the Android skin. Look at the pictures.
@@ -47,6 +54,7 @@ Report what the gate printed. A step that did not run has not passed.
 | `testing.mbt` | `outline`, `find`, `tap`, `type_text`, `switch` |
 | `examples/todo` | a full app and its tests |
 | `examples/sudoku` | the app that ships; `rules/` is the proved package |
+| `examples/gallery` | every component in every state on one screen; each renderer draws it on a device and a check reads it back |
 | `examples/probe` | an app that does what each message tells it, so a model trace can steer the runtime |
 | `spec/protocol.qnt` | Quint model of the bridge: taps, patches, calls, answers and streams |
 | `spec/features.json` | the functional spec: every feature, its state and its issue |

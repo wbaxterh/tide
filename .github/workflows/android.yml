@@ -69,3 +69,7 @@ jobs:
             scripts/fidelity-check.sh
             scripts/android-audit.sh
             python3 scripts/android-check.py android/app/build/outputs/apk/release/app-release.apk
+            # The same shell with the gallery of every component as its core.
+            ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_NDK_LATEST_HOME}" scripts/android-build.sh debug gallery
+            python3 scripts/android-gallery-check.py
+            scripts/android-audit.sh gallery

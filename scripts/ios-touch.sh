@@ -1,15 +1,24 @@
 #!/usr/bin/env bash
-# Runs the XCUITest suite in the iOS Simulator: real presses on real buttons,
-# found by their screen reader labels, the clock stopping in the background, and
-# Apple's accessibility audit over three states of the game.
-# Run scripts/ios-build.sh first. Usage: scripts/ios-touch.sh
+# Runs an XCUITest suite in the iOS Simulator. For Sudoku: real presses on real
+# buttons, found by their screen reader labels, the clock stopping in the
+# background, and Apple's accessibility audit over three states of the game.
+# For the gallery: every component read off the Simulator, and the audit over it.
+# Run scripts/ios-build.sh with the same name first.
+# Usage: scripts/ios-touch.sh [sudoku|gallery]
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+case "${1:-sudoku}" in
+  sudoku) suite=SudokuUITests ;;
+  gallery) suite=GalleryUITests ;;
+  *) echo "usage: scripts/ios-touch.sh [sudoku|gallery]" >&2; exit 2 ;;
+esac
+
 device="$(xcrun simctl list devices available | grep -E "^ +iPhone [0-9]+ \(" | tail -1 | grep -oE "[0-9A-F-]{36}")"
 xcodebuild test -project ios/Sudoku.xcodeproj -scheme Sudoku \
-  -destination "id=$device" -derivedDataPath ios/build > ios/test.log 2>&1
+  -destination "id=$device" -derivedDataPath ios/build \
+  "-only-testing:SudokuUITests/$suite" > ios/test.log 2>&1
 passed=$?
-grep -E "error:|Test Case|XCTAssert|TideAudit|TEST (SUCCEEDED|FAILED)|Executed" ios/test.log | sort -u | head -80
+grep -E "error:|Test Case|XCTAssert|TideAudit|TideGallery|TEST (SUCCEEDED|FAILED)|Executed" ios/test.log | sort -u | head -80
 [ "$passed" -eq 0 ] || { tail -30 ios/test.log; exit 1; }
-echo "ios touch check passed"
+echo "ios touch check passed: $suite"

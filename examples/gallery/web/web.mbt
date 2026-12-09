@@ -1,0 +1,18 @@
+///|
+/// The one running gallery, for a browser host. The same two functions the
+/// native library exports, with strings in place of bytes.
+let runtime : @tide.Runtime[@gallery.Model, @gallery.Msg] = @tide.Runtime::start(
+  @gallery.app,
+)
+
+///|
+#export_name("first_frame")
+pub fn first_frame() -> String {
+  runtime.first_frame()
+}
+
+///|
+#export_name("handle")
+pub fn handle(request : String) -> String {
+  runtime.handle(request)
+}

@@ -260,9 +260,11 @@ function render(node, path, screen, cell = false) {
       return box;
     }
     case "Image": {
-      const image = el("img", "t-image");
-      image.src = node.props.url ?? "";
-      image.alt = node.props.label ?? "";
+      // No image loader yet, here or on the phones: every renderer shows the description.
+      const image = el("div", "t-image t-text");
+      image.setAttribute("role", "img");
+      image.setAttribute("aria-label", node.props.label ?? "");
+      image.textContent = node.props.label ?? "";
       return image;
     }
     case "Spacer":

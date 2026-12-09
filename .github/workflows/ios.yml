@@ -37,6 +37,12 @@ jobs:
       - name: Measure the preview's iOS skin against the Simulator
         run: scripts/ios-fidelity.sh ios/build/check/ios-layout.json 2
 
+      - name: Build the gallery of every component into the same shell
+        run: scripts/ios-build.sh gallery
+
+      - name: Read every component off the Simulator
+        run: scripts/ios-touch.sh gallery
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

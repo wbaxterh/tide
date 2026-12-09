@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Builds the Sudoku iOS app for the Simulator: MoonBit core to C, then the C and
 # the SwiftUI shell with Xcode. Needs macOS with Xcode, moon and xcodegen.
+# Usage: scripts/ios-build.sh [sudoku|gallery]
+# `gallery` puts the gallery of every component in the same shell, for scripts/ios-touch.sh gallery.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 moon_home="${MOON_HOME:-$HOME/.moon}"
 runtime="$moon_home/lib/runtime"
-generated=_build/native/release/build/examples/sudoku/native/native.c
+app="${1:-sudoku}"
+generated="_build/native/release/build/examples/$app/native/native.c"
 
 moon build --target native --release
 

@@ -256,9 +256,17 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
         "TextField" -> OutlinedTextField(
             value = node.text("value"),
             onValueChange = { screen.send(path, "Input", text = it) },
-            modifier = modifier.spoken(node),
+            modifier = modifier,
             enabled = !node.flag("disabled"),
-            placeholder = { Text(node.text("placeholder")) },
+            // A field's words name it the way a hint does: they are said for the empty field,
+            // and never in place of what has been typed, as a description of the field would be.
+            placeholder = {
+                val words = node.text("label")
+                Text(
+                    node.text("placeholder"),
+                    if (words.isEmpty()) Modifier else Modifier.semantics { contentDescription = words },
+                )
+            },
             singleLine = true,
         )
 

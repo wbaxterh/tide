@@ -2,8 +2,8 @@
 // screen as text, and saves a picture of each skin. An agent can check its work
 // with this and no emulator. The clock is stopped, so every run gives the same screen.
 // Usage: node scripts/preview-drive.mjs [--tap key,key,...] [--shots directory]
-//          [--theme dark] [--site directory]
-// Without --site the preview is built first. Needs Chrome: set CHROME to its path
+//          [--theme dark] [--app gallery] [--site directory]
+// Without --site the preview is built first, from examples/sudoku or the example --app names. Needs Chrome: set CHROME to its path
 // if it is not on PATH as google-chrome, chromium or chrome.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -13,11 +13,11 @@ import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const options = { tap: "", shots: "", theme: "light", site: "" };
+const options = { tap: "", shots: "", theme: "light", site: "", app: "sudoku" };
 for (let i = 2; i < process.argv.length; i += 2) {
   const name = process.argv[i].replace(/^--/, "");
   if (!(name in options) || process.argv[i + 1] === undefined) {
-    console.error(`usage: node scripts/preview-drive.mjs [--tap key,key] [--shots directory] [--theme dark] [--site directory]`);
+    console.error(`usage: node scripts/preview-drive.mjs [--tap key,key] [--shots directory] [--theme dark] [--app gallery] [--site directory]`);
     process.exit(2);
   }
   options[name] = process.argv[i + 1];
@@ -49,7 +49,7 @@ const fail = async (message) => {
 let site = options.site && resolve(options.site);
 if (!site) {
   site = join(work, "site");
-  execFileSync(join(root, "scripts/preview-build.sh"), [site], { stdio: ["ignore", "ignore", "inherit"] });
+  execFileSync(join(root, "scripts/preview-build.sh"), [site, options.app], { stdio: ["ignore", "ignore", "inherit"] });
 }
 
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".woff2": "font/woff2" };

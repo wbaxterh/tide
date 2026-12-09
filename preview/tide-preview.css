@@ -195,6 +195,11 @@ figcaption { color: var(--dim); font-size: 12px; letter-spacing: 0.08em; text-tr
 .t-cell.tone-danger { background: var(--danger-bg); color: var(--danger-text); }
 .t-cell.shade-fill { background: var(--fill); }
 
+/* A button outside a grid takes a shade too, unless its tone already colors it. The gallery showed these missing. */
+.t-button.shade-tint:not(.tone-accent):not(.tone-danger) { background: var(--tint); }
+.t-button.shade-mid:not(.tone-accent):not(.tone-danger) { background: var(--mid); }
+.t-button.shade-fill:not(.tone-accent):not(.tone-danger) { background: var(--fill); }
+
 .t-field {
   min-height: var(--control-height);
   padding: 0 12px;
@@ -215,6 +220,11 @@ figcaption { color: var(--dim); font-size: 12px; letter-spacing: 0.08em; text-tr
 .android .t-switch::after { left: 6px; top: 6px; width: 16px; height: 16px; background: #79747e; }
 .android input:checked + .t-switch { border-color: var(--accent); background: var(--accent); }
 .android input:checked + .t-switch::after { left: 22px; top: 2px; width: 24px; height: 24px; background: var(--on-accent); }
+
+/* A disabled toggle is dimmed: the switch alone on Android, the whole control on iOS. */
+.android .t-toggle input:disabled + .t-switch { opacity: 0.38; }
+.ios .t-toggle:has(input:disabled) { opacity: 0.4; }
+.t-toggle:has(input:disabled) { cursor: default; }
 
 .ios .t-switch { width: 51px; height: 31px; border-radius: 16px; background: rgba(120, 120, 128, 0.16); }
 .ios .t-switch::after { left: 2px; top: 2px; width: 27px; height: 27px; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15); }
