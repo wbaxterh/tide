@@ -298,11 +298,11 @@ struct TideNodeView: View {
         return Button(action: { screen.send(path, "Tap") }) {
             Text(node.text("text"))
                 // In a grid the text is sized to its cell. Elsewhere it follows Dynamic Type, and
-                // wraps at a large setting before it is cut off.
+                // wraps onto as many lines as it needs: with a limit, the largest sizes cut it off.
                 .font(cell == nil
                     ? .body.weight(tone == "strong" ? .bold : .regular)
                     : .system(size: size, weight: tone == "strong" ? .bold : .regular))
-                .lineLimit(cell == nil ? 2 : 1)
+                .lineLimit(cell == nil ? nil : 1)
                 .multilineTextAlignment(.center)
                 .foregroundColor(foreground)
                 .frame(maxWidth: .infinity, minHeight: cell == nil ? 38 : 0, maxHeight: cell == nil ? nil : .infinity)
