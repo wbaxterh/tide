@@ -20,8 +20,9 @@ struct TidePalette {
                 accent: Color(hex: 0x5B4BDB), onAccent: .white, control: Color(hex: 0x787880, opacity: 0.12),
                 tint: Color(hex: 0xEEECFB), mid: Color(hex: 0xD3CCFF), fill: Color(hex: 0xB4A7FF),
                 rule: .black, hairline: Color(hex: 0xC6C6C8),
-                dangerBackground: Color(hex: 0xFF3B30, opacity: 0.16), danger: Color(hex: 0xD70015),
-                dangerText: Color(hex: 0xFF3B30))
+                // Both reds are darker than the system's, which are under 4.5 to 1 as text.
+                dangerBackground: Color(hex: 0xFF3B30, opacity: 0.16), danger: Color(hex: 0xB3000F),
+                dangerText: Color(hex: 0xD70015))
     }
 }
 
@@ -287,8 +288,13 @@ struct TideNodeView: View {
         }
         if tone != "accent" && tone != "danger" {
             switch shade {
-            case "fill": background = palette.fill
-            case "mid": background = palette.mid
+            // The accent is too close to the two deeper shades to be read on them.
+            case "fill":
+                background = palette.fill
+                foreground = palette.label
+            case "mid":
+                background = palette.mid
+                foreground = palette.label
             case "tint": background = palette.tint
             default: break
             }

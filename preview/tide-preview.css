@@ -102,7 +102,7 @@ figcaption { color: var(--dim); font-size: 12px; letter-spacing: 0.08em; text-tr
   --accent: #5b4bdb; --on-accent: #ffffff;
   --control: rgba(120, 120, 128, 0.12); --tint: #eeecfb; --mid: #d3ccff; --fill: #b4a7ff;
   --rule: #000000; --hairline: #c6c6c8;
-  --danger-bg: rgba(255, 59, 48, 0.16); --danger: #d70015; --danger-text: #ff3b30;
+  --danger-bg: rgba(255, 59, 48, 0.16); --danger: #b3000f; --danger-text: #d70015;
   --radius: 10px; --control-height: 38px; --body: 17px; --button: 17px; --title: 34px;
 }
 .dark .phone.ios {
@@ -168,6 +168,9 @@ figcaption { color: var(--dim); font-size: 12px; letter-spacing: 0.08em; text-tr
 .t-button.tone-danger { background: var(--danger-bg); color: var(--danger); }
 .t-button.tone-accent { background: var(--accent); color: var(--on-accent); }
 .ios .t-button:not(.tone-accent):not(.tone-danger):not(.tone-strong):not(.tone-muted) { color: var(--accent); }
+/* The accent is too close to the two deeper shades to be read on them. */
+.ios .t-button.shade-mid:not(.tone-accent):not(.tone-danger):not(.tone-strong):not(.tone-muted),
+.ios .t-button.shade-fill:not(.tone-accent):not(.tone-danger):not(.tone-strong):not(.tone-muted) { color: var(--label); }
 
 /* A button inside a square grid sizes its text to its cell. */
 .t-grid.square { container-type: inline-size; }
