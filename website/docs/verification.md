@@ -119,7 +119,9 @@ failure flag and the core did not.
 
 Each platform's own audit runs over the Sudoku screen in three states: the
 first screen, a game in play with a selected square, a clash and notes, and
-the same in dark mode.
+the same in dark mode. It also runs over [the gallery](#the-gallery), at
+rest, in use and in dark mode, so every component is audited and not only
+the ones Sudoku draws.
 
 | Platform | Audit | Run by |
 |---|---|---|
@@ -157,6 +159,48 @@ so on iOS the core test is the only check that one arrives.
 
 An audit is not a person using a screen reader. Nobody has yet played a game
 with TalkBack or VoiceOver on.
+
+## The gallery
+
+Sudoku draws text, buttons and grids. A check that passes on Sudoku says
+nothing about a text field or a toggle. `examples/gallery` is one screen
+with every component in every state it can be in, and both hosts can be
+built with it as their core. Then each platform reads it back.
+
+| What is read off the device | Android emulator | iOS Simulator |
+|---|---|---|
+| Seven texts are shown, and `3/9` is said as "3 of 9" | yes | yes |
+| A tap is counted; a button is disabled until there is something to clear | yes | yes |
+| The selected one of two buttons moves | yes | yes |
+| A button with spoken words says them, and still works | yes | yes |
+| Typing reaches the core, with the field in view above the keyboard | yes | yes |
+| A disabled field is reported as disabled | yes | yes |
+| A toggle switches; a disabled one is reported as disabled | yes | yes |
+| An image is described | yes | yes |
+| A grid of four is two by two, and a cell works | yes | yes |
+| A named action is performed and reaches the core | yes | no: XCUITest cannot perform one |
+| The platform's accessibility audit, at rest, in use and in dark mode | 0 findings | 0 findings |
+
+`scripts/android-gallery-check.py`, `scripts/android-audit.sh gallery` and
+`scripts/ios-touch.sh gallery` run these in CI on every push. This is
+**tested**, on an emulator and a Simulator, on one screen size each.
+
+Its first runs found what Sudoku could not show:
+
+- On Android the keyboard pushed the window off the top of the screen and
+  the field being typed in was not drawn.
+- On Android a field's spoken words were its content description, which a
+  screen reader may say in place of what was typed.
+- On iOS four colours were under the contrast Apple's audit asks for: the
+  accent on the two deeper shades, a danger button's label, and danger text.
+- The preview drew no shade on a button outside a grid, did not dim a
+  disabled toggle, and showed a broken picture for an image.
+
+What the gallery does not show: a list, which on Android cannot yet sit
+inside the scrolling screen; where a centered or end-aligned text lands;
+and a heading on iOS, which XCUITest cannot ask about. On Android a field's
+words ride on its hint, so a field that holds a value has no name for a
+screen reader. Tide has no visible field label yet.
 
 ## What is not verified
 

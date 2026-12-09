@@ -53,6 +53,9 @@ flowchart LR
 - An XCUITest presses the real buttons in the Simulator and checks the clock
   stops in the background.
 - The minified Android release build passes the same device check as debug.
+- A gallery of every component in every state runs on the Android emulator
+  and in the iOS Simulator, and CI reads each component back off both and
+  runs each platform's accessibility audit over it.
 - One command drives the preview with no window: it taps by key, prints the
   screen as text and saves a picture of each skin, so an agent can check its
   work without an emulator.

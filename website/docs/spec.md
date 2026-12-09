@@ -11,7 +11,7 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**125 features:** 16 done, 9 working on Android only,
+**125 features:** 17 done, 8 working on Android only,
 6 in the core only, 94 open.
 
 ## States
@@ -27,7 +27,7 @@ React Native's side.
 
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
-| 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 17 |
+| 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 16 |
 | 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 61 | 59 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
@@ -53,7 +53,7 @@ What an app can put on screen. Each is drawn with the platform's own control.
 | C-02 | Text | Text | Sizes, weights, alignment, line limits, truncation, selectable text and inline spans of mixed style. | 0.1 P0 | Android | [#2](https://github.com/wbaxterh/tide/issues/2) |
 | C-03 | Button | Pressable, Button | Tap, disabled state, icon plus label, pressed feedback. | 0.1 P0 | Android | [#3](https://github.com/wbaxterh/tide/issues/3) |
 | C-04 | Text field | TextInput | Keyboard types, secure entry, multiline, focus, submit action, max length, autofill hints. | 0.2 P1 | core only | [#4](https://github.com/wbaxterh/tide/issues/4) |
-| C-05 | Toggle | Switch | On and off with a label, disabled state. | 0.1 P0 | Android | [#5](https://github.com/wbaxterh/tide/issues/5) |
+| C-05 | Toggle | Switch | On and off with a label, disabled state. | 0.1 P0 | done | [#5](https://github.com/wbaxterh/tide/issues/5) |
 | C-06 | Image | Image, expo-image | Bundled and network images, caching, placeholder, fit modes, accessibility label. | 0.2 P1 | core only | [#6](https://github.com/wbaxterh/tide/issues/6) |
 | C-07 | Scroll view | ScrollView, RefreshControl | Vertical and horizontal scrolling, pull to refresh, scroll to a child. | 0.2 P1 | core only | [#7](https://github.com/wbaxterh/tide/issues/7) |
 | C-08 | Virtualized list | FlatList, SectionList | 10,000 rows scroll at the display's frame rate; sections, sticky headers, end-reached event. | 0.2 P1 | core only | [#8](https://github.com/wbaxterh/tide/issues/8) |

@@ -99,7 +99,7 @@
       "done_when": "On and off with a label, disabled state.",
       "release": "0.1",
       "priority": "P0",
-      "state": "android",
+      "state": "done",
       "issue": 5
     },
     {
