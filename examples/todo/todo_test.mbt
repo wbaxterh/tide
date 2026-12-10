@@ -7,10 +7,10 @@ test "empty screen" {
       #|Column spacing=12
       #|  Text #count "0 left"
       #|  Row spacing=8
-      #|    TextField #draft value="" placeholder="What needs doing?" on:input
-      #|    Button "Add" on:tap
-      #|  List #items
-      #|  Button "Clear done" on:tap
+      #|    TextField #draft "New item" value="" placeholder="What needs doing?" on:input
+      #|    Button #add "Add" on:tap
+      #|  List #items fill=true
+      #|  Button #clear "Clear done" on:tap
       #|
     ),
   )
@@ -30,12 +30,12 @@ test "add two items, finish one, clear it" {
       #|Column spacing=12
       #|  Text #count "1 left"
       #|  Row spacing=8
-      #|    TextField #draft value="" placeholder="What needs doing?" on:input
-      #|    Button "Add" on:tap
-      #|  List #items
+      #|    TextField #draft "New item" value="" placeholder="What needs doing?" on:input
+      #|    Button #add "Add" on:tap
+      #|  List #items fill=true
       #|    Toggle "Wax the board" on=true on:switch
       #|    Toggle "Book the lift pass" on=false on:switch
-      #|  Button "Clear done" on:tap
+      #|  Button #clear "Clear done" on:tap
       #|
     ),
   )
@@ -46,11 +46,11 @@ test "add two items, finish one, clear it" {
       #|Column spacing=12
       #|  Text #count "1 left"
       #|  Row spacing=8
-      #|    TextField #draft value="" placeholder="What needs doing?" on:input
-      #|    Button "Add" on:tap
-      #|  List #items
+      #|    TextField #draft "New item" value="" placeholder="What needs doing?" on:input
+      #|    Button #add "Add" on:tap
+      #|  List #items fill=true
       #|    Toggle "Book the lift pass" on=false on:switch
-      #|  Button "Clear done" on:tap
+      #|  Button #clear "Clear done" on:tap
       #|
     ),
   )

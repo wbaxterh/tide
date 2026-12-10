@@ -73,3 +73,6 @@ jobs:
             ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_NDK_LATEST_HOME}" scripts/android-build.sh debug gallery
             python3 scripts/android-gallery-check.py
             scripts/android-audit.sh gallery
+            # And with the to-do list, whose list fills: the screen is fixed and the list scrolls.
+            ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_NDK_LATEST_HOME}" scripts/android-build.sh debug todo
+            python3 scripts/android-todo-check.py

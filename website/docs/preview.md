@@ -125,6 +125,9 @@ core refuses an event. The clock is stopped, so the same taps give the same
 screen every time; an app's timers are therefore not exercised this way. It
 needs Chrome and Node 22.
 
+`key=text` in the list of taps types into a field, so a form can be driven
+too: `--app todo --tap draft=Milk,add`.
+
 The same things can be done by hand in the page:
 
 | Do | How |
@@ -134,6 +137,7 @@ The same things can be done by hand in the page:
 | Start dark | `?theme=dark` |
 | One skin, unframed, at a device width | `?bare=android&width=411.43` |
 | Tap from the console | `tide.tap("digit-7")` |
+| Type from the console | `tide.type("draft", "Milk")` |
 | Read the screen as text | `tide.outline()` |
 | See every message and reply | `tide.log` |
 

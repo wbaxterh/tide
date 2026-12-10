@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Builds the Sudoku Android app: MoonBit core to C, C to a shared library
 # per ABI with the NDK, then the Kotlin shell with Gradle.
-# Usage: scripts/android-build.sh [debug|release] [sudoku|gallery]
+# Usage: scripts/android-build.sh [debug|release] [sudoku|gallery|todo]
 # The second argument puts another example's core in the same shell: the gallery
-# of every component, which scripts/android-gallery-check.py reads off a device.
+# of every component, which scripts/android-gallery-check.py reads off a device,
+# or the to-do list, whose list fills, which scripts/android-todo-check.py reads.
 # A release build is minified and makes an APK and a store bundle. It is signed
 # with the upload key named by TIDE_KEYSTORE, TIDE_KEYSTORE_PASSWORD and
 # TIDE_KEY_ALIAS, or with the debug key when those are not set.

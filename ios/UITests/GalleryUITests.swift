@@ -52,7 +52,7 @@ final class GalleryUITests: XCTestCase {
 
         // Field: typing reaches the core as the new value. A disabled field takes none.
         let name = app.textFields["Name"]
-        XCTAssertTrue(name.exists, "the field is known by its spoken words")
+        XCTAssertTrue(name.exists, "the field is known by its label")
         name.tap()
         name.typeText("Wes")
         shown(app, "Hello, Wes", "what is typed reaches the core")
@@ -89,6 +89,14 @@ final class GalleryUITests: XCTestCase {
         app.buttons["Cell 3"].tap()
         shown(app, "Tapped 2 times", "a cell in the grid counts")
         print("TideGallery: a grid of four is two by two, and a cell counts")
+
+        // List, as it is by default: its rows one under the other, moving with the screen.
+        let rows = (1...3).map { app.staticTexts["Row \($0)"] }
+        for row in rows { XCTAssertTrue(row.exists, "the list's rows are on the screen") }
+        XCTAssertLessThanOrEqual(rows[0].frame.maxY, rows[1].frame.minY + 0.5, "row 2 is under row 1")
+        XCTAssertLessThanOrEqual(rows[1].frame.maxY, rows[2].frame.minY + 0.5, "row 3 is under row 2")
+        XCTAssertGreaterThan(rows[0].frame.minY, cells[3].maxY - 0.5, "the list is under the grid")
+        print("TideGallery: a list of three rows is one under the other, at the end of the scrolling screen")
     }
 
     func testEveryComponentPassesTheAccessibilityAudit() throws {

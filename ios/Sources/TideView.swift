@@ -83,6 +83,15 @@ private struct Reported: ViewModifier {
 
 /// A screen reader says a node's `label` when it has one, and its text otherwise. It is told
 /// apart from that when a button is the selected one of several, or a text is a heading.
+/// Gives a view a name for a screen reader, when there is one to give.
+private struct Named: ViewModifier {
+    let name: String
+
+    func body(content: Content) -> some View {
+        if name.isEmpty { content } else { content.accessibilityLabel(name) }
+    }
+}
+
 private struct Spoken: ViewModifier {
     let node: TideNode
     /// Called with the name of an action chosen from VoiceOver's rotor.
@@ -207,7 +216,13 @@ struct TideNodeView: View {
         case "Row":
             HStack(alignment: .center, spacing: max(CGFloat(node.number("spacing")), 2)) { children() }
         case "List":
-            ScrollView { VStack(alignment: .leading, spacing: 0) { children() } }
+            // A list scrolls only when it fills: then the screen is fixed and has a height to
+            // give it. Otherwise it is as tall as its children and the screen scrolls.
+            if path.count == 1 && node.fillsScreen {
+                ScrollView { VStack(alignment: .leading, spacing: 0) { children() } }
+            } else {
+                VStack(alignment: .leading, spacing: 0) { children() }
+            }
         case "Grid":
             TideGridView(node: node, path: path, screen: screen, ruled: ruled)
         case "Text":
@@ -215,13 +230,21 @@ struct TideNodeView: View {
         case "Button":
             if ruled { flatCell } else { button }
         case "TextField":
-            TextField(node.text("placeholder"), text: Binding(
-                get: { node.text("value") },
-                set: { screen.send(path, "Input", text: $0) }))
-                .padding(.horizontal, 12)
-                .frame(minHeight: 38)
-                .background(RoundedRectangle(cornerRadius: 10).fill(palette.control))
-                .modifier(Spoken(node: node))
+            let name = node.text("text")
+            VStack(alignment: .leading, spacing: 4) {
+                // The label is the field's name. The field says it, so the text is for the eye only.
+                if !name.isEmpty {
+                    Text(name).font(.caption).foregroundStyle(palette.muted).accessibilityHidden(true)
+                }
+                TextField(node.text("placeholder"), text: Binding(
+                    get: { node.text("value") },
+                    set: { screen.send(path, "Input", text: $0) }))
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 38)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(palette.control))
+                    .modifier(Named(name: name))
+                    .modifier(Spoken(node: node))
+            }
         case "Toggle":
             VStack(spacing: 4) {
                 // The switch says the label, so the text above it is for the eye only.

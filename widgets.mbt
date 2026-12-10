@@ -29,9 +29,29 @@ pub fn[Msg] row(
 }
 
 ///|
-/// A vertically scrolling container.
-pub fn[Msg] list(children : Array[Node[Msg]], key? : String) -> Node[Msg] {
-  { kind: List, key, props: [], handlers: [], children, }
+/// A run of children, one under the other, that may be longer than the
+/// phone is tall. Who scrolls is the app's choice, and there are two.
+///
+/// By default the screen scrolls. The list is as tall as its children and
+/// moves with everything above and below it.
+///
+/// With `fill`, the list is the part that scrolls. The screen stays where
+/// it is, the list takes the height the rest of the screen leaves, and what
+/// is above and below it stays in view: a title, a field to add a row, a
+/// button. This is a list with `flex: 1` in React Native. It holds for a
+/// list that is a child of the screen's root column. Anywhere deeper, a
+/// renderer has no height to give it, and it is drawn as the default.
+pub fn[Msg] list(
+  children : Array[Node[Msg]],
+  fill~ : Bool = false,
+  key? : String,
+) -> Node[Msg] {
+  let props : Array[(String, Prop)] = if fill {
+    [("fill", Flag(true))]
+  } else {
+    []
+  }
+  { kind: List, key, props, handlers: [], children, }
 }
 
 ///|
@@ -139,18 +159,24 @@ fn with_tone(
 }
 
 ///|
-/// `spoken` names the field for a screen reader. Give it whenever the
-/// placeholder is not a name, since the placeholder goes away once there
-/// is a value.
+/// `label` is the field's name. It is drawn with the field and stays there
+/// once something is typed, and a screen reader says it, so give every
+/// field one. A placeholder is not a name: it goes away when there is a
+/// value. `spoken` replaces the label for a screen reader, and names a
+/// field that has no label.
 pub fn[Msg] text_field(
   value : String,
   on_input~ : (String) -> Msg,
+  label~ : String = "",
   placeholder~ : String = "",
   disabled~ : Bool = false,
   spoken? : String,
   key? : String,
 ) -> Node[Msg] {
   let props = [("value", Str(value)), ("placeholder", Str(placeholder))]
+  if label != "" {
+    props.push(("text", Str(label)))
+  }
   if spoken is Some(words) {
     props.push(("label", Str(words)))
   }

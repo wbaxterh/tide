@@ -43,6 +43,12 @@ jobs:
       - name: Read every component off the Simulator
         run: scripts/ios-touch.sh gallery
 
+      - name: Build the to-do list, whose list fills, into the same shell
+        run: scripts/ios-build.sh todo
+
+      - name: Scroll the list with the rest of the screen staying put
+        run: scripts/ios-touch.sh todo
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

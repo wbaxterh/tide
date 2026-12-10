@@ -86,8 +86,8 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
     @tide.text_field(
       model.name,
       on_input=fn(name) { Named(name) },
+      label="Name",
       placeholder="Your name",
-      spoken="Name",
       key="name",
     ),
     @tide.text(
@@ -101,6 +101,7 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
     @tide.text_field(
       "Set by the app",
       on_input=fn(name) { Named(name) },
+      label="Status",
       disabled=true,
       spoken="A field that is off",
       key="name-off",
@@ -139,6 +140,11 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
       columns=2,
       spacing=8,
       key="grid",
+    ),
+    // A list as it is by default: as tall as its rows, moving with the screen.
+    @tide.list(
+      Array::makei(3, fn(i) { @tide.text("Row \{i + 1}", key="row-\{i + 1}") }),
+      key="rows",
     ),
   ])
 }

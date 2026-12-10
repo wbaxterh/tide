@@ -21,7 +21,7 @@ The work list behind this page, one issue per feature, is the
 
 | Area | React Native items | Both | Android only | Core only | Not yet |
 |---|---|---|---|---|---|
-| Components | 14 | 8 | 0 | 2 | 4 |
+| Components | 14 | 8 | 2 | 0 | 4 |
 | Layout and style | 6 | 4 | 0 | 0 | 2 |
 | Interaction | 6 | 3 | 0 | 0 | 3 |
 | Platform APIs | 14 | 3 | 0 | 0 | 11 |
@@ -29,9 +29,9 @@ The work list behind this page, one issue per feature, is the
 
 Sudoku uses text, buttons and grids only. The rest were seen through the
 [gallery](./verification#the-gallery), an example that shows every component
-in every state and is read back off both devices in CI. A list is not in the
-gallery yet, so nobody has seen one work. `image` shows its label only: there
-is no loader.
+in every state and is read back off both devices in CI. A list that fills
+was seen through the to-do example, on the Android emulator so far. `image`
+shows its label only: there is no loader.
 
 ## Components
 
@@ -41,8 +41,8 @@ is no loader.
 | `Text` | `text` | both |
 | `Image` | `image` | both, as its label only |
 | `TextInput` | `text_field` | both |
-| `ScrollView` | `list` | core only |
-| `FlatList`, `SectionList` | `list`, without recycling | core only |
+| `ScrollView` | the screen scrolls; `list(fill=true)` scrolls in its place | Android, vertical only |
+| `FlatList`, `SectionList` | `list`, without recycling | Android, every row is built |
 | `Pressable`, `Button` | `button` | both |
 | `Switch` | `toggle` | both |
 | spacing views | `spacer` | both, drawn but not measured |
@@ -52,6 +52,44 @@ is no loader.
 | `RefreshControl` | | none |
 | `SafeAreaView`, `StatusBar` | renderer handles insets | planned |
 | `KeyboardAvoidingView` | renderer handles the keyboard | both, for a field on the scrolling screen |
+
+### Who scrolls
+
+The app decides, and there are two answers. They are the two React Native
+has.
+
+By default the screen scrolls. A screen taller than the phone moves as one
+piece, and a `list` in it is as tall as its rows. This is a `ScrollView`
+around the whole screen, and it is the better default: nothing is ever cut
+off, and there is one thing to drag.
+
+```moonbit
+@tide.column([
+  @tide.text("Inbox"),
+  @tide.list(rows),
+  @tide.button("Load more", on_tap=More),
+])
+```
+
+With `fill=true` the list is the part that scrolls. The screen is fixed, the
+list takes the height the rest leaves, and what is above and below it stays
+in view. This is a `FlatList` with `flex: 1` between a fixed header and
+footer. Use it when something must stay in reach while the rows move: a
+field to add a row, a total, a send button.
+
+```moonbit
+@tide.column([
+  @tide.text("3 left"),
+  @tide.text_field(draft, on_input=Typed),
+  @tide.list(rows, fill=true),
+  @tide.button("Clear done", on_tap=Cleared),
+])
+```
+
+A list fills only as a child of the screen's root column. Deeper than that
+a renderer has no height to give it, and it is drawn as the default. A list
+never scrolls inside a scrolling screen: React Native warns against that
+nesting, and Tide cannot express it.
 
 ## Layout and style
 

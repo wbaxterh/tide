@@ -21,6 +21,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +51,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -151,6 +153,12 @@ private fun TideGrid(columns: Int, gap: Dp, square: Boolean, content: @Composabl
     }
 }
 
+/** Whether this node is a list that asks to be the part of the screen that scrolls. */
+fun TideNode.fillsScreen(): Boolean = kind == "List" && flag("fill")
+
+/** Whether the screen stays fixed because a child of its root column is such a list. */
+fun TideScreen.isFixed(): Boolean = root?.let { it.kind == "Column" && it.children.any { child -> child.fillsScreen() } } == true
+
 /**
  * Draws a Tide screen with Material 3 controls. A node's key is its resource id, so a test
  * or an audit can find on the phone the node it knows from the core.
@@ -182,7 +190,9 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
     when (node.kind) {
         "Column" -> Column(modifier, verticalArrangement = Arrangement.spacedBy(node.number("spacing").dp)) {
             node.children.forEachIndexed { index, child ->
-                Render(child, path + index, screen, Modifier.fillMaxWidth())
+                // A list that fills takes the height the rest of the root column leaves.
+                val fills = path.isEmpty() && child.fillsScreen()
+                Render(child, path + index, screen, if (fills) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth())
             }
         }
 
@@ -196,7 +206,9 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
             }
         }
 
-        "List" -> Column(modifier.verticalScroll(rememberScrollState())) {
+        // A list scrolls only when it fills: then the screen is fixed and has a height to give it.
+        // Otherwise it is as tall as its children and the screen scrolls, so it must not scroll too.
+        "List" -> Column(if (path.size == 1 && node.fillsScreen()) modifier.verticalScroll(rememberScrollState()) else modifier) {
             node.children.forEachIndexed { index, child ->
                 Render(child, path + index, screen, Modifier.fillMaxWidth())
             }
@@ -253,22 +265,27 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
             if (ruled) TideCell(node, modifier, { screen.send(path, "Act", text = it) }) { screen.send(path, "Tap") }
             else TideButton(node, modifier, { screen.send(path, "Act", text = it) }) { screen.send(path, "Tap") }
 
-        "TextField" -> OutlinedTextField(
-            value = node.text("value"),
-            onValueChange = { screen.send(path, "Input", text = it) },
-            modifier = modifier,
-            enabled = !node.flag("disabled"),
-            // A field's words name it the way a hint does: they are said for the empty field,
-            // and never in place of what has been typed, as a description of the field would be.
-            placeholder = {
-                val words = node.text("label")
-                Text(
-                    node.text("placeholder"),
-                    if (words.isEmpty()) Modifier else Modifier.semantics { contentDescription = words },
-                )
-            },
-            singleLine = true,
-        )
+        "TextField" -> {
+            val name = node.text("text")
+            val words = node.text("label")
+            // Spoken words replace what a screen reader says for the text they ride on.
+            val said = if (words.isEmpty()) Modifier else Modifier.semantics { contentDescription = words }
+            OutlinedTextField(
+                value = node.text("value"),
+                onValueChange = { screen.send(path, "Input", text = it) },
+                modifier = modifier,
+                enabled = !node.flag("disabled"),
+                // The label is the field's name: it stays, and is said, once something is typed.
+                label = if (name.isEmpty()) null else ({ Text(name, said) }),
+                // With no label, the words name the field the way a hint does: they are said for
+                // the empty field, and never in place of what has been typed, as a description
+                // of the field would be.
+                placeholder = { Text(node.text("placeholder"), if (name.isEmpty()) said else Modifier, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                singleLine = true,
+                // A field that is off keeps a name that can be read. Material dims it past reading.
+                colors = OutlinedTextFieldDefaults.colors(disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant),
+            )
+        }
 
         "Toggle" -> Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
             // The switch says the label, so the text above it is for the eye only.

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Builds the Sudoku iOS app for the Simulator: MoonBit core to C, then the C and
 # the SwiftUI shell with Xcode. Needs macOS with Xcode, moon and xcodegen.
-# Usage: scripts/ios-build.sh [sudoku|gallery]
+# Usage: scripts/ios-build.sh [sudoku|gallery|todo]
 # `gallery` puts the gallery of every component in the same shell, for scripts/ios-touch.sh gallery.
+# `todo` puts the to-do list there, whose list fills, for scripts/ios-touch.sh todo.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

@@ -59,9 +59,16 @@ private struct Root: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        // A screen taller than the phone scrolls, as it does on Android and in the preview.
-        ScrollView {
-            TideView(screen: screen).padding(12)
+        // A screen taller than the phone scrolls, as it does on Android and in the preview,
+        // unless the app gave the scrolling to a list: then the screen is fixed.
+        Group {
+            if screen.isFixed {
+                TideView(screen: screen).padding(12).frame(maxHeight: .infinity, alignment: .top)
+            } else {
+                ScrollView {
+                    TideView(screen: screen).padding(12)
+                }
+            }
         }
         .background(TidePalette.of(scheme).background.ignoresSafeArea())
     }

@@ -94,8 +94,15 @@ class MainActivity : ComponentActivity() {
                     Surface(Modifier.fillMaxSize()) {
                         // Surface stretches its one child to the screen. The box lets the app's root keep its own height.
                         // A screen taller than the phone scrolls, as it does in the preview.
-                        Box(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(12.dp)) {
-                            TideView(screen)
+                        // Unless the app gave the scrolling to a list: then the screen is fixed.
+                        if (screen.isFixed()) {
+                            Box(Modifier.safeDrawingPadding().fillMaxSize().padding(12.dp)) {
+                                TideView(screen, Modifier.fillMaxSize())
+                            }
+                        } else {
+                            Box(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(12.dp)) {
+                                TideView(screen)
+                            }
                         }
                     }
                 }

@@ -146,6 +146,13 @@ export class Screen {
     if (!path) throw new Error(`no node has key ${key}`);
     this.send(path, "Tap");
   }
+
+  /** Types this text into the field with this key, in place of what it held. */
+  type(key, text) {
+    const path = find(this.root, key);
+    if (!path) throw new Error(`no node has key ${key}`);
+    this.send(path, "Input", { text });
+  }
 }
 
 function split(name) {
@@ -170,7 +177,12 @@ export function readNode(json) {
 
 /** Draws `screen` into `container` and keeps it current. Skins are CSS: see tide-preview.css. */
 export function mount(screen, container) {
-  const draw = () => container.replaceChildren(render(screen.root, [], screen));
+  const draw = () => {
+    // The screen scrolls, unless the app gave the scrolling to a list that fills: then it is fixed.
+    const root = screen.root;
+    container.classList.toggle("fixed", root.kind === "Column" && root.children.some((child) => child.kind === "List" && child.props.fill));
+    container.replaceChildren(render(root, [], screen));
+  };
   screen.views.push(draw);
   draw();
 }
@@ -201,7 +213,8 @@ function render(node, path, screen, cell = false) {
       return box;
     }
     case "List":
-      return children(el("div", "t-list"));
+      // A list scrolls only when it fills, as a child of the root column. Otherwise the screen does.
+      return children(el("div", `t-list${path.length === 1 && node.props.fill ? " fill" : ""}`));
     case "Grid": {
       const ruled = Boolean(node.props.ruled);
       const box = children(el("div", `t-grid${node.props.square ? " square" : ""}${ruled ? " ruled" : ""}`), ruled);
@@ -241,7 +254,14 @@ function render(node, path, screen, cell = false) {
       input.disabled = Boolean(node.props.disabled);
       if (node.props.label) input.setAttribute("aria-label", node.props.label);
       input.addEventListener("input", () => screen.send(path, "Input", { text: input.value }));
-      return input;
+      if (!node.props.text) return input;
+      // The label is the field's name: drawn with it, and what a screen reader says for it.
+      const box = document.createElement("label");
+      box.className = "t-labeled";
+      const name = document.createElement("span");
+      name.textContent = node.props.text;
+      box.append(name, input);
+      return box;
     }
     case "Toggle": {
       const box = el("label", "t-toggle");

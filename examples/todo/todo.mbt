@@ -50,6 +50,8 @@ pub fn update(model : Model, msg : Msg) -> Model {
 }
 
 ///|
+/// The list fills: the count, the field and the button stay in view, and the
+/// items scroll between them.
 pub fn view(model : Model) -> @tide.Node[Msg] {
   let left = model.items.filter(fn(item) { !item.done }).length()
   @tide.column(spacing=12, [
@@ -57,11 +59,12 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
     @tide.row(spacing=8, [
       @tide.text_field(
         model.draft,
+        label="New item",
         placeholder="What needs doing?",
         on_input=fn(value) { DraftChanged(value) },
         key="draft",
       ),
-      @tide.button("Add", on_tap=Added),
+      @tide.button("Add", on_tap=Added, key="add"),
     ]),
     @tide.list(
       model.items.mapi(fn(i, item) {
@@ -69,9 +72,10 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
           Toggled(i, done)
         })
       }),
+      fill=true,
       key="items",
     ),
-    @tide.button("Clear done", on_tap=ClearedDone),
+    @tide.button("Clear done", on_tap=ClearedDone, key="clear"),
   ])
 }
 

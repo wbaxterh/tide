@@ -53,6 +53,9 @@ final class TideNode: ObservableObject, Identifiable {
     func text(_ name: String) -> String { props[name] as? String ?? "" }
     func number(_ name: String) -> Double { props[name] as? Double ?? 0 }
     func flag(_ name: String) -> Bool { props[name] as? Bool ?? false }
+
+    /// Whether this node is a list that asks to be the part of the screen that scrolls.
+    var fillsScreen: Bool { kind == "List" && flag("fill") }
 }
 
 /// The renderer's copy of the screen. It changes only by applying patches from the core.
@@ -64,6 +67,12 @@ final class TideScreen: ObservableObject {
 
     init(modules: [String: TideModule]) {
         self.modules = modules
+    }
+
+    /// Whether the screen stays fixed because a child of its root column is a list that fills.
+    var isFixed: Bool {
+        guard let root, root.kind == "Column" else { return false }
+        return root.children.contains { $0.fillsScreen }
     }
 
     func start() {

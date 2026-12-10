@@ -119,7 +119,7 @@
       "done_when": "Vertical and horizontal scrolling, pull to refresh, scroll to a child.",
       "release": "0.2",
       "priority": "P1",
-      "state": "core",
+      "state": "android",
       "issue": 7
     },
     {

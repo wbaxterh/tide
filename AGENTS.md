@@ -35,8 +35,13 @@ iOS, `scripts/ios-build.sh gallery` and `scripts/ios-touch.sh gallery`. Sudoku
 uses few components, so its checks say nothing about a field or a toggle.
 Build Sudoku again afterwards: the gallery takes its place in the app.
 
+After changing who scrolls, the screen or a list, also run the to-do list,
+whose list fills: `scripts/android-build.sh debug todo` then
+`scripts/android-todo-check.py`, and on iOS `scripts/ios-build.sh todo` then
+`scripts/ios-touch.sh todo`.
+
 To see a screen without an emulator, run `node scripts/preview-drive.mjs
---tap key,key --shots out`. It prints the screen as text and saves a picture
+--tap key,key --shots out`. `key=text` in that list types into a field. It prints the screen as text and saves a picture
 of the iOS skin and the Android skin. Look at the pictures.
 
 Report what the gate printed. A step that did not run has not passed.
@@ -52,7 +57,7 @@ Report what the gate printed. A step that did not run has not passed.
 | `bridge.mbt` | `first_frame` and `handle`: the JSON a renderer speaks |
 | `effects.mbt` | `call`, `tell`, `Effects`: how an app asks the phone for something |
 | `testing.mbt` | `outline`, `find`, `tap`, `type_text`, `switch` |
-| `examples/todo` | a full app and its tests |
+| `examples/todo` | a full app and its tests; its list fills, and a check on each device scrolls it |
 | `examples/sudoku` | the app that ships; `rules/` is the proved package |
 | `examples/gallery` | every component in every state on one screen; each renderer draws it on a device and a check reads it back |
 | `examples/probe` | an app that does what each message tells it, so a model trace can steer the runtime |

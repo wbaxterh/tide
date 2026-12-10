@@ -175,9 +175,11 @@ built with it as their core. Then each platform reads it back.
 | A button with spoken words says them, and still works | yes | yes |
 | Typing reaches the core, with the field in view above the keyboard | yes | yes |
 | A disabled field is reported as disabled | yes | yes |
+| A field keeps its label, and so its name, once it holds a value | yes | not yet run |
 | A toggle switches; a disabled one is reported as disabled | yes | yes |
 | An image is described | yes | yes |
 | A grid of four is two by two, and a cell works | yes | yes |
+| A list of three rows is one under the other, moving with the screen | yes | not yet run |
 | A named action is performed and reaches the core | yes | no: XCUITest cannot perform one |
 | The platform's accessibility audit, at rest, in use and in dark mode | 0 findings | 0 findings |
 
@@ -196,11 +198,19 @@ Its first runs found what Sudoku could not show:
 - The preview drew no shade on a button outside a grid, did not dim a
   disabled toggle, and showed a broken picture for an image.
 
-What the gallery does not show: a list, which on Android cannot yet sit
-inside the scrolling screen; where a centered or end-aligned text lands;
-and a heading on iOS, which XCUITest cannot ask about. On Android a field's
-words ride on its hint, so a field that holds a value has no name for a
-screen reader. Tide has no visible field label yet.
+- On Android a field's words rode on its hint, so a field that held a value
+  had no name for a screen reader. A field now takes a `label`, drawn with
+  it, which stays once there is a value.
+
+What the gallery does not show: where a centered or end-aligned text lands;
+and a heading on iOS, which XCUITest cannot ask about.
+
+A list that fills is not in the gallery, because it fixes the screen. The
+to-do example has one. `scripts/android-todo-check.py` adds 14 items and
+checks on the emulator that the count above the list and the button below
+it never move, that the last item is reached by scrolling the list, and
+that a switch in the scrolled list reaches the core. The same check for the
+Simulator is `scripts/ios-touch.sh todo`. It has not run yet.
 
 ## What is not verified
 

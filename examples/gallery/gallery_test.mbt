@@ -28,9 +28,9 @@ test "first screen holds every component in its resting state" {
       #|    Button #shade-mid "Mid" shade="mid" on:tap
       #|    Button #shade-fill "Fill" shade="fill" on:tap
       #|    Button #plus "+1" label="Add one" on:tap
-      #|  TextField #name value="" placeholder="Your name" label="Name" on:input
+      #|  TextField #name "Name" value="" placeholder="Your name" on:input
       #|  Text #hello "Nobody yet"
-      #|  TextField #name-off value="Set by the app" placeholder="" label="A field that is off" disabled=true
+      #|  TextField #name-off "Status" value="Set by the app" placeholder="" label="A field that is off" disabled=true
       #|  Row spacing=8
       #|    Toggle #wifi "Wi-Fi" on=false on:switch
       #|    Toggle #locked "Locked" on=true label="Locked on" disabled=true
@@ -42,6 +42,10 @@ test "first screen holds every component in its resting state" {
       #|    Button #cell-2 "Cell 2" on:tap
       #|    Button #cell-3 "Cell 3" on:tap
       #|    Button #cell-4 "Cell 4" on:tap
+      #|  List #rows
+      #|    Text #row-1 "Row 1"
+      #|    Text #row-2 "Row 2"
+      #|    Text #row-3 "Row 3"
       #|
     ),
   )
@@ -81,9 +85,9 @@ test "a tap, a choice, typing and a switch each change the screen" {
       #|    Button #shade-mid "Mid" shade="mid" on:tap
       #|    Button #shade-fill "Fill" shade="fill" on:tap
       #|    Button #plus "+1" label="Add one" on:tap
-      #|  TextField #name value="Wes" placeholder="Your name" label="Name" on:input
+      #|  TextField #name "Name" value="Wes" placeholder="Your name" on:input
       #|  Text #hello "Hello, Wes"
-      #|  TextField #name-off value="Set by the app" placeholder="" label="A field that is off" disabled=true
+      #|  TextField #name-off "Status" value="Set by the app" placeholder="" label="A field that is off" disabled=true
       #|  Row spacing=8
       #|    Toggle #wifi "Wi-Fi" on=true on:switch
       #|    Toggle #locked "Locked" on=true label="Locked on" disabled=true
@@ -95,6 +99,10 @@ test "a tap, a choice, typing and a switch each change the screen" {
       #|    Button #cell-2 "Cell 2" on:tap
       #|    Button #cell-3 "Cell 3" on:tap
       #|    Button #cell-4 "Cell 4" on:tap
+      #|  List #rows
+      #|    Text #row-1 "Row 1"
+      #|    Text #row-2 "Row 2"
+      #|    Text #row-3 "Row 3"
       #|
     ),
   )

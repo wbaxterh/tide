@@ -182,3 +182,24 @@ test "the JSON bridge carries a whole conversation" {
   )
   assert_eq(rt.model(), "Wes")
 }
+
+///|
+test "a list fills only when it is asked to" {
+  let rows : Array[@tide.Node[Unit]] = [@tide.text("One")]
+  inspect(
+    @tide.list(rows, key="plain").lower().outline(),
+    content=(
+      #|List #plain
+      #|  Text "One"
+      #|
+    ),
+  )
+  inspect(
+    @tide.list(rows, fill=true, key="filling").lower().outline(),
+    content=(
+      #|List #filling fill=true
+      #|  Text "One"
+      #|
+    ),
+  )
+}

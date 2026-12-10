@@ -3,7 +3,7 @@
 
 Build it first with `scripts/android-build.sh debug gallery`. For each
 component in examples/gallery this checks what Android shows and says, and
-that touching it reaches the core: texts and their spoken words, a button
+that touching it reaches the core: a list, texts and their spoken words, a button
 and its disabled and selected states, a field that is typed into, a toggle,
 an image's description and a grid (spec C-02, C-03, C-05, I-03, I-09, V-04).
 
@@ -83,6 +83,7 @@ class Seen:
         inside = list(self.node.iter("node"))
         self.text = next((n.get("text") for n in inside if n.get("text")), "")
         self.says = next((n.get("content-desc") for n in inside if n.get("content-desc")), "")
+        self.named = [n.get("text") for n in inside[1:] if n.get("text")]
         self.enabled = all(n.get("enabled") == "true" for n in inside if n.get("clickable") == "true")
         self.checked = any(n.get("checked") == "true" for n in inside)
         self.bounds = bounds(self.node)
@@ -146,7 +147,10 @@ def main():
     step("a button with spoken words says Add one, and still counts")
 
     # Field: typing reaches the core as the new value. A disabled field takes none.
-    expect("the name field's words", Seen("name").says, "Name")
+    # Its label is a text inside it, which is what names it for a screen reader. Material
+    # keeps the placeholder back until the field has the focus, so at rest the label is all.
+    empty = Seen("name")
+    expect("the empty name field", (empty.named, empty.says), (["Name"], ""))
     tap("name")
     adb("shell", "input", "text", "Wes")
     time.sleep(1)
@@ -163,11 +167,12 @@ def main():
         raise SystemExit("the keyboard did not go away")
     expect("the greeting after typing", Seen("hello").text, "Hello, Wes")
     typed = Seen("name")
-    expect("the field after typing", (typed.text, typed.says), ("Wes", ""))
+    # The label stays once there is a value, so a field that holds one still has a name.
+    expect("the field after typing", (typed.text, typed.named, typed.says), ("Wes", ["Name"], ""))
     off = Seen("name-off")
-    # A field's words ride on its hint, so a field that holds a value shows the value and no words.
-    expect("the disabled field", (off.text, off.says, off.enabled), ("Set by the app", "", False))
-    step("typing Wes reached the core with the field in view above the keyboard, and the disabled field is reported as disabled")
+    # Spoken words ride on the label: they are said in its place, and stay when there is a value.
+    expect("the disabled field", (off.text, off.named, off.says, off.enabled), ("Set by the app", ["Status"], "A field that is off", False))
+    step("typing Wes reached the core with the field in view above the keyboard; a filled field keeps its name, and the disabled field is reported as disabled")
 
     # Toggle: a switch reports its new value. A disabled one stays put.
     wifi = Seen("wifi")
@@ -197,6 +202,17 @@ def main():
     tap("cell-3")
     expect("the count after a tap in the grid", Seen("taps").text, "Tapped 2 times")
     step("a grid of four is two by two, and a cell counts")
+
+    # List, as it is by default: its rows one under the other, reached by scrolling the screen.
+    rows = []
+    for number in (1, 2, 3):
+        row = Seen(f"row-{number}")
+        expect(f"row {number}", row.text, f"Row {number}")
+        rows.append(row.bounds)
+    rows = [Seen(f"row-{number}").bounds for number in (1, 2, 3)]  # all three, in one position of the screen
+    if not (rows[0][3] <= rows[1][1] and rows[1][3] <= rows[2][1] and rows[0][0] == rows[2][0]):
+        raise SystemExit(f"the list's rows are not one under the other: {rows}")
+    step("a list of three rows is one under the other, at the end of the scrolling screen")
 
     print("android gallery check passed")
 

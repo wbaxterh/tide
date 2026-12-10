@@ -1,8 +1,9 @@
-// Drives the preview without a window (spec T-20): taps nodes by key, prints the
+// Drives the preview without a window (spec T-20): taps nodes by key, types into fields, prints the
 // screen as text, and saves a picture of each skin. An agent can check its work
 // with this and no emulator. The clock is stopped, so every run gives the same screen.
 // Usage: node scripts/preview-drive.mjs [--tap key,key,...] [--shots directory]
 //          [--theme dark] [--app gallery] [--site directory]
+// In --tap, key=text types the text into the field with that key: --tap draft=Milk,add
 // Without --site the preview is built first, from examples/sudoku or the example --app names. Needs Chrome: set CHROME to its path
 // if it is not on PATH as google-chrome, chromium or chrome.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
@@ -120,9 +121,11 @@ await until("the preview to load", async () => {
   return reply.result?.result?.value === true;
 });
 
-for (const key of options.tap.split(",").filter(Boolean)) {
+for (const step of options.tap.split(",").filter(Boolean)) {
+  const typed = step.indexOf("=");
+  const act = typed < 0 ? `tide.tap(${JSON.stringify(step)})` : `tide.type(${JSON.stringify(step.slice(0, typed))}, ${JSON.stringify(step.slice(typed + 1))})`;
   // A tap is answered at once. Calls it sets off are answered a moment later.
-  await page(`(async () => { tide.tap(${JSON.stringify(key)}); await new Promise((settled) => setTimeout(settled)); })()`);
+  await page(`(async () => { ${act}; await new Promise((settled) => setTimeout(settled)); })()`);
 }
 const refused = await page(`tide.log.filter((entry) => entry.reply.error).map((entry) => JSON.stringify(entry))`);
 console.log(await page(`tide.outline()`));

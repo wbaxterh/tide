@@ -15,3 +15,4 @@ ios/Sudoku.xcodeproj/
 ios/build.log
 ios/test.log
 android/build-audit.log
+android/.kotlin/
