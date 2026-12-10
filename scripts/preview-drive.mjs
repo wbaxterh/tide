@@ -39,7 +39,13 @@ const tidy = async () => {
     chrome.kill();
     await gone;
   }
-  rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  // Chrome's helpers can outlive it and still be writing. A folder left in the system's
+  // temporary directory is not a reason to fail a run whose checks have all been made.
+  try {
+    rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  } catch (error) {
+    console.error(`left ${work} behind: ${error.code}`);
+  }
 };
 const fail = async (message) => {
   console.error(message);

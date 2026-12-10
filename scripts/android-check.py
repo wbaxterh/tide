@@ -66,7 +66,8 @@ def tap(label):
             x, y = center(node)
             adb("shell", "input", "tap", str(x), str(y))
             return
-    raise SystemExit(f"nothing on screen says {label!r}")
+    shown = [node.get("text") or node.get("content-desc") for node in screen()]
+    raise SystemExit(f"nothing on screen says {label!r}. Screen shows {[text for text in shown if text]}")
 
 
 def clock():
