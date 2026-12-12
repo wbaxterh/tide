@@ -17,7 +17,8 @@ final class TodoUITests: XCTestCase {
         XCTAssertTrue(count.waitForExistence(timeout: 30), "the to-do list should be on screen")
         XCTAssertEqual(count.label, "0 left")
         let clear = app.buttons["Clear done"]
-        let countAt = count.frame
+        // Where the count starts. Its width follows its words, so its whole frame would not do.
+        let countAt = count.frame.origin
         let clearAt = clear.frame
         XCTAssertGreaterThan(clearAt.maxY, app.frame.height - 120, "with an empty list that fills, Clear done is at the foot of the screen")
         print("TideTodo: with nothing in it, the list fills the screen and Clear done sits at the foot")
@@ -30,7 +31,7 @@ final class TodoUITests: XCTestCase {
         }
         draft.typeText("\n") // return puts the keyboard away
         XCTAssertTrue(app.staticTexts["\(items) left"].waitForExistence(timeout: 5), "every item typed was added")
-        XCTAssertEqual(count.frame, countAt, "the count did not move")
+        XCTAssertEqual(count.frame.origin, countAt, "the count did not move")
         XCTAssertEqual(clear.frame, clearAt, "Clear done did not move: the screen did not grow")
         let first = app.switches["Task1"]
         let last = app.switches["Task\(items)"]
@@ -46,7 +47,7 @@ final class TodoUITests: XCTestCase {
         XCTAssertTrue(last.isHittable, "scrolling the list reaches the last item")
         XCTAssertLessThanOrEqual(last.frame.maxY, clearAt.minY + 1, "the last item is above Clear done, not under it")
         XCTAssertFalse(first.isHittable, "the first item scrolled out of view")
-        XCTAssertEqual(count.frame, countAt, "the count stayed where it was")
+        XCTAssertEqual(count.frame.origin, countAt, "the count stayed where it was")
         XCTAssertEqual(clear.frame, clearAt, "Clear done stayed where it was")
         print("TideTodo: scrolling the list reached the last item, and the count and Clear done stayed put")
 
