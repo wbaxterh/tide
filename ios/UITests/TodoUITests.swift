@@ -39,10 +39,16 @@ final class TodoUITests: XCTestCase {
         XCTAssertFalse(last.isHittable, "the last item is below what the list has room for")
         print("TideTodo: \(items) items are more than the list has room for, and Clear done is where it was")
 
-        for _ in 0..<6 where !last.isHittable {
-            first.exists && first.isHittable
-                ? first.swipeUp()
-                : app.swipeUp()
+        // Drag in the list's margin, from its foot to its head. A drag that starts on a switch
+        // is the switch's own, and the switches are in the middle, where a swipe would start.
+        let corner = app.coordinate(withNormalizedOffset: .zero)
+        let foot = corner.withOffset(CGVector(dx: 30, dy: clearAt.minY - 30))
+        let head = corner.withOffset(CGVector(dx: 30, dy: draft.frame.maxY + 30))
+        for _ in 0..<8 where !last.isHittable {
+            foot.press(forDuration: 0.05, thenDragTo: head)
+        }
+        if !last.isHittable {
+            print("TideTodo: after dragging, the first item is at \(first.frame), the last at \(last.frame), Clear done at \(clearAt)")
         }
         XCTAssertTrue(last.isHittable, "scrolling the list reaches the last item")
         XCTAssertLessThanOrEqual(last.frame.maxY, clearAt.minY + 1, "the last item is above Clear done, not under it")
