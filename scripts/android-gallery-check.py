@@ -26,13 +26,32 @@ def adb(*args):
     return result.stdout
 
 
+def stalled(nodes):
+    """Puts away a dialog saying another app is not responding, and says whether there was one.
+
+    On a slow emulator the launcher can stall after the screen is resized, and its dialog
+    covers the app. Our own app not responding is a failure, and is left on screen.
+    """
+    said = next((n.get("text") for n in nodes if (n.get("text") or "").endswith("isn't responding")), None)
+    wait = next((n for n in nodes if n.get("text") == "Wait"), None)
+    if said is None or wait is None or said.startswith("Sudoku"):
+        return False
+    left, top, right, bottom = (int(v) for v in re.findall(r"\d+", wait.get("bounds")))
+    print(f"note: {said}. Chose Wait and went on.")
+    subprocess.run(["adb", "shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2)])
+    time.sleep(2)
+    return True
+
+
 def tree():
     """The screen as uiautomator reports it: what TalkBack would be given."""
     for _ in range(5):
         dump = subprocess.run(["adb", "exec-out", "uiautomator", "dump", "/dev/tty"], capture_output=True, text=True).stdout
         start, end = dump.find("<?xml"), dump.rfind("</hierarchy>")
         if start >= 0 and end > start:
-            return ET.fromstring(dump[start:end + len("</hierarchy>")])
+            root = ET.fromstring(dump[start:end + len("</hierarchy>")])
+            if not stalled(list(root.iter("node"))):
+                return root
         time.sleep(1)
     raise SystemExit("uiautomator would not dump the screen")
 

@@ -55,6 +55,6 @@ final class TodoUITests: XCTestCase {
         clear.tap()
         XCTAssertFalse(last.waitForExistence(timeout: 2), "Clear done takes the finished item away")
         print("TideTodo: a switch in the scrolled list reached the core, and Clear done took the item away")
-        _ = try tideAudit(app, "to-do list, scrolled")
+        XCTAssertEqual(try tideAudit(app, "to-do list, scrolled"), 0, "accessibility findings, see the lines marked TideAudit")
     }
 }

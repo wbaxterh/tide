@@ -6,6 +6,8 @@ func tideAudit(_ app: XCUIApplication, _ what: String) throws -> Int {
     var found: [String] = []
     var exempt = 0
     var dimmed = 0
+    var cut = 0
+    let window = app.windows.firstMatch.frame
     // One pass for each kind of check. All of them in one pass ran out of Apple's time
     // limit on the first screen once every text had a text style to try at other sizes.
     let kinds: [(String, XCUIAccessibilityAuditType)] = [
@@ -22,6 +24,12 @@ func tideAudit(_ app: XCUIApplication, _ what: String) throws -> Int {
                 let nineAcross = label.range(of: "^(Row [1-9], column [1-9], |[1-9], -?[0-9] left$)", options: .regularExpression) != nil
                 if issue.auditType == .hitRegion && nineAcross {
                     exempt += 1
+                } else if issue.auditType == .contrast, let frame = issue.element?.frame,
+                          frame.minY < window.minY || frame.maxY > window.maxY {
+                    // The edge of the screen cuts this one off, so there is no whole label to
+                    // read a contrast from. A screen that scrolls is audited again scrolled,
+                    // where it is whole.
+                    cut += 1
                 } else if issue.auditType == .contrast && issue.element?.isEnabled == false {
                     // A disabled control is dimmed on purpose. Contrast rules do not apply to it.
                     dimmed += 1
@@ -35,7 +43,7 @@ func tideAudit(_ app: XCUIApplication, _ what: String) throws -> Int {
             throw error
         }
     }
-    print("TideAudit: \(what): \(found.count) findings, \(exempt) hit regions exempt as nine across, \(dimmed) disabled controls exempt from contrast")
+    print("TideAudit: \(what): \(found.count) findings, \(exempt) hit regions exempt as nine across, \(dimmed) disabled controls exempt from contrast, \(cut) cut off by the edge not read for contrast")
     for line in found { print("TideAudit:   \(line)") }
     return found.count
 }

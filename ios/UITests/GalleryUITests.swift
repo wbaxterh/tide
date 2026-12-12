@@ -105,6 +105,13 @@ final class GalleryUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.staticTexts["Gallery"].waitForExistence(timeout: 30), "the gallery should be on screen")
         var findings = try tideAudit(app, "gallery at rest")
+        // And scrolled to its end: what the foot of the screen cut off above is whole here.
+        app.swipeUp()
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["Row 3"].isHittable, "the end of the gallery is on screen")
+        findings += try tideAudit(app, "gallery at rest, scrolled to the end")
+        app.swipeDown()
+        app.swipeDown()
 
         // Every control in its other state: counted, the second choice, a name typed, Wi-Fi on.
         app.buttons["Count"].tap()
