@@ -3,8 +3,9 @@
 # buttons, found by their screen reader labels, the clock stopping in the
 # background, and Apple's accessibility audit over three states of the game.
 # For the gallery: every component read off the Simulator, and the audit over it.
-# Run scripts/ios-build.sh with the same name first.
 # For the to-do list: a list that fills, scrolled with the rest of the screen staying put.
+# Run scripts/ios-build.sh with the same name first. A picture of what the suite left on
+# screen is saved in ios/build/check.
 # Usage: scripts/ios-touch.sh [sudoku|gallery|todo]
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -21,6 +22,9 @@ xcodebuild test -project ios/Sudoku.xcodeproj -scheme Sudoku \
   -destination "id=$device" -derivedDataPath ios/build \
   "-only-testing:SudokuUITests/$suite" > ios/test.log 2>&1
 passed=$?
+# What the suite left on screen, pass or fail, to be looked at.
+mkdir -p ios/build/check
+xcrun simctl io "$device" screenshot "ios/build/check/ios-${1:-sudoku}-touched.png" >/dev/null 2>&1
 grep -E "error:|Test Case|XCTAssert|TideAudit|TideGallery|TideTodo|TEST (SUCCEEDED|FAILED)|Executed" ios/test.log | sort -u | head -80
 [ "$passed" -eq 0 ] || { tail -30 ios/test.log; exit 1; }
 echo "ios touch check passed: $suite"

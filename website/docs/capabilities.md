@@ -21,7 +21,7 @@ The work list behind this page, one issue per feature, is the
 
 | Area | React Native items | Both | Android only | Core only | Not yet |
 |---|---|---|---|---|---|
-| Components | 14 | 8 | 2 | 0 | 4 |
+| Components | 14 | 10 | 0 | 0 | 4 |
 | Layout and style | 6 | 4 | 0 | 0 | 2 |
 | Interaction | 6 | 3 | 0 | 0 | 3 |
 | Platform APIs | 14 | 3 | 0 | 0 | 11 |
@@ -30,7 +30,7 @@ The work list behind this page, one issue per feature, is the
 Sudoku uses text, buttons and grids only. The rest were seen through the
 [gallery](./verification#the-gallery), an example that shows every component
 in every state and is read back off both devices in CI. A list that fills
-was seen through the to-do example, on the Android emulator so far. `image`
+was seen through the to-do example, on both devices in CI. `image`
 shows its label only: there is no loader.
 
 ## Components
@@ -41,8 +41,8 @@ shows its label only: there is no loader.
 | `Text` | `text` | both |
 | `Image` | `image` | both, as its label only |
 | `TextInput` | `text_field` | both |
-| `ScrollView` | the screen scrolls; `list(fill=true)` scrolls in its place | Android, vertical only |
-| `FlatList`, `SectionList` | `list`, without recycling | Android, every row is built |
+| `ScrollView` | the screen scrolls; `list(fill=true)` scrolls in its place | both, vertical only |
+| `FlatList`, `SectionList` | `list`, without recycling | both, every row is built |
 | `Pressable`, `Button` | `button` | both |
 | `Switch` | `toggle` | both |
 | spacing views | `spacer` | both, drawn but not measured |

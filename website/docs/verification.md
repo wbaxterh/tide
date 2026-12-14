@@ -175,11 +175,11 @@ built with it as their core. Then each platform reads it back.
 | A button with spoken words says them, and still works | yes | yes |
 | Typing reaches the core, with the field in view above the keyboard | yes | yes |
 | A disabled field is reported as disabled | yes | yes |
-| A field keeps its label, and so its name, once it holds a value | yes | not yet run |
+| A field keeps its label, and so its name, once it holds a value | yes | yes |
 | A toggle switches; a disabled one is reported as disabled | yes | yes |
 | An image is described | yes | yes |
 | A grid of four is two by two, and a cell works | yes | yes |
-| A list of three rows is one under the other, moving with the screen | yes | not yet run |
+| A list of three rows is one under the other, moving with the screen | yes | yes |
 | A named action is performed and reaches the core | yes | no: XCUITest cannot perform one |
 | The platform's accessibility audit, at rest, in use and in dark mode | 0 findings | 0 findings |
 
@@ -209,8 +209,17 @@ A list that fills is not in the gallery, because it fixes the screen. The
 to-do example has one. `scripts/android-todo-check.py` adds 14 items and
 checks on the emulator that the count above the list and the button below
 it never move, that the last item is reached by scrolling the list, and
-that a switch in the scrolled list reaches the core. The same check for the
-Simulator is `scripts/ios-touch.sh todo`. It has not run yet.
+that a switch in the scrolled list reaches the core. `scripts/ios-touch.sh
+todo` does the same in the Simulator with 16 items, by dragging the list,
+and then runs Apple's audit over the scrolled screen. Both run in CI on
+every push. This is **tested**, on an emulator and a Simulator, on one
+screen size each.
+
+The to-do list's first audit on iOS found one thing the gallery could not:
+its field shares a row with a button, and its hint, "What needs doing?",
+would have been cut off at the larger text sizes. The renderer now draws
+the hint itself and shrinks it to fit, down to half size. What is typed is
+still one line that scrolls.
 
 ## What is not verified
 
