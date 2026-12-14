@@ -20,6 +20,9 @@ from sudoku_solve import solve
 PACKAGE = "com.hubersoftware.sudoku"
 APK = "android/app/build/outputs/apk/debug/app-debug.apk"
 
+# How many times another app's "isn't responding" dialog was put away.
+STALLS = [0]
+
 
 def adb(*args):
     result = subprocess.run(["adb", *args], capture_output=True, text=True)
@@ -40,6 +43,7 @@ def stalled(nodes):
         return False
     left, top, right, bottom = (int(v) for v in re.findall(r"\d+", wait.get("bounds")))
     print(f"note: {said}. Chose Wait and went on.")
+    STALLS[0] += 1
     subprocess.run(["adb", "shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2)])
     time.sleep(2)
     return True
@@ -69,6 +73,7 @@ def wait_for(wanted, seconds=30):
     while time.time() < deadline:
         seen = texts()
         if "Wait" in seen and any("responding" in text for text in seen):
+            STALLS[0] += 1
             tap("Wait")  # a freshly booted emulator sometimes stalls its own system UI
             continue
         for text in seen:
@@ -165,8 +170,18 @@ def check():
         raise SystemExit(f"an Easy game should start with 41 to go, not {easy!r}")
     step("first screen drawn from the core: " + easy)
 
-    tap("Hard")
-    wait_for(lambda text: text == "53 to go")
+    # A launcher that stalls just now can take the tap for its own dialog. Only then is Hard
+    # tapped again: a tap lost with no dialog in the way would be the app's fault, and fails.
+    for attempt in range(3):
+        before = STALLS[0]
+        tap("Hard")
+        try:
+            wait_for(lambda text: text == "53 to go", seconds=30 if attempt == 2 else 10)
+            break
+        except SystemExit:
+            if attempt == 2 or STALLS[0] == before:
+                raise
+            print("note: a stalled launcher was in the way of the tap on Hard. Tapping it again.")
     step("a tap reached the core and its patches were applied: 53 to go")
 
     # Android destroys and recreates the activity on a theme change. The game,
