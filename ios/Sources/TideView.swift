@@ -236,13 +236,28 @@ struct TideNodeView: View {
                 if !name.isEmpty {
                     Text(name).font(.caption).foregroundStyle(palette.muted).accessibilityHidden(true)
                 }
-                TextField(node.text("placeholder"), text: Binding(
+                let hint = node.text("placeholder")
+                // The field is one line. UIKit cuts a placeholder that does not fit, which at the
+                // larger text sizes is most of them, so the hint is drawn here and shrinks to fit.
+                TextField("", text: Binding(
                     get: { node.text("value") },
                     set: { screen.send(path, "Input", text: $0) }))
                     .padding(.horizontal, 12)
                     .frame(minHeight: 38)
+                    .overlay(alignment: .leading) {
+                        if node.text("value").isEmpty && !hint.isEmpty {
+                            Text(hint)
+                                .foregroundStyle(Color(uiColor: .placeholderText))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.5)
+                                .padding(.horizontal, 12)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                        }
+                    }
                     .background(RoundedRectangle(cornerRadius: 10).fill(palette.control))
-                    .modifier(Named(name: name))
+                    .accessibilityHint(name.isEmpty ? "" : hint)
+                    .modifier(Named(name: name.isEmpty ? hint : name))
                     .modifier(Spoken(node: node))
             }
         case "Toggle":
