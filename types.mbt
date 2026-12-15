@@ -48,6 +48,8 @@ pub(all) enum Align {
 }
 
 ///|
+/// One value of a node: its text, a size, or a yes or no. Props are what a
+/// renderer draws from.
 #derive(Eq, Debug, ToJson)
 pub(all) enum Prop {
   Str(String)
@@ -109,6 +111,27 @@ pub(all) struct Element {
 }
 
 ///|
+/// The node as plain data, with its closures left behind. Each handler becomes the
+/// name of the event it answers.
+///
+/// ```mbt check
+/// test {
+///   let node : @tide.Node[Unit] = @tide.button("Go", on_tap=(), key="go")
+///   let element = node.lower()
+///   debug_inspect(
+///     element.events,
+///     content=(
+///       #|[Tap]
+///     ),
+///   )
+///   debug_inspect(
+///     element.props.get("text"),
+///     content=(
+///       #|Some(Str("Go"))
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Msg] Node::lower(self : Node[Msg]) -> Element {
   let props : Map[String, Prop] = Map([])
   for p in self.props {

@@ -1169,7 +1169,7 @@
       "done_when": "Every public function is documented with a tested example, generated from the code.",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "done",
       "issue": 100
     },
     {

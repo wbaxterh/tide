@@ -24,6 +24,7 @@ Everything on this page runs in `scripts/gate.sh`, locally and in CI.
 | The app hears nothing from a stream after closing it | same model | **simulated** | invariant `quiet` |
 | The core refuses an event from an older screen | unit test | **tested** | `tide_test.mbt` |
 | The core behaves as the model says, step for step | 200 model traces per run, replayed on the Wasm core | **tested** | `scripts/replay.mjs`, `examples/probe` |
+| Every public function has an example, and the example does what the [reference](./api) shows | 40 examples in doc comments, run by `moon test`; `scripts/api.py check` refuses a function without one | **tested** | the doc comments in the core's `.mbt` files |
 | Generated puzzles have exactly one solution | solver count in tests | **tested** | `examples/sudoku/sudoku_test.mbt` |
 | A full game reaches "Solved" | scripted play through the runtime | **tested** | same file |
 
@@ -242,6 +243,9 @@ still one line that scrolls.
 - **The main run is smaller than it was.** It was 20,000 traces of about 16
   steps. Traces now run to the 40 step limit, so it is 8,000 traces to keep
   the gate under a minute: about the same number of steps.
+- **An example is one case.** Each public function's example shows it
+  working once. It says nothing about the arguments it does not use. The
+  reference's words are read by a person, not checked.
 - **The trust base** is Z3, Why3 and MoonBit's translation to Why3.
 - **Not adopted from Selûne:** the MARS obligation compiler, Lean proofs, and
   sandboxed worktree cells. The table above is kept by hand.

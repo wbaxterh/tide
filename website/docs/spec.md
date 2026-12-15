@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**125 features:** 17 done, 9 working on Android only,
-5 in the core only, 94 open.
+**125 features:** 18 done, 9 working on Android only,
+5 in the core only, 93 open.
 
 ## States
 
@@ -28,7 +28,7 @@ React Native's side.
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
 | 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 16 |
-| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 61 | 59 |
+| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 61 | 58 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
 
@@ -216,7 +216,7 @@ What makes this a project others can depend on.
 | ID | Feature | React Native | Done when | Release | State | Issue |
 |---|---|---|---|---|---|---|
 | G-01 | Getting started in ten minutes | Expo docs | A new user goes from nothing to an app on an emulator by following one page. | 0.2 P0 | open | [#99](https://github.com/wbaxterh/tide/issues/99) |
-| G-02 | API reference | reactnative.dev | Every public function is documented with a tested example, generated from the code. | 0.2 P0 | open | [#100](https://github.com/wbaxterh/tide/issues/100) |
+| G-02 | API reference | reactnative.dev | Every public function is documented with a tested example, generated from the code. | 0.2 P0 | done | [#100](https://github.com/wbaxterh/tide/issues/100) |
 | G-03 | Agent kit |  | A project template with AGENTS.md, an llms.txt, and a skill that teaches an agent the whole API in one read. | 0.2 P0 | open | [#101](https://github.com/wbaxterh/tide/issues/101) |
 | G-04 | Published package and versioning | npm, semver | Tide is on the MoonBit registry with semantic versions and a changelog. | 0.2 P0 | open | [#102](https://github.com/wbaxterh/tide/issues/102) |
 | G-05 | Contribution and governance |  | CONTRIBUTING, code of conduct, security policy, issue and PR templates, and a written decision process. | 0.2 P0 | open | [#103](https://github.com/wbaxterh/tide/issues/103) |

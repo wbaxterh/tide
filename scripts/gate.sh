@@ -65,6 +65,10 @@ done
 scripts/native-smoke.sh
 python3 scripts/spec.py check
 
+# Every public function has words and an example that the tests above ran, and
+# the reference page is what the code says.
+python3 scripts/api.py check
+
 # The browser renderer must rebuild the core's screen exactly.
 preview="$(mktemp -d)"
 scripts/preview-build.sh "$preview" >/dev/null

@@ -1,4 +1,23 @@
 ///|
+/// Children one under the other. `spacing` is the gap between them.
+///
+/// ```mbt check
+/// test {
+///   let screen : @tide.Node[Unit] = @tide.column(
+///     [@tide.text("Title"), @tide.text("Body")],
+///     spacing=8,
+///   )
+///   inspect(
+///     screen.lower().outline(),
+///     content=(
+///       #|Column spacing=8
+///       #|  Text "Title"
+///       #|  Text "Body"
+///       #|
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Msg] column(
   children : Array[Node[Msg]],
   spacing~ : Double = 0,
@@ -14,6 +33,25 @@ pub fn[Msg] column(
 }
 
 ///|
+/// Children side by side. `spacing` is the gap between them.
+///
+/// ```mbt check
+/// test {
+///   let screen : @tide.Node[Unit] = @tide.row([
+///     @tide.button("No", on_tap=()),
+///     @tide.button("Yes", on_tap=()),
+///   ])
+///   inspect(
+///     screen.lower().outline(),
+///     content=(
+///       #|Row
+///       #|  Button "No" on:tap
+///       #|  Button "Yes" on:tap
+///       #|
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Msg] row(
   children : Array[Node[Msg]],
   spacing~ : Double = 0,
@@ -41,6 +79,28 @@ pub fn[Msg] row(
 /// button. This is a list with `flex: 1` in React Native. It holds for a
 /// list that is a child of the screen's root column. Anywhere deeper, a
 /// renderer has no height to give it, and it is drawn as the default.
+///
+/// ```mbt check
+/// test {
+///   let screen : @tide.Node[Unit] = @tide.column([
+///     @tide.text("Groceries"),
+///     @tide.list([@tide.text("Milk"), @tide.text("Eggs")], fill=true),
+///     @tide.button("Clear", on_tap=()),
+///   ])
+///   inspect(
+///     screen.lower().outline(),
+///     content=(
+///       #|Column
+///       #|  Text "Groceries"
+///       #|  List fill=true
+///       #|    Text "Milk"
+///       #|    Text "Eggs"
+///       #|  Button "Clear" on:tap
+///       #|
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Msg] list(
   children : Array[Node[Msg]],
   fill~ : Bool = false,
@@ -55,9 +115,29 @@ pub fn[Msg] list(
 }
 
 ///|
+/// A piece of text. `tone` says what it means and `align` where it sits.
+///
 /// `heading` marks a title. A screen reader announces it as one and lets
 /// its user jump between headings. `spoken` is what it says in place of
 /// the text, for text that only makes sense seen, like "3:07" or "2/9".
+///
+/// ```mbt check
+/// test {
+///   let screen : @tide.Node[Unit] = @tide.column([
+///     @tide.text("Sudoku", heading=true),
+///     @tide.text("3:07", tone=Muted, align=End, spoken="3 minutes 7 seconds"),
+///   ])
+///   inspect(
+///     screen.lower().outline(),
+///     content=(
+///       #|Column
+///       #|  Text "Sudoku" heading=true
+///       #|  Text "3:07" tone="muted" label="3 minutes 7 seconds" align="end"
+///       #|
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Msg] text(
   content : String,
   tone~ : Tone = Plain,
@@ -82,6 +162,8 @@ pub fn[Msg] text(
 }
 
 ///|
+/// Something to tap. A tap sends `on_tap` to `update`.
+///
 /// `spoken` is what a screen reader says in place of the label. Give it
 /// when the label alone would not make sense to someone who cannot see
 /// where the button is or how it is colored. `selected` says this button
@@ -94,6 +176,26 @@ pub fn[Msg] text(
 /// with the name a screen reader offers it under: TalkBack's actions menu,
 /// VoiceOver's rotor. They save someone who cannot see the screen a trip
 /// to another control and back. A name may not contain a line break.
+///
+/// ```mbt check
+/// test {
+///   let screen : @tide.Node[String] = @tide.column([
+///     @tide.button("Easy", on_tap="easy", selected=true, shade=Fill),
+///     @tide.button("Delete", on_tap="delete", tone=Danger, disabled=true),
+///     @tide.button("Milk", on_tap="open", actions=[("Remove", "remove")]),
+///   ])
+///   inspect(
+///     screen.lower().outline(),
+///     content=(
+///       #|Column
+///       #|  Button "Easy" selected=true shade="fill" on:tap
+///       #|  Button "Delete" tone="danger" disabled=true
+///       #|  Button "Milk" actions="Remove" on:tap on:act
+///       #|
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Msg] button(
   label : String,
   on_tap~ : Msg,
@@ -159,11 +261,41 @@ fn with_tone(
 }
 
 ///|
+/// One line of text to type. Every change sends `on_input` with all of the
+/// text. The field shows `value`, so keep what arrives in the model.
+///
 /// `label` is the field's name. It is drawn with the field and stays there
 /// once something is typed, and a screen reader says it, so give every
 /// field one. A placeholder is not a name: it goes away when there is a
 /// value. `spoken` replaces the label for a screen reader, and names a
 /// field that has no label.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[String, String] = {
+///     init: "",
+///     update: fn(_, typed) { typed },
+///     view: fn(name) {
+///       @tide.text_field(
+///         name,
+///         on_input=fn(typed) { typed },
+///         label="Name",
+///         placeholder="Your name",
+///         key="name",
+///       )
+///     },
+///   }
+///   let rt = @tide.Runtime::start(app)
+///   rt.type_text("name", "Ada")
+///   inspect(
+///     rt.element().outline(),
+///     content=(
+///       #|TextField #name "Name" value="Ada" placeholder="Your name" on:input
+///       #|
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Msg] text_field(
   value : String,
   on_input~ : (String) -> Msg,
@@ -190,8 +322,32 @@ pub fn[Msg] text_field(
 }
 
 ///|
+/// A switch. Flipping it sends `on_switch` with where it now stands. It shows
+/// `on`, so keep what arrives in the model.
+///
 /// A screen reader says the label, then on or off. `spoken` replaces the
 /// label for it.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[Bool, Bool] = {
+///     init: false,
+///     update: fn(_, on) { on },
+///     view: fn(on) {
+///       @tide.toggle("Wi-Fi", on~, on_switch=fn(on) { on }, key="wifi")
+///     },
+///   }
+///   let rt = @tide.Runtime::start(app)
+///   rt.switch("wifi", true)
+///   inspect(
+///     rt.element().outline(),
+///     content=(
+///       #|Toggle #wifi "Wi-Fi" on=true on:switch
+///       #|
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Msg] toggle(
   label : String,
   on~ : Bool,
@@ -214,7 +370,25 @@ pub fn[Msg] toggle(
 }
 
 ///|
+/// A picture from `url`.
+///
 /// `label` is required so every image has an accessibility description.
+///
+/// ```mbt check
+/// test {
+///   let picture : @tide.Node[Unit] = @tide.image(
+///     "https://example.com/wave.png",
+///     label="A wave",
+///   )
+///   inspect(
+///     picture.lower().outline(),
+///     content=(
+///       #|Image url="https://example.com/wave.png" label="A wave"
+///       #|
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Msg] image(url : String, label~ : String, key? : String) -> Node[Msg] {
   {
     kind: Image,
@@ -230,6 +404,27 @@ pub fn[Msg] image(url : String, label~ : String, key? : String) -> Node[Msg] {
 /// equal width. `square` makes every cell as tall as it is wide. `ruled`
 /// draws a line in every gap and around the outside, and its buttons
 /// become flat cells: tone colors their text, shade their background.
+///
+/// ```mbt check
+/// test {
+///   let board : @tide.Node[Unit] = @tide.grid(
+///     [@tide.text("1"), @tide.text("2"), @tide.text("3"), @tide.text("4")],
+///     columns=2,
+///     square=true,
+///   )
+///   inspect(
+///     board.lower().outline(),
+///     content=(
+///       #|Grid columns=2 square=true
+///       #|  Text "1"
+///       #|  Text "2"
+///       #|  Text "3"
+///       #|  Text "4"
+///       #|
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Msg] grid(
   children : Array[Node[Msg]],
   columns~ : Int32,
@@ -249,6 +444,28 @@ pub fn[Msg] grid(
 }
 
 ///|
+/// An empty gap between two children. Both renderers draw it at one small
+/// fixed size today. A gap that stretches is spec item C-10.
+///
+/// ```mbt check
+/// test {
+///   let bar : @tide.Node[Unit] = @tide.column([
+///     @tide.text("Sudoku"),
+///     @tide.spacer(),
+///     @tide.text("3:07"),
+///   ])
+///   inspect(
+///     bar.lower().outline(),
+///     content=(
+///       #|Column
+///       #|  Text "Sudoku"
+///       #|  Spacer
+///       #|  Text "3:07"
+///       #|
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Msg] spacer() -> Node[Msg] {
   { kind: Spacer, key: None, props: [], handlers: [], children: [], }
 }

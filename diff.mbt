@@ -14,6 +14,35 @@ pub(all) enum Patch {
 ///|
 /// The patches that turn `prev` into `next`. Children are matched by
 /// position; a node whose kind or key changed is replaced whole.
+///
+/// ```mbt check
+/// test {
+///   let before : @tide.Node[Unit] = @tide.column([@tide.text("1 left")])
+///   let after : @tide.Node[Unit] = @tide.column([
+///     @tide.text("2 left"),
+///     @tide.text("Milk"),
+///   ])
+///   debug_inspect(
+///     @tide.diff(before.lower(), after.lower()),
+///     content=(
+///       #|[
+///       #|  SetProp(path=[0], name="text", value=Str("2 left")),
+///       #|  Insert(
+///       #|    path=[],
+///       #|    index=1,
+///       #|    element={
+///       #|      kind: Text,
+///       #|      key: None,
+///       #|      props: { "text": Str("Milk") },
+///       #|      events: [],
+///       #|      children: [],
+///       #|    },
+///       #|  ),
+///       #|]
+///     ),
+///   )
+/// }
+/// ```
 pub fn diff(prev : Element, next : Element) -> Array[Patch] {
   let out = []
   diff_into(prev, next, [], out)
@@ -64,6 +93,18 @@ fn diff_into(
 ///|
 /// Applies patches the way a renderer must. Tests use it to prove that
 /// `apply(prev, diff(prev, next)) == next`.
+///
+/// ```mbt check
+/// test {
+///   let before : @tide.Node[Unit] = @tide.column([@tide.text("1 left")])
+///   let after : @tide.Node[Unit] = @tide.column([
+///     @tide.text("2 left"),
+///     @tide.text("Milk"),
+///   ])
+///   let patches = @tide.diff(before.lower(), after.lower())
+///   assert_eq(@tide.apply(before.lower(), patches), after.lower())
+/// }
+/// ```
 pub fn apply(root : Element, patches : Array[Patch]) -> Element {
   let mut current = root
   for patch in patches {
