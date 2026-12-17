@@ -1,0 +1,31 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "wbaxterh/tide/examples/reports"
+
+import {
+  "moonbitlang/core/json",
+  "wbaxterh/tide",
+}
+
+// Values
+pub let app : @tide.App[@tide.Remote[Array[Report]], Msg]
+
+pub let effects : @tide.Effects[@tide.Remote[Array[Report]], Msg]
+
+// Errors
+
+// Types and methods
+pub(all) enum Msg {
+  Load
+  Cancel
+  Received(Result[Array[Report], String])
+}
+
+#derive(@json.FromJson)
+pub(all) struct Report {
+  beach : String
+  swell : String
+}
+
+// Type aliases
+
+// Traits

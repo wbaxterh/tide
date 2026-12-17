@@ -184,6 +184,26 @@ so on iOS the core test is the only check that one arrives.
 An audit is not a person using a screen reader. Nobody has yet played a game
 with TalkBack or VoiceOver on.
 
+### HTTP and remote lists
+
+`examples/reports/reports_test.mbt` cancels an in-flight load, starts a
+new one and injects a stale response. It checks timeout, bad data, empty
+and populated states. The gate runs `scripts/http-check.mjs` with the
+real Wasm example, the preview Fetch module and a loopback server under
+Node. It checks retry, refresh, a binary POST with a header, the response
+limit, timeout and socket closure on cancellation. This does not exercise
+browser CORS or native TLS.
+
+In a separate Chromium run, both preview skins rendered the surf report
+from the local server. Retry, refresh, cancel and load worked across
+origins. These browser skins do not verify either native host.
+
+On Android 15, `scripts/android-reports-check.py` checked the HTTP 503,
+empty list, populated rows, cancellation and reload against a local server.
+With `--audit`, the native accessibility audit ran 13 checks in each of
+five states with zero findings and no exemptions. The sample tests a GET
+with a header. The binary POST and timeout checks above use Fetch.
+
 ### Declarative editor
 
 `editor_test.mbt` drives a filtered notebook through the runtime. It

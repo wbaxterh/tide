@@ -130,6 +130,11 @@ streams to start and stop, so a timer or sensor cannot be left running by
 mistake. Events arrive as `{"signal":2,"value":...}`. One that arrives after
 its stream was stopped is dropped.
 
+An [HTTP request](./network) uses this same lifecycle for a single result.
+The host starts work on `listen` and cancels it on `unlisten`. The core
+decodes the response and converts it into an ordinary message. Changing
+the request arguments replaces the subscription and its ID.
+
 Two limits. Work that must happen every frame (gestures, animation, camera
 frames) belongs on the native side, not across this bridge. And a node
 drawn entirely by native code (a map, a camera preview) is not built yet.
@@ -137,7 +142,7 @@ drawn entirely by native code (a map, a camera preview) is not built yet.
 ## Known gaps
 
 - Children are diffed by position. There are no keyed moves yet.
-- Android and iOS implement `storage`, `clock` and `app`. No network yet.
+- HTTP buffers small responses. Streaming downloads and WebSockets are not supported.
 - Apps cannot register custom native views such as maps or camera previews.
 - `Stack` lives in the model. The host receives only the current page and
   its depth. Back sends the same tap as the visible header button, so the

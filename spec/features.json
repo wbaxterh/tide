@@ -539,7 +539,7 @@
       "done_when": "Requests with headers, bodies, timeouts and cancellation; JSON and bytes.",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 45
     },
     {
@@ -1279,7 +1279,7 @@
       "done_when": "Three apps beyond Sudoku: a list with network data, a form-heavy app, and one that uses the camera.",
       "release": "0.3",
       "priority": "P1",
-      "state": "open",
+      "state": "android",
       "issue": 105
     },
     {

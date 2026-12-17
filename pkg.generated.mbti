@@ -35,7 +35,11 @@ pub fn[Msg] form_card(String, Array[Node[Msg]], actions~ : Array[Node[Msg]]) -> 
 
 pub fn[Msg] form_field(Field, label~ : String, key~ : String, on_input~ : (String) -> Msg, help? : String, placeholder? : String, disabled? : Bool) -> Node[Msg]
 
+pub fn[Msg, T : @json.FromJson] get_json(String, headers? : Map[String, String], timeout_ms? : Int32, key? : String, reply~ : (Result[T, String]) -> Msg) -> Sub[Msg]
+
 pub fn[Msg] grid(Array[Node[Msg]], columns~ : Int32, spacing? : Double, square? : Bool, ruled? : Bool, key? : String) -> Node[Msg]
+
+pub fn[Msg] http(String, verb? : String, headers? : Map[String, String], body? : Bytes, timeout_ms? : Int32, key? : String, reply~ : (Result[Bytes, String]) -> Msg) -> Sub[Msg]
 
 pub fn[Msg] image(String, label~ : String, key? : String) -> Node[Msg]
 
@@ -54,6 +58,8 @@ pub fn[Msg] page(String, Array[Node[Msg]], style? : PageStyle, back? : (String, 
 pub fn[Model, Msg, Value : @json.ToJson + @json.FromJson] persist(String, restore~ : (Result[Value?, String]) -> Msg, save~ : (Model, Msg) -> Value?) -> Effects[Model, Msg]
 
 pub fn positive_int(String, digits? : Int32) -> Int32?
+
+pub fn[T, Msg] remote_list(String, Remote[Array[T]], load~ : Msg, cancel~ : Msg, row~ : (T) -> Node[Msg], empty? : String, style? : PageStyle) -> Node[Msg]
 
 pub fn[Msg] row(Array[Node[Msg]], spacing? : Double, key? : String) -> Node[Msg]
 
@@ -269,6 +275,13 @@ pub(all) enum Prop {
   Str(String)
   Num(Double)
   Flag(Bool)
+}
+
+pub(all) enum Remote[T] {
+  Idle
+  Loading
+  Failed(String)
+  Ready(T)
 }
 
 pub(all) struct Request {

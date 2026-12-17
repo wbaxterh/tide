@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Runs Google's Accessibility Test Framework over Sudoku, Gallery or Budget
+# Runs Google's Accessibility Test Framework over Sudoku, Gallery, Budget or Reports
 # on a running emulator or device (spec I-09) and prints every finding. Fails if there is one.
 # Run scripts/android-build.sh first: the test APK needs the native library.
 # With `gallery` it audits the gallery of every component, which must be the core
 # that was built: scripts/android-build.sh debug gallery.
-# Usage: scripts/android-audit.sh [sudoku|gallery|budget]
+# Usage: scripts/android-audit.sh [sudoku|gallery|budget|reports]
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -12,7 +12,8 @@ case "${1:-sudoku}" in
   sudoku) audit=AccessibilityAudit ;;
   gallery) audit=GalleryAudit ;;
   budget) audit=BudgetAudit ;;
-  *) echo "usage: scripts/android-audit.sh [sudoku|gallery|budget]" >&2; exit 2 ;;
+  reports) audit=ReportsAudit ;;
+  *) echo "usage: scripts/android-audit.sh [sudoku|gallery|budget|reports]" >&2; exit 2 ;;
 esac
 
 folder="_build/android-audits/${1:-sudoku}"

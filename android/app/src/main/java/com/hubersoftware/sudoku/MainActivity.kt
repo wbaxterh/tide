@@ -80,6 +80,7 @@ object TideHost {
     fun screen(context: Context): TideScreen = running ?: TideScreen(
         mapOf(
             "storage" to StorageModule(context.applicationContext),
+            "http" to HttpModule(),
             "clock" to ClockModule(),
             "app" to app,
         ),

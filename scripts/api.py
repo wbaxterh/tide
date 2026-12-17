@@ -22,6 +22,7 @@ SECTIONS = [
     ("editor.mbt", "Collection editors", "A list and a form sharing one typed draft."),
     ("widgets.mbt", "Components", "What `view` returns. The set is closed: these ten and no others."),
     ("effects.mbt", "Talking to the phone", "Calls and streams: how an app reaches storage, the clock, or any native module."),
+    ("http.mbt", "Network data", "Cancellable requests and model-owned loading states."),
     ("testing.mbt", "Testing", "Driving an app and reading its screen as text, with no device."),
     ("types.mbt", "Nodes and elements", "The data a screen is made of."),
     ("diff.mbt", "Patches", "How one screen becomes the next."),

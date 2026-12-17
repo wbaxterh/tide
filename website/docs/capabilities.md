@@ -173,8 +173,8 @@ draft. Discard restores the saved values. The model ignores other edits
 while the decision is pending.
 
 Run `node scripts/preview-drive.mjs --app budget --tap limit=0,save --shots out`
-to see the rejected edit in both browser skins. The SwiftUI version still
-needs a Simulator run.
+to see the rejected edit in both browser skins. The native Budget test
+also runs in the iOS Simulator.
 
 ## Interaction
 
@@ -187,7 +187,7 @@ needs a Simulator run.
 | `accessibilityState` (selected, disabled) | `selected` and `disabled` on a control | both |
 | Long press, swipe, drag | | none |
 | `Animated`, layout animation | | none |
-| Navigation stack | `Stack::new`, `push`, `pop`, `page` with `back`, `trailing`, `subtitle` and `depth` | Android: editor, history and detail with system Back. SwiftUI edge swipe awaits a simulator run. |
+| Navigation stack | `Stack::new`, `push`, `pop`, `page` with `back`, `trailing`, `subtitle` and `depth` | Budget: Android system Back and iOS Simulator edge swipe |
 | Tabs and drawers | | none |
 
 ## Platform APIs
@@ -196,7 +196,7 @@ Most platform services use effects. A confirmation is part of the view.
 
 | React Native | State |
 |---|---|
-| `fetch`, `WebSocket` | planned (M4) |
+| `fetch`, `WebSocket` | [HTTP](./network) tested on Android and in the browser. iOS verification pending. WebSockets remain planned. |
 | Timers | both: `clock.every`. `clock.after` is built on both and not yet seen running |
 | `AppState` (foreground, background) | both: `app.state` |
 | `Alert`, `ActionSheetIOS` | Android: two-button `confirm`; choice sheets planned |

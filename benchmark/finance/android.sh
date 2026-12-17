@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../.."
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp"/{android/app/src,examples/finance,scripts}
-cp moon.mod moon.pkg types.mbt runtime.mbt widgets.mbt diff.mbt effects.mbt collection.mbt editor.mbt bridge.mbt testing.mbt "$tmp"
+cp moon.mod moon.pkg types.mbt runtime.mbt widgets.mbt diff.mbt effects.mbt http.mbt collection.mbt editor.mbt bridge.mbt testing.mbt "$tmp"
 cp scripts/android-build.sh "$tmp/scripts"
 cp -r android/{gradle,gradlew,gradle.properties,*.gradle.kts} "$tmp/android"
 cp android/app/build.gradle.kts "$tmp/android/app"

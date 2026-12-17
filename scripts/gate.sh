@@ -73,6 +73,7 @@ python3 scripts/api.py check
 preview="$(mktemp -d)"
 scripts/preview-build.sh "$preview" >/dev/null
 node scripts/preview-check.mjs "$preview/app.wasm"
+node scripts/http-check.mjs _build/wasm-gc/release/build/examples/reports/web/web.wasm
 
 # The preview without a window: what an agent uses to check its work.
 scripts/preview-drive-check.sh "$preview"

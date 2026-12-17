@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the browser preview: an example's core as Wasm plus the web renderer.
-# Usage: scripts/preview-build.sh [output directory] [sudoku|gallery|todo|budget|probe]
+# Usage: scripts/preview-build.sh [output directory] [sudoku|gallery|todo|budget|reports|probe]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

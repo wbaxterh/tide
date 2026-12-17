@@ -54,6 +54,14 @@ jobs:
           scripts/ios-build.sh budget
           scripts/ios-touch.sh budget
 
+      - name: Check network loading, retry and cancellation
+        run: |
+          scripts/ios-build.sh reports
+          python3 scripts/reports-server.py &
+          fixture=$!
+          trap 'kill "$fixture"' EXIT
+          scripts/ios-touch.sh reports
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
