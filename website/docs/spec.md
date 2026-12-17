@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**131 features:** 18 done, 21 working on Android only,
-5 in the core only, 87 open.
+**131 features:** 18 done, 22 working on Android only,
+4 in the core only, 87 open.
 
 ## States
 
@@ -54,7 +54,7 @@ What an app can put on screen. Each is drawn with the platform's own control.
 | C-03 | Button | Pressable, Button | Tap, disabled state, icon plus label, pressed feedback. | 0.1 P0 | Android | [#3](https://github.com/wbaxterh/tide/issues/3) |
 | C-04 | Text field | TextInput | Keyboard types, secure entry, multiline, focus, submit action, max length, autofill hints. | 0.2 P1 | core only | [#4](https://github.com/wbaxterh/tide/issues/4) |
 | C-05 | Toggle | Switch | On and off with a label, disabled state. | 0.1 P0 | done | [#5](https://github.com/wbaxterh/tide/issues/5) |
-| C-06 | Image | Image, expo-image | Bundled and network images, caching, placeholder, fit modes, accessibility label. | 0.2 P1 | core only | [#6](https://github.com/wbaxterh/tide/issues/6) |
+| C-06 | Image | Image, expo-image | Bundled and network images, caching, placeholder, fit modes, accessibility label. | 0.2 P1 | Android | [#6](https://github.com/wbaxterh/tide/issues/6) |
 | C-07 | Scroll view | ScrollView, RefreshControl | Vertical and horizontal scrolling, pull to refresh, scroll to a child. | 0.2 P1 | Android | [#7](https://github.com/wbaxterh/tide/issues/7) |
 | C-08 | Virtualized list | FlatList, SectionList | 10,000 rows scroll at the display's frame rate; sections, sticky headers, end-reached event. | 0.2 P1 | core only | [#8](https://github.com/wbaxterh/tide/issues/8) |
 | C-09 | Grid | none built in | Fixed columns with gaps and per-cell borders. Sudoku's board uses it. | 0.1 P0 | done | [#9](https://github.com/wbaxterh/tide/issues/9) |

@@ -32,6 +32,10 @@ def check():
         expect("empty", "No reports today")
         tap("refresh")
         expect("Seal Beach", "2 to 3 ft")
+        for beach in ("Seal Beach", "Huntington Pier", "Newport"):
+            photo = gallery["find"]("photo-" + beach)
+            assert photo.get("content-desc") == beach + " coastline", photo.attrib
+            print("C-06:", photo.get("content-desc"), flush=True)
         tap("refresh")
         expect("loading", "Loading…")
         tap("cancel")

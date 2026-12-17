@@ -1322,33 +1322,63 @@ pub fn[Msg] toggle(
 }
 
 ///|
-/// A picture from `url`.
+/// How the picture fills its frame.
+#derive(Eq, Debug)
+pub(all) enum ImageFit {
+  Cover
+  Contain
+  Stretch
+}
+
+///|
+/// A picture from HTTPS or `asset:filename.png` in `assets/images`.
 ///
-/// `label` is required so every image has an accessibility description.
+/// The label describes the image and doubles as the default failure text.
+/// The full-width frame defaults to 160 logical units, centered and cropped.
+/// Contain keeps the whole picture; Stretch fills without preserving proportions.
+/// An empty URL keeps the compact label-only presentation.
 ///
 /// ```mbt check
 /// test {
 ///   let picture : @tide.Node[Unit] = @tide.image(
 ///     "https://example.com/wave.png",
 ///     label="A wave",
+///     fit=Contain,
+///     height=96,
+///     placeholder="Loading",
+///     fallback="Offline",
 ///   )
 ///   inspect(
 ///     picture.lower().outline(),
 ///     content=(
-///       #|Image url="https://example.com/wave.png" label="A wave"
+///       #|Image url="https://example.com/wave.png" label="A wave" fit="contain" height=96 placeholder="Loading" fallback="Offline"
 ///       #|
 ///     ),
 ///   )
 /// }
 /// ```
-pub fn[Msg] image(url : String, label~ : String, key? : String) -> Node[Msg] {
-  {
-    kind: Image,
-    key,
-    props: [("url", Str(url)), ("label", Str(label))],
-    handlers: [],
-    children: [],
+pub fn[Msg] image(
+  url : String,
+  label~ : String,
+  fit~ : ImageFit = Cover,
+  height~ : Int32 = 160,
+  placeholder~ : String = "Loading…",
+  fallback? : String,
+  key? : String,
+) -> Node[Msg] {
+  let props : Array[(String, Prop)] = [("url", Str(url)), ("label", Str(label))]
+  if url != "" {
+    let mode = match fit {
+      Cover => "cover"
+      Contain => "contain"
+      Stretch => "fill"
+    }
+    props.push(("fit", Str(mode)))
+    props.push(("height", Num(height.clamp(min=1, max=4096).to_double())))
+    props.push(("placeholder", Str(placeholder)))
+    props.push(("fallback", Str(fallback.unwrap_or(label))))
   }
+  { kind: Image, key, props, handlers: [], children: [], }
 }
 
 ///|

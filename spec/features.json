@@ -109,7 +109,7 @@
       "done_when": "Bundled and network images, caching, placeholder, fit modes, accessibility label.",
       "release": "0.2",
       "priority": "P1",
-      "state": "core",
+      "state": "android",
       "issue": 6
     },
     {

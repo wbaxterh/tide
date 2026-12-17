@@ -5,6 +5,7 @@ plugins {
 }
 
 android {
+    sourceSets["main"].assets.srcDir("../../assets")
     namespace = "com.hubersoftware.sudoku"
     compileSdk = 35
 

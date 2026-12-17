@@ -29,7 +29,8 @@ flowchart LR
 ## Today
 
 - [Surf report](./network) and Budget cover the network list and form
-  examples on Android. The camera example is still missing for G-07.
+  examples on Android and iOS Simulator. Bundled and remote pictures have
+  run on Android and in Chromium. The camera example is still missing for G-07.
 
 - The budget example uses a shared page style, summary and form cards,
   a discard confirmation and a Recent saves screen. A typed JSON snapshot

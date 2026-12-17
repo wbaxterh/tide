@@ -30,8 +30,8 @@ The work list behind this page, one issue per feature, is the
 Sudoku uses text, buttons and grids only. The rest were seen through the
 [gallery](./verification#the-gallery), an example that shows every component
 in every state and is read back off both devices in CI. A list that fills
-was seen through the to-do example, on both devices in CI. `image`
-shows its label only: there is no loader.
+was seen through the to-do example, on both devices in CI. The
+[surf report](./network#pictures-in-a-row) exercises image loading.
 
 ## Components
 
@@ -39,7 +39,7 @@ shows its label only: there is no loader.
 |---|---|---|
 | `View` | `column`, `row` | both |
 | `Text` | `text` | both |
-| `Image` | `image` | both, as its label only |
+| `Image` | `image` | Android and preview: bundled and remote, cache, fit, placeholder and fallback. SwiftUI verification pending. |
 | `TextInput` | `text_field` | both |
 | `ScrollView` | the screen scrolls; `list(fill=true)` scrolls in its place | both, vertical only |
 | `FlatList`, `SectionList` | `list`, without recycling | both, every row is built |
@@ -196,7 +196,7 @@ Most platform services use effects. A confirmation is part of the view.
 
 | React Native | State |
 |---|---|
-| `fetch`, `WebSocket` | [HTTP](./network) tested on Android and in the browser. iOS verification pending. WebSockets remain planned. |
+| `fetch`, `WebSocket` | [HTTP](./network) GET flow tested on Android, iOS Simulator and in the browser. WebSockets remain planned. |
 | Timers | both: `clock.every`. `clock.after` is built on both and not yet seen running |
 | `AppState` (foreground, background) | both: `app.state` |
 | `Alert`, `ActionSheetIOS` | Android: two-button `confirm`; choice sheets planned |

@@ -14,7 +14,7 @@ import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const options = { tap: "", shots: "", theme: "light", site: "", app: "sudoku" };
+const options = { tap: "", shots: "", theme: "light", site: "", app: "sudoku", checkImages: "" };
 for (let i = 2; i < process.argv.length; i += 2) {
   const name = process.argv[i].replace(/^--/, "");
   if (!(name in options) || process.argv[i + 1] === undefined) {
@@ -127,6 +127,9 @@ await until("the preview to load", async () => {
   return reply.result?.result?.value === true;
 });
 
+if (options.checkImages) {
+  console.log(await page(readFileSync(join(root, "scripts/image-check.js"), "utf8")));
+}
 for (const step of options.tap.split(",").filter(Boolean)) {
   const typed = step.indexOf("=");
   const act = typed < 0 ? `tide.tap(${JSON.stringify(step)})` : `tide.type(${JSON.stringify(step.slice(0, typed))}, ${JSON.stringify(step.slice(typed + 1))})`;

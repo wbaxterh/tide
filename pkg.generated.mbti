@@ -41,7 +41,7 @@ pub fn[Msg] grid(Array[Node[Msg]], columns~ : Int32, spacing? : Double, square? 
 
 pub fn[Msg] http(String, verb? : String, headers? : Map[String, String], body? : Bytes, timeout_ms? : Int32, key? : String, reply~ : (Result[Bytes, String]) -> Msg) -> Sub[Msg]
 
-pub fn[Msg] image(String, label~ : String, key? : String) -> Node[Msg]
+pub fn[Msg] image(String, label~ : String, fit? : ImageFit, height? : Int32, placeholder? : String, fallback? : String, key? : String) -> Node[Msg]
 
 pub fn[Msg] list(Array[Node[Msg]], fill? : Bool, key? : String) -> Node[Msg]
 
@@ -213,6 +213,13 @@ pub(all) enum Handler[Msg] {
   WithText((String) -> Msg)
   WithFlag((Bool) -> Msg)
   Choose(Array[(String, Msg)])
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ImageFit {
+  Cover
+  Contain
+  Stretch
 }
 
 pub(all) enum Input[D] {

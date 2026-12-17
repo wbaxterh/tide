@@ -1,11 +1,23 @@
 """P-05: loopback fixture for the reports demo. Restart to reset the sequence."""
 import json
 import threading
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
 class Reports(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path in ("/coast.png", "/missing.png"):
+            data = b"invalid" if self.path == "/missing.png" else (
+                Path(__file__).with_name("coast.png").read_bytes())
+            self.send_response(200)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if self.path != "/reports":
             return self.send_error(404)
         if self.headers.get("Accept") != "application/json":

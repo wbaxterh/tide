@@ -203,6 +203,18 @@ empty list, populated rows, cancellation and reload against a local server.
 With `--audit`, the native accessibility audit ran 13 checks in each of
 five states with zero findings and no exemptions. The sample tests a GET
 with a header. The binary POST and timeout checks above use Fetch.
+The [iOS Simulator run](https://github.com/wbaxterh/tide/actions/runs/50077000560)
+passed retry, refresh, cancellation and reload before pictures were added.
+
+### Images (C-06)
+
+The `image` example checks the lowered properties. `scripts/image-check.js`
+uses Chromium with controlled fetch responses and real image decoding. It
+checks a pending request across redraws, cancellation on source replacement,
+the bundled file, invalid bytes and paths, fit modes, label, height and
+reuse of a successful download. On Android the reports check reads three
+content descriptions. The emulator screenshot shows the network coastline,
+bundled pier and error text. The iOS image assertions await Simulator CI.
 
 ### Declarative editor
 

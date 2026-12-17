@@ -24,7 +24,7 @@ of the collection editor are still ahead.
 |---|---|
 | A themed form with validation, history and saved values | [Budget](examples/budget/budget.mbt) |
 | A filtered list with create, edit and delete | [Collection editor](editor_test.mbt) |
-| A network list with retry, refresh and cancellation | [Surf report](examples/reports/reports.mbt) and [local setup](website/docs/network.md) |
+| A network list with cached images, retry, refresh and cancellation | [Surf report](examples/reports/reports.mbt) and [image guide](website/docs/network.md#pictures-in-a-row) |
 | A scrolling list with a fixed footer | [To-do](examples/todo) |
 | A game with timers, storage and proved placement rules | [Sudoku](examples/sudoku) |
 | A screen of native controls | [Gallery](examples/gallery) |

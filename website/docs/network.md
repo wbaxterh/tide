@@ -11,8 +11,8 @@ is slow so you can try Cancel. The data is fictional.
 
 ![Android surf report in loading, failed, empty, cancelled and populated states](/img/reports-android.png)
 
-The Android 15 emulator ran the five states above. The SwiftUI host
-and its test are included; the iOS Simulator result is pending.
+The Android 15 emulator and iOS Simulator ran the request flow.
+Image rendering has been checked on Android and in Chromium.
 
 ## Keep the request in the model
 
@@ -67,6 +67,35 @@ Cancelling a write cannot undo work already accepted by a server.
 - Downloads are limited to 1 MiB. The default timeout is 15 seconds,
   clamped to 1 through 120,000 milliseconds. Redirects are not followed.
   The API does not expose response headers or error bodies.
+
+## Pictures in a row
+
+The first card fetches a coastline. The second uses a bundled illustration.
+The third intentionally gets invalid image bytes. Its fallback leaves the
+forecast readable and the card the same height.
+
+```moonbit
+@tide.image("asset:pier.png", label="Huntington Pier at sunset", height=56)
+@tide.image("https://example.org/coast.png", label="Seal Beach coastline",
+  height=56, fit=Cover, placeholder="Loading coast…", fallback="View unavailable")
+```
+
+Put bundled files in `assets/images/` and rebuild. Use a simple filename
+with letters, digits, `_` or `-` and a `.png`, `.jpg` or `.jpeg` extension.
+Use `Contain` to show the entire picture, `Cover` to crop from the center
+or `Stretch` to fill both dimensions. Height defaults to 160 logical units.
+The required label stays available to assistive technology in every state.
+
+The renderer owns the download. Changing the source or removing the row
+retires its request. Public, versioned URLs work best: successful pictures
+are reused by source in memory, with no expiration timer. Android budgets
+16 MiB for decoded images, iOS uses the same cache cost target and the
+preview keeps up to 16 sources. A new URL requests fresh pixels. Failed
+loads can retry when the row is mounted again.
+
+Network images use the same HTTPS, loopback, redirect and 1 MiB rules
+as the example above, with a 15-second timeout. Keep images within 4096
+pixels per side and 4,194,304 pixels total. The preview needs CORS.
 
 ## Run locally
 
