@@ -18,7 +18,7 @@ drive the same app by tapping controls and reading the screen as text.
 ![Android screenshots of a budget form, a ledger and a dark summary](/img/tide-apps.png)
 
 The Budget example and a generated finance tracker running on Android.
-Sudoku also runs in the iOS Simulator. The newer forms still need iOS
+Sudoku and Budget also run in the iOS Simulator. The collection editor still needs iOS
 verification. See [what works on each platform](./capabilities).
 
 ## The bet

@@ -65,6 +65,15 @@ test "C-24: reject, correct and cancel without losing a hidden note" {
   rt.tap("save")
   assert_true(rt.model().changed)
   assert_eq(rt.read("row:Memo"), "Memo")
+  inspect(
+    rt.element().children[2].children[1].outline(),
+    content=(
+      #|Row spacing=8
+      #|  Button #edit:Memo "Edit" label="Edit Memo" variant="outline" on:tap
+      #|  Button #delete:Memo "Delete" tone="danger" label="Delete Memo" on:tap
+      #|
+    ),
+  )
   rt.tap("edit:Memo")
   assert_false(rt.model().changed)
   rt.type_text("name", "Lost")

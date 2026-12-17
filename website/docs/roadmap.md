@@ -30,7 +30,8 @@ flowchart LR
 
 - The budget example uses a shared page style, summary and form cards,
   a discard confirmation and a Recent saves screen. A typed JSON snapshot
-  keeps the last ten budgets. SwiftUI device verification is pending.
+  keeps the last ten budgets. CI checks validation, reset, restart and
+  navigation on Android and in the iOS Simulator.
 - An app can call native code by name and get the answer back as a message.
   Sudoku uses it to keep the game across a force stop, checked on the emulator.
 - The Sudoku core builds as a native library and is driven from C on Linux.

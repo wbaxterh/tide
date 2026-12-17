@@ -14,7 +14,7 @@ STAGES = ("base", "change")
 
 
 def prepare(root, model, count, design=False, pages=False, layouts=False, lean=False, edits=False,
-            *, minimal=False, narrow=False, collections=False, editor=False):
+            *, minimal=False, narrow=False, collections=False, editor=False, peers=False):
     lean = lean or collections or editor
     if edits and not (lean or layouts):
         raise ValueError("Focused changes require --layouts or --lean")
@@ -47,7 +47,7 @@ def prepare(root, model, count, design=False, pages=False, layouts=False, lean=F
     pilot.save(root / "plan.json", {
         "model": model, "rounds": count, "design": design or pages, "pages": pages,
         "layouts": layouts, "lean": lean, "edits": edits, "collections": collections,
-        "editor": editor, "narrow": narrow, "minimal_system": pilot.BENCH_SYSTEM if minimal else None,
+        "editor": editor, "peers": peers, "narrow": narrow, "minimal_system": pilot.BENCH_SYSTEM if minimal else None,
         "hashes": {p.name: pilot.digest(p) for p in root.glob("*.txt")},
     })
 
@@ -72,7 +72,7 @@ def trials(root, plan):
                     code = source.read_text(encoding="utf-8")
                     if plan.get("edits"):
                         prompt = incremental.prompt(arm, code, request, (root / "design.txt").read_text(encoding="utf-8"),
-                                                    narrow=plan.get("narrow", False))
+                                                    narrow=plan.get("narrow", False), peers=plan.get("peers", False))
                     else:
                         prompt += "\n" + request + "\n" + code
                 yield n, stage, arm, path, prompt
@@ -220,6 +220,7 @@ def main():
     parser.add_argument("--collections", action="store_true", help="Use the lean guide plus typed keyed records")
     parser.add_argument("--editor", action="store_true", help="Use the declarative editor guide")
     parser.add_argument("--edits", action="store_true", help="Request focused changes in both arms")
+    parser.add_argument("--peers", action="store_true", help="Require equal category emphasis and cents labels in both edits")
     parser.add_argument("--reuse-base", help="Replay a measured run's base answers with --edits")
     parser.add_argument("--minimal", action="store_true", help="Use the short primary agent for new requests")
     parser.add_argument("--narrow", action="store_true", help="Show four lines around each edit anchor instead of eight")
@@ -228,8 +229,8 @@ def main():
         parser.error("Expected a series name and positive round count")
     root = pilot.HERE / "runs" / args.name
     if args.command == "generate":
-        if args.narrow and not args.edits:
-            parser.error("--narrow requires --edits")
+        if (args.narrow or args.peers) and not args.edits:
+            parser.error("--narrow and --peers require --edits")
         if args.editor and args.collections:
             parser.error("Choose one of --editor and --collections")
         if args.edits and not (args.layouts or args.lean or args.collections or args.editor or args.reuse_base):
@@ -245,7 +246,7 @@ def main():
                 parser.error("Expected a matched layout series using the same model")
             prepare(root, args.model, old["rounds"], layouts=True, lean=old.get("lean", False), edits=True,
                     minimal=args.minimal, narrow=args.narrow, collections=old.get("collections", False),
-                    editor=old.get("editor", False))
+                    editor=old.get("editor", False), peers=args.peers)
             plan = read(root / "plan.json")
             if any(plan["hashes"][f] != old["hashes"][f] for f in ("change.txt", "tide.txt", "expo.txt")):
                 raise ValueError("Seed prompts differ")
@@ -260,7 +261,8 @@ def main():
                                             "base_agent": stage_agent(old, "base")})
         else:
             prepare(root, args.model, args.rounds, args.design, args.pages, args.layouts, args.lean, args.edits,
-                    minimal=args.minimal, narrow=args.narrow, collections=args.collections, editor=args.editor)
+                    minimal=args.minimal, narrow=args.narrow, collections=args.collections, editor=args.editor,
+                    peers=args.peers)
     plan = read(root / "plan.json")
     if not re.fullmatch(r"openai/[a-zA-Z0-9_.-]+", plan["model"]):
         parser.error("Expected openai/model")

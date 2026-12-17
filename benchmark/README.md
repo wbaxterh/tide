@@ -333,6 +333,19 @@ on output (1,437 vs 4,343). Each configuration has only one matched pair.
 Both Android apps passed in light and dark modes and Tide passed `--crud`.
 See `website/static/img/editor-comparison.png` for the device captures.
 
+### Equal category totals
+
+`python -B benchmark/finance.py generate peers01 --edits --minimal --narrow --peers --reuse-base editor01`
+reuses the original app files and their usage. Both change prompts ask
+for equal emphasis and cents labels. Tide also gets the `metrics_page`
+signature. Review the edits, then run `python -B benchmark/finance.py score peers01`.
+Use the `editor` Android stage to check the upgrade.
+
+The changes cost 4,261 Tide tokens and 4,870 Expo tokens. Both apps passed
+14/14 functional scenarios. Combined totals of 9,229 and 12,335 include
+the original base once each. This replay shares its bases with `editor01`
+and does not count as an independent full build.
+
 ## Ten changes to the same app
 
 `evolve.py` starts from the two changed answers in round 1 of `finance01`.

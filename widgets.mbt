@@ -313,6 +313,78 @@ pub fn[Msg] summary_page(
 }
 
 ///|
+/// Give peer values the same prominence, in the supplied order. Use
+/// `summary_page` instead when a single metric is the headline. Each
+/// triple holds a unique value key, label and formatted value.
+///
+/// ```mbt check
+/// test {
+///   let screen = @tide.metrics_page(
+///     "Activity",
+///     [("walk", "Walk", "8"), ("run", "Run", "0")],
+///     back=0,
+///     subtitle="Kilometers",
+///     depth=2,
+///   ).lower()
+///   inspect(
+///     screen.children[1].outline(),
+///     content=(
+///       #|Column spacing=6 card=true summary=true
+///       #|  Text "Walk" style="section" heading=true
+///       #|  Text #walk "8" tone="accent" style="metric"
+///       #|
+///     ),
+///   )
+///   inspect(
+///     screen.children[2].outline(),
+///     content=(
+///       #|Column spacing=6 card=true summary=true
+///       #|  Text "Run" style="section" heading=true
+///       #|  Text #run "0" tone="accent" style="metric"
+///       #|
+///     ),
+///   )
+///   assert_true(screen.find(fn(n) { n.key == Some("back") }) is Some(_))
+///   let empty = @tide.metrics_page("Activity", [], back=0, empty="No trips").lower()
+///   inspect(
+///     empty.children[1].outline(),
+///     content=(
+///       #|Column spacing=12 card=true
+///       #|  Text "No trips" tone="muted"
+///       #|
+///     ),
+///   )
+/// }
+/// ```
+pub fn[Msg] metrics_page(
+  title : String,
+  metrics : Array[(String, String, String)],
+  back~ : Msg,
+  back_label~ : String = "Back",
+  subtitle? : String,
+  depth~ : Int32 = 1,
+  style~ : PageStyle = ocean(),
+  empty~ : String = "No data yet",
+) -> Node[Msg] {
+  let content = metrics.map(fn(metric) {
+    let (key, label, value) = metric
+    summary_card(label, value, key~)
+  })
+  if content.is_empty() {
+    content.push(card([text(empty, tone=Muted)]))
+  }
+  page(
+    title,
+    content,
+    title_key="heading",
+    back=("back", back_label, back),
+    subtitle?,
+    depth~,
+    style~,
+  )
+}
+
+///|
 /// A full-page editor. Cancel is also the page back action. The model owns
 /// validation and decides when to supply the optional inline error.
 /// Keys are "heading", "cancel", "save" and "error".
@@ -710,6 +782,7 @@ pub fn[Msg] button(
 
 ///|
 /// A themed button. Reserve Primary for the main action on a screen.
+/// Use `spoken` to distinguish repeated actions such as Edit on each row.
 ///
 /// ```mbt check
 /// test {
@@ -728,6 +801,7 @@ pub fn[Msg] action(
   variant~ : ActionStyle = Primary,
   selected~ : Bool = false,
   disabled~ : Bool = false,
+  spoken? : String,
   key? : String,
 ) -> Node[Msg] {
   let tone : Tone = match variant {
@@ -735,7 +809,7 @@ pub fn[Msg] action(
     Destructive => Danger
     _ => Plain
   }
-  let b = button(label, on_tap~, tone~, selected~, disabled~)
+  let b = button(label, on_tap~, tone~, selected~, disabled~, spoken?)
   let props = match variant {
     Outline => [..b.props, ("variant", Str("outline"))]
     Ghost => [..b.props, ("variant", Str("ghost"))]
