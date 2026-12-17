@@ -8,7 +8,23 @@ Tide borrows its verification approach from
 [Selûne](https://github.com/CharlesHoskinson/selune): state each claim, attach
 evidence, and never report a check stronger than it is.
 
-Everything on this page runs in `scripts/gate.sh`, locally and in CI.
+The core checks run in `scripts/gate.sh`, locally and in CI.
+
+The separate `benchmark/series.py` pilot tests generated habit trackers for
+creation, filtering, streaks and deletion. It drives Tide through Wasm and
+React through stand-in native controls. It measures first attempts only.
+`benchmark/finance.py` also checks a change to an existing app. The new
+version must read the ledger saved by the original version. Both use a
+simulated string store. Neither pilot checks native layout or measures
+tokens to a store build.
+
+`benchmark/evolve.py` starts with a passing finance pair. It reruns the
+existing scenarios and adds one for each of ten requests. Compiler and
+test failures go back to the model for up to two repairs per request.
+`benchmark/finance/device.py` separately checks the starting and final
+apps on Android with Compose and Expo Go. It saves a transaction, then
+looks for it after the upgrade. This smoke test does not cover every
+feature on a device.
 
 ## Obligations
 
@@ -24,7 +40,8 @@ Everything on this page runs in `scripts/gate.sh`, locally and in CI.
 | The app hears nothing from a stream after closing it | same model | **simulated** | invariant `quiet` |
 | The core refuses an event from an older screen | unit test | **tested** | `tide_test.mbt` |
 | The core behaves as the model says, step for step | 200 model traces per run, replayed on the Wasm core | **tested** | `scripts/replay.mjs`, `examples/probe` |
-| Every public function has an example, and the example does what the [reference](./api) shows | 40 examples in doc comments, run by `moon test`; `scripts/api.py check` refuses a function without one | **tested** | the doc comments in the core's `.mbt` files |
+| Every public function has an example, and the example does what the [reference](./api) shows | `moon test` runs the examples; `scripts/api.py check` refuses a function without one | **tested** | the doc comments in the core's `.mbt` files |
+| A rejected budget edit leaves the saved total intact, correction clears the error, reset restores the last save and theme changes preserve edits | Drive the model and compare the patched tree with the new view | **tested** | `examples/budget/budget_test.mbt` |
 | Generated puzzles have exactly one solution | solver count in tests | **tested** | `examples/sudoku/sudoku_test.mbt` |
 | A full game reaches "Solved" | scripted play through the runtime | **tested** | same file |
 
@@ -129,6 +146,12 @@ the ones Sudoku draws.
 | Android | Google's Accessibility Test Framework, 13 checks over the tree of nodes TalkBack reads, with a screenshot for contrast | `scripts/android-audit.sh`, in CI |
 | iOS | `performAccessibilityAudit` in an XCUITest | `scripts/ios-touch.sh`, in CI |
 
+Each Android audit writes a separate run directory under
+`_build/android-audits/<example>/` with the findings, Gradle output and
+available instrumentation results. A successful Gradle exit without a
+recorded accessibility scan fails the script. The Android workflow collects
+these directories and the budget screenshots in `android-accessibility`.
+
 One kind of finding is exempt and counted in the output: the squares of the
 board and the digits of the pad are nine across, and nine touch targets of 48
 dp (44 points on iOS) do not fit across a phone. On Android they must still be
@@ -160,6 +183,62 @@ so on iOS the core test is the only check that one arrives.
 
 An audit is not a person using a screen reader. Nobody has yet played a game
 with TalkBack or VoiceOver on.
+
+### Declarative editor
+
+`editor_test.mbt` drives a filtered notebook through the runtime. It
+checks loading, blank names, duplicate names in a hidden folder, correction,
+cancel, moving a note between folders, renaming and deleting. It tests
+when the editor signals an accepted mutation. These are tests, not proofs.
+
+The Android 15 `editor01` app rejected a blank form, accepted a corrected
+entry and showed the expected totals in both themes. The `--crud` check
+renamed a filtered record and verified both the rename and deletion after
+separate restarts. The editor has not run in the iOS Simulator.
+
+### Keyed collections
+
+`collection_test.mbt` checks that renaming a record in a filtered list
+preserves order and hidden rows. It rejects collisions and missing original
+keys. It also feeds a stored JSON array to a fresh runtime and checks that
+failed reads, broken JSON, bad records and duplicate keys cannot trigger a
+write. These are executable examples and runtime tests, not proofs.
+
+On the Android 15 emulator, `benchmark/finance/device.py tide collections`
+with `--crud` renamed Bus to BusPass while Lunch was filtered out. After
+a force stop both rows returned. After deleting BusPass and restarting,
+only Lunch remained and the balance was -725. iOS has not run this check.
+
+### Budget form
+
+The `C-22/C-23` core test in `tide_test.mbt` switches between `edit_page`
+and `summary_page`, checks Cancel, Save, Back and a header action, and
+rebuilds the summary from patches. It checks that only the primary number
+has metric styling. This is a tree check, not a visual comparison.
+
+`examples/budget/budget_test.mbt` feeds the last JSON write into a fresh
+runtime, checks that eleven saves leave the latest ten in order, and checks
+that failed reads, malformed JSON and invalid limits cause no write.
+`python3 scripts/android-budget-check.py` uses the debug budget APK on the
+test emulator. It resets the example, changes the limit to $725, force-stops
+the process, and reads the amount from both the summary and Recent saves.
+It opens the saved entry and presses Android Back twice, checking the
+history and then the editor. The core test opens an older entry and checks
+that returning leaves the latest limit intact without a storage write.
+
+`scripts/android-build.sh debug budget` followed by `scripts/android-audit.sh budget`
+checks that the Android accessibility node exposes the validation message,
+an invalid save leaves the total alone, and a corrected save becomes the reset
+point. It opens the confirmation twice: Android Back keeps the draft and
+Discard restores the saved value. The audit covers Ocean, Ocean with an
+error, Plum in dark mode, empty and populated history, and a saved entry.
+It checks the sample palettes, not arbitrary app colors or a live TalkBack session.
+On Android 15 at 320 dp, all six states passed 13 checks each without
+exemptions. The system Back key returned from detail to history and then
+to the editor. That run used three-button navigation, not a swipe gesture.
+
+The SwiftUI checks (`scripts/ios-build.sh budget`, `scripts/ios-touch.sh budget`)
+have not run yet. The browser's iOS skin is a preview only.
 
 ## The gallery
 

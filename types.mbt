@@ -28,6 +28,71 @@ pub(all) enum Tone {
 }
 
 ///|
+/// Type roles are independent of color. Title and Section are headings.
+#derive(Eq, Debug)
+pub(all) enum TextStyle {
+  Body
+  Title
+  Section
+  Caption
+  Metric
+}
+
+///|
+/// Emphasis of an ordinary action outside a ruled grid.
+#derive(Eq, Debug)
+pub(all) enum ActionStyle {
+  Primary
+  Outline
+  Ghost
+  Destructive
+}
+
+///|
+/// Opaque RGB colors (0xRRGGBB). Pair accent with readable button text.
+/// Card backgrounds must contrast with the platform's light or dark labels.
+#derive(Eq, Debug)
+pub(all) struct Colors {
+  accent : Int32
+  on_accent : Int32
+  card : Int32
+  border : Int32
+}
+
+///|
+/// Both appearances travel together. A themed column scopes these tokens
+/// to its descendants. Radius is in logical units, clamped to 0 through 32.
+#derive(Eq, Debug)
+pub(all) struct Theme {
+  light : Colors
+  dark : Colors
+  radius : Double
+}
+
+///|
+/// Colors for a page and the text on it. Choose ink and muted colors
+/// readable against both the canvas and the card surface.
+#derive(Eq, Debug)
+pub(all) struct Canvas {
+  background : Int32
+  ink : Int32
+  muted : Int32
+}
+
+///|
+/// Root page tokens. The inset also pads cards. The type scale is a
+/// multiplier for titles, section headings and metrics before system scaling.
+#derive(Eq, Debug)
+pub(all) struct PageStyle {
+  theme : Theme
+  light : Canvas
+  dark : Canvas
+  inset : Double
+  gap : Double
+  type_scale : Double
+}
+
+///|
 /// How much a button's background stands out, apart from what its tone
 /// says. Use it to mark things that relate to the user's selection.
 #derive(Eq, Debug)

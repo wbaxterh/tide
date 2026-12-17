@@ -175,19 +175,66 @@ export function readNode(json) {
   return { kind: json.kind, key: json.key ?? null, props, events: json.events, children: json.children.map(readNode) };
 }
 
+const rgb = n => `#${Number(n).toString(16).padStart(6, "0")}`;
+
 /** Draws `screen` into `container` and keeps it current. Skins are CSS: see tide-preview.css. */
 export function mount(screen, container) {
+  let returnKey;
+  let returnScroll;
+  let previousDepth;
   const draw = () => {
     // The screen scrolls, unless the app gave the scrolling to a list that fills: then it is fixed.
     const root = screen.root;
+    const display = container.closest(".display") ?? container;
+    const page = root.props.inset !== undefined;
+    const depth = root.props.depth ?? (root.props.backKey !== undefined ? 1 : 0);
+    if (previousDepth !== depth) container.scrollTop = 0;
+    previousDepth = depth;
+    display.classList.toggle("t-theme", page);
+    for (const [token, name] of Object.entries({ Background: "bg", Ink: "label", Muted: "muted" })) {
+      if (page) {
+        const light = rgb(root.props[`light${token}`]);
+        const dark = rgb(root.props[`dark${token}`]);
+        display.style.setProperty(`--${name}`, `light-dark(${light}, ${dark})`);
+      } else display.style.removeProperty(`--${name}`);
+    }
+    container.style.padding = page ? `${root.props.inset}px` : "";
+    container.style.setProperty("--card-pad", `${root.props.inset ?? 16}px`);
+    container.style.setProperty("--scale-type", root.props.typeScale ?? 1);
     container.classList.toggle("fixed", root.kind === "Column" && root.children.some((child) => child.kind === "List" && child.props.fill));
-    container.replaceChildren(render(root, [], screen));
+    // A controlled edit replaces the DOM. Keep the caret in this skin only.
+    const active = document.activeElement;
+    const hadFocus = container.contains(active);
+    const editing = hadFocus && active.matches("input.t-field");
+    container.replaceChildren(render(root, [], screen, false, container.id));
+    const dialog = container.querySelector(".t-dialog");
+    if (dialog) {
+      returnScroll ??= container.scrollTop;
+      container.scrollTop = 0;
+      for (const sibling of dialog.parentElement.children) sibling.inert = sibling !== dialog;
+      if (hadFocus) {
+        returnKey = active.dataset.key;
+        dialog.querySelector("button").focus({ preventScroll: true });
+      }
+    } else if (returnScroll !== undefined) {
+      container.scrollTop = returnScroll;
+      if (returnKey) container.querySelector(`[data-key="${CSS.escape(returnKey)}"]`)?.focus({ preventScroll: true });
+      returnKey = undefined;
+      returnScroll = undefined;
+    } else if (editing) {
+      const next = [...container.querySelectorAll("input.t-field")].find(input =>
+        active.dataset.key ? input.dataset.key === active.dataset.key : input.dataset.path === active.dataset.path);
+      if (next && !next.disabled) {
+        next.focus({ preventScroll: true });
+        next.setSelectionRange(active.selectionStart, active.selectionEnd);
+      }
+    }
   };
   screen.views.push(draw);
   draw();
 }
 
-function render(node, path, screen, cell = false) {
+function render(node, path, screen, cell, prefix) {
   const el = (tag, className) => {
     const made = document.createElement(tag);
     made.className = className;
@@ -196,15 +243,48 @@ function render(node, path, screen, cell = false) {
     return made;
   };
   const children = (parent, cells = false) => {
-    node.children.forEach((child, index) => parent.append(render(child, [...path, index], screen, cells)));
+    node.children.forEach((child, index) => parent.append(render(child, [...path, index], screen, cells, prefix)));
     return parent;
   };
   const tone = node.props.tone ? ` tone-${node.props.tone}` : "";
 
   switch (node.kind) {
     case "Column": {
+      if (node.props.dialog) {
+        const overlay = el("div", "t-dialog");
+        const panel = document.createElement("section");
+        panel.setAttribute("role", "alertdialog");
+        panel.setAttribute("aria-label", node.props.text);
+        const title = document.createElement("strong");
+        title.textContent = node.props.text;
+        const detail = document.createElement("p");
+        detail.textContent = node.props.detail;
+        detail.id = `${prefix}-dialog-detail`;
+        panel.setAttribute("aria-describedby", detail.id);
+        const actions = document.createElement("div");
+        actions.className = "t-row";
+        panel.append(title, detail, children(actions));
+        overlay.append(panel);
+        overlay.addEventListener("keydown", event => {
+          if (event.key === "Escape") screen.send([...path, 0], "Tap");
+        });
+        return overlay;
+      }
       const box = children(el("div", "t-column"));
       box.style.gap = `${node.props.spacing ?? 0}px`;
+      if (node.props.card) box.classList.add("t-card");
+      if (node.props.summary) box.classList.add("t-summary");
+      if (node.props.lightAccent !== undefined) {
+        box.classList.add("t-theme");
+        for (const [token, name] of Object.entries({
+          Accent: "accent", OnAccent: "on-accent", Card: "card", Border: "border",
+        })) {
+          const light = rgb(node.props[`light${token}`]);
+          const dark = rgb(node.props[`dark${token}`]);
+          box.style.setProperty(`--${name}`, `light-dark(${light}, ${dark})`);
+        }
+        box.style.setProperty("--radius", `${node.props.radius}px`);
+      }
       return box;
     }
     case "Row": {
@@ -227,9 +307,11 @@ function render(node, path, screen, cell = false) {
     case "Text": {
       const text = el("div", `t-text${tone}${node.props.align ? ` align-${node.props.align}` : ""}`);
       text.textContent = node.props.text ?? "";
+      if (node.props.badge) text.classList.add("t-badge");
+      if (node.props.style) text.dataset.style = node.props.style;
       if (node.props.heading) {
         text.setAttribute("role", "heading");
-        text.setAttribute("aria-level", "1");
+        text.setAttribute("aria-level", node.props.style === "section" ? "2" : "1");
       }
       if (node.props.label) text.setAttribute("aria-label", node.props.label);
       return text;
@@ -238,6 +320,7 @@ function render(node, path, screen, cell = false) {
       const shade = node.props.shade ? ` shade-${node.props.shade}` : "";
       const button = el("button", `${cell ? "t-cell" : "t-button"}${tone}${shade}`);
       button.textContent = node.props.text ?? "";
+      if (!cell && node.props.variant) button.dataset.variant = node.props.variant;
       if (node.props.label) button.setAttribute("aria-label", node.props.label);
       if (node.props.selected) button.setAttribute("aria-pressed", "true");
       button.disabled = Boolean(node.props.disabled);
@@ -254,13 +337,27 @@ function render(node, path, screen, cell = false) {
       input.disabled = Boolean(node.props.disabled);
       if (node.props.label) input.setAttribute("aria-label", node.props.label);
       input.addEventListener("input", () => screen.send(path, "Input", { text: input.value }));
-      if (!node.props.text) return input;
+      const feedback = node.props.error || node.props.help;
+      if (!node.props.text && !feedback) return input;
       // The label is the field's name: drawn with it, and what a screen reader says for it.
       const box = document.createElement("label");
       box.className = "t-labeled";
       const name = document.createElement("span");
       name.textContent = node.props.text;
       box.append(name, input);
+      if (feedback) {
+        const note = document.createElement("small");
+        note.id = `${prefix}-${path.join("-")}-note`;
+        name.id = `${note.id}-label`;
+        if (node.props.text) input.setAttribute("aria-labelledby", name.id);
+        note.textContent = feedback;
+        input.setAttribute("aria-describedby", note.id);
+        if (node.props.error) {
+          input.setAttribute("aria-invalid", "true");
+          note.setAttribute("role", "alert");
+        }
+        box.append(note);
+      }
       return box;
     }
     case "Toggle": {

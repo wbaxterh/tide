@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The colors of the iOS renderer. The same values as the iOS skin in preview/tide-preview.css.
 struct TidePalette {
-    let background, label, muted, accent, onAccent, control: Color
+    var background, label, muted, accent, onAccent, control: Color
     let tint, mid, fill, rule, hairline: Color
     let dangerBackground, danger, dangerText: Color
 
@@ -42,7 +42,39 @@ private struct TideCellKey: EnvironmentKey {
     static let defaultValue: CGFloat? = nil
 }
 
+private struct TideTokens {
+    let accent, onAccent, card, border: Color
+    let radius: CGFloat
+    let ink, muted: Color?
+    let inset, scale: CGFloat
+
+    init(_ node: TideNode, _ scheme: ColorScheme, parent: TideTokens?) {
+        let mode = scheme == .dark ? "dark" : "light"
+        func color(_ name: String) -> Color {
+            Color(hex: UInt32(clamping: Int(node.number(mode + name))))
+        }
+        accent = color("Accent")
+        onAccent = color("OnAccent")
+        card = color("Card")
+        border = color("Border")
+        radius = CGFloat(node.number("radius"))
+        ink = node.props[mode + "Ink"] == nil ? parent?.ink : color("Ink")
+        muted = node.props[mode + "Muted"] == nil ? parent?.muted : color("Muted")
+        inset = node.props["inset"] == nil ? (parent?.inset ?? 16) : CGFloat(node.number("inset"))
+        scale = node.props["typeScale"] == nil ? (parent?.scale ?? 1) : CGFloat(node.number("typeScale"))
+    }
+}
+
+private struct TideTokensKey: EnvironmentKey {
+    static let defaultValue: TideTokens? = nil
+}
+
 extension EnvironmentValues {
+    fileprivate var tideTokens: TideTokens? {
+        get { self[TideTokensKey.self] }
+        set { self[TideTokensKey.self] = newValue }
+    }
+
     var tideCell: CGFloat? {
         get { self[TideCellKey.self] }
         set { self[TideCellKey.self] = newValue }
@@ -192,7 +224,18 @@ struct TideNodeView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.tideCell) private var cell
 
-    private var palette: TidePalette { TidePalette.of(scheme) }
+    @Environment(\.tideTokens) private var tokens
+
+    private var palette: TidePalette {
+        var colors = TidePalette.of(scheme)
+        if let tokens {
+            colors.accent = tokens.accent
+            colors.onAccent = tokens.onAccent
+            colors.label = tokens.ink ?? colors.label
+            colors.muted = tokens.muted ?? colors.muted
+        }
+        return colors
+    }
 
     var body: some View {
         // A disabled control is dimmed and refuses touches. The system announces it as dimmed.
@@ -210,9 +253,34 @@ struct TideNodeView: View {
 
     @ViewBuilder private var content: some View {
         switch node.kind {
+        case "Column" where node.flag("dialog"):
+            Color.clear.frame(height: 0)
+                .alert(node.text("text"), isPresented: .constant(true)) {
+                    Button(node.children[0].text("text"), role: .cancel) {
+                        screen.send(path + [0], "Tap")
+                    }
+                    Button(node.children[1].text("text"), role: .destructive) {
+                        screen.send(path + [1], "Tap")
+                    }
+                } message: {
+                    Text(node.text("detail"))
+                }
         case "Column":
+            let card = node.flag("card")
+            let shape = RoundedRectangle(cornerRadius: tokens?.radius ?? 16)
+            let scope = node.props["lightAccent"] == nil ? tokens : TideTokens(node, scheme, parent: tokens)
             VStack(alignment: .leading, spacing: CGFloat(node.number("spacing"))) { children() }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(card ? (scope?.inset ?? 16) : 0)
+                .background {
+                    if card { shape.fill(tokens?.card ?? Color(uiColor: .secondarySystemBackground)) }
+                    if node.flag("summary") { shape.fill(palette.accent.opacity(0.08)) }
+                }
+                .overlay {
+                    if card { shape.strokeBorder(node.flag("summary") ? palette.accent : (tokens?.border ?? palette.hairline)) }
+                }
+                .environment(\.tideTokens, scope)
+                .tint(scope?.accent)
         case "Row":
             HStack(alignment: .center, spacing: max(CGFloat(node.number("spacing")), 2)) { children() }
         case "List":
@@ -231,6 +299,9 @@ struct TideNodeView: View {
             if ruled { flatCell } else { button }
         case "TextField":
             let name = node.text("text")
+            let error = node.text("error")
+            let feedback = error.isEmpty ? node.text("help") : error
+            let shape = RoundedRectangle(cornerRadius: tokens?.radius ?? 10)
             VStack(alignment: .leading, spacing: 4) {
                 // The label is the field's name. The field says it, so the text is for the eye only.
                 if !name.isEmpty {
@@ -255,10 +326,18 @@ struct TideNodeView: View {
                                 .accessibilityHidden(true)
                         }
                     }
-                    .background(RoundedRectangle(cornerRadius: 10).fill(palette.control))
-                    .accessibilityHint(name.isEmpty ? "" : hint)
+                    .background(shape.fill(palette.control))
+                    .overlay {
+                        if !error.isEmpty { shape.strokeBorder(palette.dangerText) }
+                    }
+                    .accessibilityHint(feedback.isEmpty ? (name.isEmpty ? "" : hint) : feedback)
                     .modifier(Named(name: name.isEmpty ? hint : name))
                     .modifier(Spoken(node: node))
+                if !feedback.isEmpty {
+                    Text(feedback)
+                        .font(.caption)
+                        .foregroundColor(error.isEmpty ? palette.muted : palette.dangerText)
+                }
             }
         case "Toggle":
             VStack(spacing: 4) {
@@ -281,6 +360,21 @@ struct TideNodeView: View {
         }
     }
 
+    @ScaledMetric(relativeTo: .title) private var titleSize: CGFloat = 28
+    @ScaledMetric(relativeTo: .headline) private var sectionSize: CGFloat = 17
+    @ScaledMetric(relativeTo: .largeTitle) private var metricSize: CGFloat = 34
+
+    private var textFont: Font {
+        let scale = tokens?.scale ?? 1
+        switch node.text("style") {
+        case "title": return .system(size: titleSize * scale, weight: .bold)
+        case "section": return .system(size: sectionSize * scale, weight: .semibold)
+        case "caption": return .caption
+        case "metric": return .system(size: metricSize * scale, weight: .bold).monospacedDigit()
+        default: return node.text("tone") == "strong" ? .largeTitle.bold() : .body
+        }
+    }
+
     private var text: some View {
         let tone = node.text("tone")
         let color: Color
@@ -296,11 +390,14 @@ struct TideNodeView: View {
         case "end": align = .trailing
         default: align = .leading
         }
+        let badge = node.flag("badge")
         return Text(node.text("text"))
             // Text styles, not fixed sizes, so text follows the system's Dynamic Type setting.
-            // At the default setting these are 34 and 17 points.
-            .font(tone == "strong" ? .largeTitle.weight(.bold) : .body)
-            .foregroundColor(color)
+            .font(textFont)
+            .foregroundColor(badge ? palette.onAccent : color)
+            .padding(.horizontal, badge ? 10 : 0)
+            .padding(.vertical, badge ? 4 : 0)
+            .background { if badge { Capsule().fill(palette.accent) } }
             .frame(maxWidth: .infinity, alignment: align)
             .modifier(Spoken(node: node))
     }
@@ -337,6 +434,9 @@ struct TideNodeView: View {
             default: break
             }
         }
+        let variant = node.text("variant")
+        if variant == "outline" || variant == "ghost" { background = .clear }
+        let shape = RoundedRectangle(cornerRadius: tokens?.radius ?? 10)
         // Inside a square grid a button fills its cell and sizes its text to it.
         let size: CGFloat = cell.map { max($0 * 0.5, 1) } ?? 17
         return Button(action: { screen.send(path, "Tap") }) {
@@ -350,7 +450,8 @@ struct TideNodeView: View {
                 .multilineTextAlignment(.center)
                 .foregroundColor(foreground)
                 .frame(maxWidth: .infinity, minHeight: cell == nil ? 38 : 0, maxHeight: cell == nil ? nil : .infinity)
-                .background(RoundedRectangle(cornerRadius: 10).fill(background))
+                .background(shape.fill(background))
+                .overlay { if variant == "outline" { shape.strokeBorder(palette.accent) } }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

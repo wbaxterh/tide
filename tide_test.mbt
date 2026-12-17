@@ -18,6 +18,52 @@ test "identical trees produce no patches" {
 }
 
 ///|
+test "C-22/C-23: editor and summary keep control keys and dispatch page actions" {
+  let fields = [
+    @tide.text_field("", key="title", label="Title", on_input=fn(s) { s }),
+  ]
+  let app : @tide.App[String, String] = {
+    init: "edit",
+    update: fn(_, msg) { msg },
+    view: fn(state) {
+      if state == "saved" {
+        @tide.summary_page(
+          "Overview",
+          ("total", "Total", "100"),
+          [("fees", "Fees", "2")],
+          back="edit",
+          trailing=("more", "More", "details"),
+        )
+      } else {
+        @tide.edit_page(
+          "Edit",
+          fields,
+          cancel="cancelled",
+          save="saved",
+          error=if state == "edit" { "Required" } else { "" },
+        )
+      }
+    },
+  }
+  let rt = @tide.Runtime::start(app)
+  let before = rt.element()
+  assert_eq(rt.read("error"), "Required")
+  rt.tap("cancel")
+  assert_eq(rt.model(), "cancelled")
+  assert_eq(fields.length(), 1)
+  assert_true(rt.element().find(fn(el) { el.key == Some("error") }) is None)
+  rt.tap("save")
+  check_round_trip(before, rt.element())
+  assert_eq(rt.prop_of("total", "style"), "metric")
+  assert_eq(rt.prop_of("fees", "style"), "")
+  rt.tap("back")
+  assert_eq(rt.model(), "edit")
+  rt.tap("save")
+  rt.tap("more")
+  assert_eq(rt.model(), "details")
+}
+
+///|
 test "patches rebuild the next tree" {
   check_round_trip(screen(["a", "b", "c"]), screen(["a", "x"]))
   check_round_trip(screen([]), screen(["a", "b"]))

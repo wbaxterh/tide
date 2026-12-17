@@ -100,6 +100,65 @@ pub fn[Msg] tell(name : String, args : Json) -> Call[Msg] {
 }
 
 ///|
+/// Read a JSON snapshot at startup and write one only when `save` returns
+/// Some. Missing data is Ok(None); malformed data and read errors are Err.
+/// Keep edits disabled until `restore` reaches update. Writes are unacknowledged.
+///
+/// ```mbt check
+/// test {
+///   let fx : @tide.Effects[String, Result[String?, String]] = @tide.persist(
+///     "name",
+///     restore=fn(result) { result },
+///     save=fn(_, _) { None },
+///   )
+///   inspect(
+///     fx.at_start[0].args.stringify(),
+///     content=(
+///       #|{"key":"name"}
+///     ),
+///   )
+/// }
+/// ```
+pub fn[Model, Msg, Value : ToJson + @json.FromJson] persist(
+  key : String,
+  restore~ : (Result[Value?, String]) -> Msg,
+  save~ : (Model, Msg) -> Value?,
+) -> Effects[Model, Msg] {
+  {
+    at_start: [
+      call("storage.get", { "key": ToJson::to_json(key) }, reply=fn(answer) {
+        let result : Result[Value?, String] = match answer {
+          Ok(Null) => Ok(None)
+          Ok(String(raw)) =>
+            try {
+              let value : Value = @json.from_json(@json.parse(raw))
+              Ok(Some(value))
+            } catch {
+              _ => Err("Invalid snapshot")
+            }
+          Ok(_) => Err("Expected stored text")
+          Err(error) => Err(error)
+        }
+        Some(restore(result))
+      }),
+    ],
+    after: fn(model, msg) {
+      match save(model, msg) {
+        None => []
+        Some(value) =>
+          [
+            tell("storage.set", {
+              "key": ToJson::to_json(key),
+              "value": ToJson::to_json(ToJson::to_json(value).stringify()),
+            }),
+          ]
+      }
+    },
+    listen: fn(_) { [] },
+  }
+}
+
+///|
 /// A stream of events from the phone: a timer, a sensor, the app going to
 /// the background. The host keeps sending until the app stops asking.
 pub(all) struct Sub[Msg] {

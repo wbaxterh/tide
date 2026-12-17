@@ -18,6 +18,8 @@ PAGE = ROOT / "website" / "docs" / "api.md"
 # The page's sections, in reading order: a source file and what it is about.
 SECTIONS = [
     ("runtime.mbt", "An app and its runtime", "What an app is, and the thing that runs one."),
+    ("collection.mbt", "Keyed collections", "Ordered, typed records in the model."),
+    ("editor.mbt", "Collection editors", "A list and a form sharing one typed draft."),
     ("widgets.mbt", "Components", "What `view` returns. The set is closed: these ten and no others."),
     ("effects.mbt", "Talking to the phone", "Calls and streams: how an app reaches storage, the clock, or any native module."),
     ("testing.mbt", "Testing", "Driving an app and reading its screen as text, with no device."),

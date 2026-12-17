@@ -22,9 +22,9 @@ The work list behind this page, one issue per feature, is the
 | Area | React Native items | Both | Android only | Core only | Not yet |
 |---|---|---|---|---|---|
 | Components | 14 | 10 | 0 | 0 | 4 |
-| Layout and style | 6 | 4 | 0 | 0 | 2 |
+| Layout and style | 6 | 4 | 1 | 0 | 1 |
 | Interaction | 6 | 3 | 0 | 0 | 3 |
-| Platform APIs | 14 | 3 | 0 | 0 | 11 |
+| Platform APIs | 14 | 3 | 1 | 0 | 10 |
 | Device features | 12 | 1 | 0 | 0 | 11 |
 
 Sudoku uses text, buttons and grids only. The rest were seen through the
@@ -99,8 +99,78 @@ nesting, and Tide cannot express it.
 | Semantic color and weight | `tone` | both |
 | Sizing, alignment, weight | | none |
 | Grids | `grid` | both |
-| Custom colors, fonts, borders | themes, not per-node styles | planned |
+| Custom colors, fonts, borders | `column(theme=...)`, `card` | Android for colors and borders; custom fonts planned |
 | Dark mode, dynamic type | renderer follows the system | both, checked by each platform's audit |
+
+### Cards and forms
+
+For a list with add, edit and delete actions, start with the
+[collection editor](./editor). For a standalone form, compose the
+controls below.
+
+Use `page("Monthly budget", content)` for a screen with a heading.
+It defaults to `ocean()`. Override `PageStyle` to change the canvas,
+text colors, page gap, page and card insets, and the scale of titles,
+section headings and metrics. The platform still scales text for the user.
+Pass `back=(key, label, message)` on a detail page. The app decides which
+screen to show when that message arrives.
+
+`summary_card` pairs a heading with a large value. `data_row` puts a label
+and value side by side, with optional actions below. Use `empty_state` to
+explain how to get started when the collection has no rows.
+
+Use `summary_page` when one number matters most. It highlights that value
+and groups the rest in a plain card. The first item in each triple is the
+value's key. `edit_page` wraps your fields in a card with an optional inline
+error. Cancel doubles as Back. The editor reserves `heading`, `cancel`,
+`save` and `error`, leaving `title` available for a field. The model still
+decides whether to save. `positive_int` rejects zero, signs, whitespace,
+non-ASCII digits and overflow. Set `digits` to cap the input length.
+
+Set `theme` on a column once. Its children inherit light and dark accent,
+on-accent, card and border colors plus a corner radius. Use `Title` for a
+screen, `Section` for a group, `Metric` for a number and `Caption` for a
+note. Only the first two styles automatically mark text as a heading.
+
+The [budget example](https://github.com/wbaxterh/tide/tree/main/examples/budget)
+keeps two `Field` values in the model. `edit` validates silently until
+`check` reveals errors. A `form_field` then replaces its help with the
+error until corrected. Save only when both errors are `None`. Create fresh
+fields from the accepted values so `reset` returns to the last save.
+`Field::required` rejects blank text. `dirty()` compares the draft with
+its initial value, so typing and then undoing the edit disables Reset.
+
+`persist` uses a string storage key and a typed JSON snapshot. The example
+waits for the startup read before showing the form, starts with sample data
+only when there are no saves, and keeps the ten most recent accepted budgets.
+A read or decode error blocks edits to protect the stored data. Writes are
+fire-and-forget: use `call` directly if the app needs a write receipt.
+
+For small ordered lists use `Collection::new` with a stable string key.
+Pass `waiting=true` for storage and feed the startup result to `restore`.
+`save(record, None)` appends; `save(record, Some(originalKey))` edits in
+place, including renames. Check the optional result before navigating.
+A duplicate key or missing original rejects the edit. `filter` returns a
+separate array, so saving the collection retains hidden records. Return
+`snapshot()` from `persist` only on accepted changes. Failed reads and
+invalid arrays block writes. Use immutable records: array copies are shallow.
+Lookups use a map. Writes copy and reindex the list, so they take linear time.
+
+Use `form_card` for a heading, fields and an action row. `action` has
+`Primary`, `Outline`, `Ghost` and `Destructive` variants. `selector` takes
+short options as `(key, label, message)` triples and renders a row of
+buttons. The model supplies the selected key. Use `badge` for short status
+text and `notice` for a heading with an explanation.
+
+For a destructive choice, append `confirm` to the root column while the
+model awaits a decision. Handle both answers in `update` and remove the
+dialog on either answer. In the budget form, Back cancels and keeps the
+draft. Discard restores the saved values. The model ignores other edits
+while the decision is pending.
+
+Run `node scripts/preview-drive.mjs --app budget --tap limit=0,save --shots out`
+to see the rejected edit in both browser skins. The SwiftUI version still
+needs a Simulator run.
 
 ## Interaction
 
@@ -113,19 +183,19 @@ nesting, and Tide cannot express it.
 | `accessibilityState` (selected, disabled) | `selected` and `disabled` on a control | both |
 | Long press, swipe, drag | | none |
 | `Animated`, layout animation | | none |
-| Navigation stacks and tabs | | none |
+| Navigation stack | `Stack::new`, `push`, `pop`, `page` with `back`, `trailing`, `subtitle` and `depth` | Android: editor, history and detail with system Back. SwiftUI edge swipe awaits a simulator run. |
+| Tabs and drawers | | none |
 
 ## Platform APIs
 
-All of these need effects (milestone M4): a way for `update` to ask the
-platform for something and get a message back.
+Most platform services use effects. A confirmation is part of the view.
 
 | React Native | State |
 |---|---|
 | `fetch`, `WebSocket` | planned (M4) |
 | Timers | both: `clock.every`. `clock.after` is built on both and not yet seen running |
 | `AppState` (foreground, background) | both: `app.state` |
-| `Alert`, `ActionSheetIOS` | none |
+| `Alert`, `ActionSheetIOS` | Android: two-button `confirm`; choice sheets planned |
 | `Appearance` (light or dark) | none |
 | `Dimensions`, `PixelRatio` | none |
 | `Keyboard` | none |

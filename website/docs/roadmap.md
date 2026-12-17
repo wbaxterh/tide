@@ -4,7 +4,7 @@ title: Roadmap
 description: Milestones and what is true today.
 ---
 
-Last updated 2026-12-02.
+Last updated 2026-12-16.
 
 ```mermaid
 flowchart LR
@@ -23,12 +23,14 @@ flowchart LR
 | M2 Compose renderer and Android build | done but for the upload key | Sudoku runs on the Android 15 emulator; CI builds and checks the debug and the minified release build; the store bundle needs the upload key |
 | M3 SwiftUI renderer and iOS build | Simulator build done | Sudoku runs in the iOS Simulator in CI; a physical device and a signed archive need a Mac |
 | M4 Effects: storage, timers, network | started | calls and streams work; Sudoku saves its game and runs a timer on Android; network not built |
-| M5 Benchmark against Expo | | decides requirements R1 to R4 |
+| M5 Benchmark against Expo | pilot | `benchmark/` compares first attempts and a sequence of changes to a finance tracker. R1 to R4 still need the full app benchmark. |
 | M6 Sudoku in both stores | | |
 
 ## Today
 
-- 37 tests pass on the Wasm, JS and native targets.
+- The budget example uses a shared page style, summary and form cards,
+  a discard confirmation and a Recent saves screen. A typed JSON snapshot
+  keeps the last ten budgets. SwiftUI device verification is pending.
 - An app can call native code by name and get the answer back as a message.
   Sudoku uses it to keep the game across a force stop, checked on the emulator.
 - The Sudoku core builds as a native library and is driven from C on Linux.
@@ -53,6 +55,12 @@ flowchart LR
 - An XCUITest presses the real buttons in the Simulator and checks the clock
   stops in the background.
 - The minified Android release build passes the same device check as debug.
+- `Stack` holds typed routes in the model. Budget uses it to move from
+  the editor to recent saves and into one saved entry.
+- [Editor](./editor) shares a typed draft between a list and its form.
+  The [finance pilot](./benchmark) tracks generation cost and correctness.
+- `Collection` keeps ordered records in the model and supports lookup,
+  filtering, inserts, renames and deletes with JSON array snapshots.
 - A gallery of every component in every state runs on the Android emulator
   and in the iOS Simulator, and CI reads each component back off both and
   runs each platform's accessibility audit over it.

@@ -2,31 +2,47 @@
 
 # Tide
 
-An agent-first way to build iOS and Android apps, written in
-[MoonBit](https://www.moonbitlang.com).
+Build native Android and iOS screens from one [MoonBit](https://www.moonbitlang.com)
+model. Tide turns a pure `view` into Jetpack Compose and SwiftUI controls.
+You can run the same app logic in a test, tap a button by key and read the
+result without launching a simulator.
 
-**Status: early.** The core library, a verification gate and a Sudoku example
-work today. Sudoku runs on the Android emulator and in the iOS Simulator from
-one core, drawn by a Jetpack Compose renderer and a SwiftUI renderer. No
-physical phone has run it yet, and nothing is in a store.
+[Try Sudoku](https://wbaxterh.github.io/tide/preview/) ·
+[Read the docs](https://wbaxterh.github.io/tide/) ·
+[Browse the API](website/docs/api.md) ·
+[See the roadmap](website/docs/roadmap.md)
 
-Docs, the PRD and the roadmap: **https://wbaxterh.github.io/tide/**
+![Budget form, transaction ledger and dark summary on Android](website/static/img/tide-apps.png)
+
+**Early development.** Sudoku runs on the Android emulator and iOS Simulator.
+The newer Budget screens have Android coverage. Physical phones, signed
+store releases and iOS verification of the new forms are still ahead.
+
+## Start with an example
+
+| To build | Start here |
+|---|---|
+| A themed form with validation, history and saved values | [Budget](examples/budget/budget.mbt) |
+| A filtered list with create, edit and delete | [Collection editor](editor_test.mbt) |
+| A scrolling list with a fixed footer | [To-do](examples/todo) |
+| A game with timers, storage and proved placement rules | [Sudoku](examples/sudoku) |
+| A screen of native controls | [Gallery](examples/gallery) |
 
 ## Why
 
-React Native was designed for people. Coding agents pay for that in tokens:
-errors that only show up on a device, hook rules a type checker cannot see, a
-build surface spread over Metro, CocoaPods and Gradle, and several competing
-ways to do everything.
-
-Tide bets that an agent is cheaper to run when:
+Can a coding agent build the same app with half the tokens it uses for
+Expo? Tide makes four choices to test that idea:
 
 - a whole app is three pure pieces, so there is one way to write it
 - a screen can be tested as a few lines of text, with no simulator
-- mistakes are compile errors, found in milliseconds
+- typed messages catch mismatches at compile time
 - the component set is small and closed, so the manual fits in a short prompt
 
-That bet is not proven. Measuring it against Expo is on the roadmap below.
+The [benchmark](benchmark/README.md) counts input, cache, output and reasoning.
+In one matched finance trial using the declarative editor, both apps passed
+14/14 scenarios. Tide used 9,257 tokens versus Expo's 12,309, a 24.8%
+reduction. That falls short of the 50% target. The full multi-model
+benchmark is pending.
 
 ## How it works
 

@@ -9,7 +9,7 @@ description: The real app core, compiled to Wasm, drawn in an iOS skin and an An
 ![Sudoku in the iOS skin and the Android skin](/img/preview.png)
 
 The preview runs the same Sudoku core that ships in the Android app. It is
-compiled to a 108 KB Wasm module and drawn twice in the page. A tap on either
+compiled to a Wasm module and drawn twice in the page. A tap on either
 phone goes to the one core, and both screens apply the same patches.
 
 It is a third renderer, not an emulator. The real iOS Simulator cannot run

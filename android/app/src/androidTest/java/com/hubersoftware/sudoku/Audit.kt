@@ -8,8 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.UiScrollable
-import androidx.test.uiautomator.UiSelector
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.Until
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckPreset
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckResult.AccessibilityCheckResultType
@@ -55,13 +54,18 @@ abstract class Audit {
         val automation = instrumentation.uiAutomation
         // Ask for every window, then take the app's. The system needs a moment after launch
         // before it hands one over, and a system dialog may be the active window instead.
-        automation.serviceInfo = automation.serviceInfo.apply {
-            flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
-        }
+        val needed = AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
+            AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+        // Reset the service's cached accessibility tree before each snapshot.
+        // Otherwise Compose edits can leave the previous error or action in it.
+        automation.serviceInfo = automation.serviceInfo.apply { flags = flags or needed }
         val ours = instrumentation.targetContext.packageName
         fun find() = automation.windows.mapNotNull { it.root }.firstOrNull { it.packageName == ours }
-        return generateSequence { find() ?: run { Thread.sleep(500); null } }.take(40).firstOrNull()
-            ?: error("no window of $ours to audit; on screen: " + automation.windows.map { it.root?.packageName ?: it.title })
+        repeat(40) {
+            find()?.let { return it }
+            Thread.sleep(500)
+        }
+        error("no window of $ours to audit; on screen: " + automation.windows.map { it.root?.packageName ?: it.title })
     }
 
     /** The node a screen reader sees for this key. */
@@ -109,12 +113,22 @@ abstract class Audit {
     }
 
     protected fun tap(key: String) {
-        // On a short screen the number pad starts below the fold, so scroll to a node first.
-        if (!device.hasObject(By.res(key))) {
-            UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().resourceId(key))
+        // A page transition can briefly expose neither the key nor a scroll container.
+        // Use the same By selector throughout and reacquire the page after each move.
+        val target = By.res(key)
+        if (!device.wait(Until.hasObject(target), 1500)) {
+            for (direction in listOf(Direction.UP, Direction.DOWN)) {
+                for (step in 0 until 8) {
+                    if (device.hasObject(target)) break
+                    val page = device.findObject(By.scrollable(true)) ?: break
+                    val more = page.scroll(direction, 0.65f)
+                    device.waitForIdle()
+                    if (!more) break
+                }
+            }
         }
-        val node = device.wait(Until.findObject(By.res(key)), 5000)
-        assertNotNull("no node on screen has the key $key", node)
+        val node = device.wait(Until.findObject(target), 5000)
+        assertNotNull("no node on screen has the key $key in ${device.currentPackageName}", node)
         node.click()
         device.waitForIdle()
     }

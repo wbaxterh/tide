@@ -8,26 +8,32 @@ description: Agent-first mobile apps in MoonBit.
 
 ![Tide](/img/banner.svg)
 
-Tide is an agent-first way to build iOS and Android apps, written in
-[MoonBit](https://www.moonbitlang.com).
+Write the app once in [MoonBit](https://www.moonbitlang.com). Tide draws
+its screens with Jetpack Compose on Android and SwiftUI on iOS. A test can
+drive the same app by tapping controls and reading the screen as text.
 
-:::warning[Status: early]
-The core library, the Sudoku example and the verification gate work today.
-The native renderers do not exist yet, so nothing here produces an app you
-can install. The [roadmap](./roadmap) says what comes next.
-:::
+[Try Sudoku in the browser](pathname:///tide/preview/) ·
+[Build a collection editor](./editor) · [Browse the API](./api)
+
+![Android screenshots of a budget form, a ledger and a dark summary](/img/tide-apps.png)
+
+The Budget example and a generated finance tracker running on Android.
+Sudoku also runs in the iOS Simulator. The newer forms still need iOS
+verification. See [what works on each platform](./capabilities).
 
 ## The bet
 
-React Native was designed for people. Coding agents pay for that in tokens.
-Tide bets an agent is cheaper to run when:
+Tide aims to cut the tokens a coding agent needs to build an app in half
+compared with Expo. The design gives the agent a short feedback loop:
 
 - a whole app is three pure pieces: `init`, `update` and `view`
 - a screen is tested as a few lines of text, with no simulator
-- mistakes are compile errors, found in about two seconds
+- the compiler checks the messages each control can send
 - the component set is small and closed, so the manual fits in a short prompt
 
-The bet is not proven. The [PRD](./prd) defines how it gets measured.
+In one finance pilot with the declarative editor, Tide used 24.8% fewer total
+tokens. Both apps passed 14 functional scenarios. The [benchmark](./benchmark)
+explains why shorter output alone does not meet the [target](./prd).
 
 ## What an app looks like
 
@@ -74,6 +80,6 @@ repository README, where the toolchain compiles and runs it.
 | [Architecture](./architecture) | layers, wire format, event versioning |
 | [Capabilities](./capabilities) | React Native's native capabilities, and Tide's state on each |
 | [Verification](./verification) | every claim, how it is checked, how strong the check is |
-| [Sudoku](./sudoku) | the example app that ships to the stores |
+| [Sudoku](./sudoku) | the game, its proved rules and store release checklist |
 | [Roadmap](./roadmap) | milestones and current state |
 | [Brand](./brand) | logo and colors |

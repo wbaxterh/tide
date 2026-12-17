@@ -55,21 +55,55 @@ struct SudokuApp: App {
 }
 
 private struct Root: View {
-    let screen: TideScreen
-    @Environment(\.colorScheme) private var scheme
+    @ObservedObject var screen: TideScreen
 
     var body: some View {
+        if let node = screen.root { PageRoot(node: node, screen: screen) }
+    }
+}
+
+private struct PageRoot: View {
+    @ObservedObject var node: TideNode
+    let screen: TideScreen
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var direction
+
+    var body: some View {
+        let inset = CGFloat(node.props["inset"] as? Double ?? 12)
+        let back = node.props["backKey"] as? String
+        let depth = node.props["depth"] as? Double ?? (back == nil ? 0 : 1)
+        let token = scheme == .dark ? "darkBackground" : "lightBackground"
+        let background = (node.props[token] as? Double).map { Color(hex: UInt32($0)) }
+            ?? TidePalette.of(scheme).background
         // A screen taller than the phone scrolls, as it does on Android and in the preview,
         // unless the app gave the scrolling to a list: then the screen is fixed.
         Group {
             if screen.isFixed {
-                TideView(screen: screen).padding(12).frame(maxHeight: .infinity, alignment: .top)
+                TideView(screen: screen).padding(inset).frame(maxHeight: .infinity, alignment: .top)
             } else {
                 ScrollView {
-                    TideView(screen: screen).padding(12)
+                    TideView(screen: screen).padding(inset)
                 }
             }
         }
-        .background(TidePalette.of(scheme).background.ignoresSafeArea())
+        .id(depth)
+        .transition(.move(edge: .trailing))
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: depth)
+        .overlay(alignment: .leading) {
+            if let back {
+                Color.clear.frame(width: 16)
+                    .contentShape(Rectangle())
+                    .gesture(DragGesture().onEnded { drag in
+                        let delta = drag.translation
+                        let distance = direction == .rightToLeft ? -delta.width : delta.width
+                        if distance > 64 && distance > abs(delta.height) && node.text("backKey") == back {
+                            screen.tap(back)
+                        }
+                    })
+                    .accessibilityHidden(true)
+            }
+        }
+        .background(background.ignoresSafeArea())
     }
 }
