@@ -201,17 +201,18 @@ pub fn[T, D, Msg] Editor::page(
         text(label, key="row:\{id}"),
         row(
           [
-            button(
+            action(
               "Edit",
+              variant=Outline,
               key="edit:\{id}",
               spoken="Edit \{label}",
               on_tap=send(Edit(id)),
             ),
-            button(
+            action(
               "Delete",
               key="delete:\{id}",
               spoken="Delete \{label}",
-              tone=Danger,
+              variant=Destructive,
               on_tap=send(Delete(id)),
             ),
           ],

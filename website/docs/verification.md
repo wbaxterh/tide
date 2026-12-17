@@ -237,8 +237,19 @@ On Android 15 at 320 dp, all six states passed 13 checks each without
 exemptions. The system Back key returned from detail to history and then
 to the editor. That run used three-button navigation, not a swipe gesture.
 
-The SwiftUI checks (`scripts/ios-build.sh budget`, `scripts/ios-touch.sh budget`)
-have not run yet. The browser's iOS skin is a preview only.
+The SwiftUI [Budget test passed in the iOS Simulator](https://github.com/wbaxterh/tide/actions/runs/49942784279).
+It rejected invalid input, saved a corrected limit, confirmed a reset and
+restored the limit after relaunch. From a saved budget, an edge swipe
+returned to history and the Back button returned to the editor. This
+check does not cover the separate collection editor or VoiceOver.
+
+### Comparing metrics
+
+The `metrics_page` example checks the text trees of two equally styled
+cards and the empty state. The editor test checks the outlined Edit
+action and both record-specific labels. The [Android comparison](./benchmark#comparing-categories)
+shows the result at 320 dp. These are snapshots and visual inspection,
+not a screen reader assessment.
 
 ## The gallery
 

@@ -46,7 +46,9 @@ fn update(editor : @tide.Editor[Note, Note], event : @tide.EditEvent[Note, Note]
 
 Each setter returns a new draft. The page supplies New, Edit, Delete,
 Cancel and Save. `visible` chooses the rows and `describe` provides
-their text. Pass `style` to customize the page or `controls` to add filters.
+their text. Each outlined Edit action and destructive Delete action uses
+that description in its spoken label. Pass `style` to customize the page
+or `controls` to add filters.
 
 ```moonbit
 editor.page("Notes", fn(event) { event },

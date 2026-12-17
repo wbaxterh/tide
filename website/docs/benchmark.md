@@ -24,6 +24,20 @@ kept the error visible until submission. Expo labeled the filters and
 gave Food and Travel equal emphasis. Tide's Edit button used a filled
 background instead of the requested outline.
 
+## Comparing categories
+
+`peers01` reused the two `editor01` base apps. We asked both agents to
+label the units and give the two categories equal weight. Tide used
+`metrics_page`, which gives each category the same card. The editor now
+outlines Edit while retaining the record name in its spoken label.
+
+![Previous and updated breakdowns on Android, with the outlined Edit action](/img/peer-metrics.png)
+
+Both apps restored the saved lunch and showed 725 cents for Food and
+zero for Travel in light and dark modes at 320 dp. Both passed 14/14
+functional scenarios. The changes cost 4,261 Tide tokens and 4,870 Expo
+tokens. This is a replay of the change, not a second independent build.
+
 ## Keyed collections
 
 In `collections01`, both apps passed all 14 functional scenarios without

@@ -18,7 +18,7 @@ def context(source, *, narrow=False):
     return selected
 
 
-def prompt(arm, source, request, design, *, narrow=False):
+def prompt(arm, source, request, design, *, narrow=False, peers=False):
     selected = context(source, narrow=narrow)
     excerpt = "\n".join(f"{i}:{line}" for i, line in enumerate(source.splitlines(), 1)
                         if i in selected)
@@ -29,6 +29,9 @@ def prompt(arm, source, request, design, *, narrow=False):
         "expo": ("Expo React Native, strict TSX. Reuse existing components and styles. "
                  "Put testID directly on Text and Pressable or Button."),
     }
+    if peers:
+        design += "\nGive both category totals equal visual weight and label the units in cents."
+        guide["tide"] += " For peers use @tide.metrics_page(title,[(key,label,value)],back=msg,subtitle=s,depth=2)."
     return (request.split("Return the full replacement")[0] + "\n" + design + "\n" + guide[arm]
             + "\nOnly render the active screen. Return ONLY minimal source edits. Each starts with "
             "a line @@ start:end followed by raw replacement code. Replace inclusive ORIGINAL line "

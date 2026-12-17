@@ -14,9 +14,9 @@ result without launching a simulator.
 
 ![Budget form, transaction ledger and dark summary on Android](website/static/img/tide-apps.png)
 
-**Early development.** Sudoku runs on the Android emulator and iOS Simulator.
-The newer Budget screens have Android coverage. Physical phones, signed
-store releases and iOS verification of the new forms are still ahead.
+**Early development.** Sudoku and Budget run on the Android emulator and
+iOS Simulator. Physical phones, signed store releases and iOS verification
+of the collection editor are still ahead.
 
 ## Start with an example
 

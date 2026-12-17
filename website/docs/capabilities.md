@@ -119,6 +119,10 @@ screen to show when that message arrives.
 and value side by side, with optional actions below. Use `empty_state` to
 explain how to get started when the collection has no rows.
 
+Use `metrics_page` for values of equal importance. Each `(key, label, value)`
+gets the same card, including zero values. An empty array displays the
+optional `empty` message. Include units in the label or subtitle.
+
 Use `summary_page` when one number matters most. It highlights that value
 and groups the rest in a plain card. The first item in each triple is the
 value's key. `edit_page` wraps your fields in a card with an optional inline
