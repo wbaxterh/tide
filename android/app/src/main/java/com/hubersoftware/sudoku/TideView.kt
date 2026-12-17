@@ -369,8 +369,8 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
             )
         }
 
-        // No image loader yet: show the accessibility label so nothing is silently missing.
-        "Image" -> Text(node.text("label"), modifier)
+        "Image" -> if (node.text("url").isEmpty()) Text(node.text("label"), modifier)
+                   else TideImage(node, modifier)
 
         "Spacer" -> Spacer(modifier.size(8.dp))
     }

@@ -11,6 +11,9 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+      - path: ../assets/images
+        type: folder
+        buildPhase: resources
       - path: Core
       - path: Generated
     settings:

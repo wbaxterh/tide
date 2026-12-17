@@ -248,7 +248,9 @@ export function mount(screen, container) {
     const active = document.activeElement;
     const hadFocus = container.contains(active);
     const editing = hadFocus && active.matches("input.t-field");
+    const oldImages = container.querySelectorAll(".t-image");
     container.replaceChildren(render(root, [], screen, false, container.id));
+    for (const old of oldImages) old.release?.();
     const dialog = container.querySelector(".t-dialog");
     if (dialog) {
       returnScroll ??= container.scrollTop;
@@ -274,6 +276,63 @@ export function mount(screen, container) {
   };
   screen.views.push(draw);
   draw();
+}
+
+// Keep pending downloads across DOM rebuilds. Only the last departing view cancels.
+const pendingImages = new Map();
+const pictures = new Map();
+function picture(box, props) {
+  const { url, label, placeholder, fallback, height, fit } = props;
+  box.setAttribute("role", "img");
+  box.setAttribute("aria-label", label);
+  if (!url) {
+    box.textContent = label;
+    return;
+  }
+  box.style.height = `${height}px`;
+  const status = text => {
+    box.textContent = text;
+    box.setAttribute("aria-description", text);
+  };
+  status(placeholder);
+  const show = src => {
+    if (!src) return status(fallback);
+    const img = document.createElement("img");
+    img.alt = "";
+    img.style.objectFit = fit;
+    img.onload = () => {
+      if (!box.isConnected) return;
+      if (img.naturalWidth > 4096 || img.naturalHeight > 4096 ||
+          img.naturalWidth * img.naturalHeight > 4194304) return status(fallback);
+      pictures.delete(url);
+      pictures.set(url, src);
+      if (pictures.size > 16) pictures.delete(pictures.keys().next().value);
+      box.removeAttribute("aria-description");
+      box.replaceChildren(img);
+    };
+    img.onerror = () => status(fallback);
+    img.src = src;
+  };
+  if (pictures.has(url)) return show(pictures.get(url));
+  if (/^asset:[A-Za-z0-9_-]+\.(png|jpg|jpeg)$/.test(url)) return show(`images/${url.slice(6)}`);
+  let entry = pendingImages.get(url);
+  if (!entry) {
+    entry = { views: new Set() };
+    pendingImages.set(url, entry);
+    entry.stop = browserModules().http.listen("request", { url, method: "GET", timeout: 15000 }, result => {
+      pendingImages.delete(url);
+      for (const view of entry.views) view(result.body && `data:image/png;base64,${result.body}`);
+      entry.views.clear();
+    });
+  }
+  entry.views.add(show);
+  box.release = () => {
+    entry.views.delete(show);
+    if (!entry.views.size && pendingImages.get(url) === entry) {
+      entry.stop();
+      pendingImages.delete(url);
+    }
+  };
 }
 
 function render(node, path, screen, cell, prefix) {
@@ -419,11 +478,8 @@ function render(node, path, screen, cell, prefix) {
       return box;
     }
     case "Image": {
-      // No image loader yet, here or on the phones: every renderer shows the description.
       const image = el("div", "t-image t-text");
-      image.setAttribute("role", "img");
-      image.setAttribute("aria-label", node.props.label ?? "");
-      image.textContent = node.props.label ?? "";
+      picture(image, node.props);
       return image;
     }
     case "Spacer":

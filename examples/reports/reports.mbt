@@ -32,7 +32,19 @@ pub let app : @tide.App[@tide.Remote[Array[Report]], Msg] = {
       cancel=Cancel,
       empty="No reports today",
       row=fn(report) {
-        @tide.card([
+        @tide.card(spacing=4, [
+          @tide.image(
+            match report.beach {
+              "Seal Beach" => "http://127.0.0.1:8765/coast.png"
+              "Huntington Pier" => "asset:pier.png"
+              _ => "http://127.0.0.1:8765/missing.png"
+            },
+            key="photo-" + report.beach,
+            label=report.beach + " coastline",
+            height=56,
+            placeholder="Loading coast…",
+            fallback="View unavailable",
+          ),
           @tide.text(report.beach, style=Section),
           @tide.text(report.swell, key=report.beach, tone=Accent, style=Metric),
         ])

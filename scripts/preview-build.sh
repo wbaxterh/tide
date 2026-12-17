@@ -9,6 +9,6 @@ app="${2:-sudoku}"
 moon build --target wasm-gc --release
 mkdir -p "$out"
 cp preview/index.html preview/tide-preview.js preview/tide-preview.css "$out/"
-cp -r preview/fonts "$out/"
+cp -r preview/fonts assets/images "$out/"
 cp "_build/wasm-gc/release/build/examples/$app/web/web.wasm" "$out/app.wasm"
 echo "preview: $out ($(wc -c < "$out/app.wasm") byte core)"

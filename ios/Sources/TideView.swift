@@ -351,8 +351,11 @@ struct TideNodeView: View {
             }
             .frame(maxWidth: .infinity)
         case "Image":
-            // No image loader yet: show the accessibility label so nothing is silently missing.
-            Text(node.text("label"))
+            if node.text("url").isEmpty {
+                Text(node.text("label"))
+            } else {
+                TideImage(node: node).id(node.text("url"))
+            }
         case "Spacer":
             Color.clear.frame(width: 8, height: 8)
         default:
