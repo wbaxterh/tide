@@ -36,6 +36,8 @@ test "first screen holds every component in its resting state" {
       #|    Toggle #locked "Locked" on=true label="Locked on" disabled=true
       #|  Text #wifi-status "Wi-Fi is off"
       #|  Image #wave url="" label="A wave"
+      #|  Progress #connecting "Connecting"
+      #|  Progress #download "Downloading" percent=40
       #|  Spacer
       #|  Grid #grid columns=2 spacing=8
       #|    Button #cell-1 "Cell 1" on:tap
@@ -93,6 +95,8 @@ test "a tap, a choice, typing and a switch each change the screen" {
       #|    Toggle #locked "Locked" on=true label="Locked on" disabled=true
       #|  Text #wifi-status "Wi-Fi is on"
       #|  Image #wave url="" label="A wave"
+      #|  Progress #connecting "Connecting"
+      #|  Progress #download "Downloading" percent=40
       #|  Spacer
       #|  Grid #grid columns=2 spacing=8
       #|    Button #cell-1 "Cell 1" on:tap

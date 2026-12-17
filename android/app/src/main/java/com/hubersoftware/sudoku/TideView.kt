@@ -4,6 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.clickable
@@ -369,6 +373,29 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
             )
         }
 
+        "Progress" -> {
+            val percent = if ("percent" in node.props) node.number("percent").toInt() else null
+            val frame = modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+                progressBarRangeInfo = if (percent == null) ProgressBarRangeInfo.Indeterminate
+                    else ProgressBarRangeInfo(percent / 100f, 0f..1f)
+            }
+            if (percent == null) {
+                Row(frame, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(20.dp).clearAndSetSemantics {}, strokeWidth = 2.dp)
+                    Text(node.text("text"))
+                }
+            } else {
+                Column(frame, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(node.text("text"), Modifier.weight(1f))
+                        Text("$percent%", Modifier.clearAndSetSemantics {})
+                    }
+                    LinearProgressIndicator(progress = { percent / 100f },
+                        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {})
+                }
+            }
+        }
         "Image" -> if (node.text("url").isEmpty()) Text(node.text("label"), modifier)
                    else TideImage(node, modifier)
 

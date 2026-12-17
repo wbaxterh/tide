@@ -109,7 +109,7 @@
       "done_when": "Bundled and network images, caching, placeholder, fit modes, accessibility label.",
       "release": "0.2",
       "priority": "P1",
-      "state": "android",
+      "state": "done",
       "issue": 6
     },
     {
@@ -169,7 +169,7 @@
       "done_when": "Spinner and determinate bar.",
       "release": "0.2",
       "priority": "P1",
-      "state": "open",
+      "state": "core",
       "issue": 12
     },
     {

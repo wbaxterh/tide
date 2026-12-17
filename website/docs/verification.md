@@ -214,7 +214,17 @@ checks a pending request across redraws, cancellation on source replacement,
 the bundled file, invalid bytes and paths, fit modes, label, height and
 reuse of a successful download. On Android the reports check reads three
 content descriptions. The emulator screenshot shows the network coastline,
-bundled pier and error text. The iOS image assertions await Simulator CI.
+bundled pier and error text. The [iOS Simulator run](https://github.com/wbaxterh/tide/actions/runs/50121344017)
+checked the three labels, two loaded states and the error value.
+
+### Progress indicators (C-12)
+
+`tide_test.mbt` checks that the percentage stays in range and that a
+patch back to unknown progress removes the old value. The gallery snapshots
+cover both modes. In Chromium, both skins exposed a named progress bar with
+no value for Connecting and 40 for Downloading. Reduced motion stopped the
+spinner animation. The native gallery tests check the progress roles and
+labels, and the iOS test reads back the percentage.
 
 ### Declarative editor
 

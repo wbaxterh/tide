@@ -59,6 +59,8 @@ pub fn[Model, Msg, Value : @json.ToJson + @json.FromJson] persist(String, restor
 
 pub fn positive_int(String, digits? : Int32) -> Int32?
 
+pub fn[Msg] progress(String, percent? : Int32, key? : String) -> Node[Msg]
+
 pub fn[T, Msg] remote_list(String, Remote[Array[T]], load~ : Msg, cancel~ : Msg, row~ : (T) -> Node[Msg], empty? : String, style? : PageStyle) -> Node[Msg]
 
 pub fn[Msg] row(Array[Node[Msg]], spacing? : Double, key? : String) -> Node[Msg]
@@ -239,6 +241,7 @@ pub(all) enum Kind {
   Toggle
   Image
   Spacer
+  Progress
 }
 
 pub(all) struct Node[Msg] {

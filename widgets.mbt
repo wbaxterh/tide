@@ -1322,6 +1322,39 @@ pub fn[Msg] toggle(
 }
 
 ///|
+/// Show a labeled spinner, or a bar when the percentage is known.
+/// Percentages are clamped to 0 through 100. Zero is an empty bar.
+///
+/// ```mbt check
+/// test {
+///   let stages : @tide.Node[Unit] = @tide.column([
+///     @tide.progress("Connecting"),
+///     @tide.progress("Downloading", percent=40),
+///   ])
+///   inspect(
+///     stages.lower().outline(),
+///     content=(
+///       #|Column
+///       #|  Progress "Connecting"
+///       #|  Progress "Downloading" percent=40
+///       #|
+///     ),
+///   )
+/// }
+/// ```
+pub fn[Msg] progress(
+  text : String,
+  percent? : Int32,
+  key? : String,
+) -> Node[Msg] {
+  let props : Array[(String, Prop)] = [("text", Str(text))]
+  if percent is Some(value) {
+    props.push(("percent", Num(value.clamp(min=0, max=100).to_double())))
+  }
+  { kind: Progress, key, props, handlers: [], children: [], }
+}
+
+///|
 /// How the picture fills its frame.
 #derive(Eq, Debug)
 pub(all) enum ImageFit {

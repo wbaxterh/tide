@@ -262,6 +262,7 @@ fn kind_name(kind : Kind) -> String {
     Toggle => "Toggle"
     Image => "Image"
     Spacer => "Spacer"
+    Progress => "Progress"
   }
 }
 

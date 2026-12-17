@@ -25,6 +25,10 @@ class GalleryAudit : Audit() {
         var findings = audit("$what, top")
         page?.scroll(Direction.DOWN, 1f)
         device.waitForIdle()
+        // C-12: the system gets a real fraction only when the total is known.
+        val range = requireNotNull(node("download")?.rangeInfo)
+        assertTrue("40% complete", range.min == 0f && range.max == 1f && range.current == 0.4f)
+        assertTrue("spinner has no fraction", requireNotNull(node("connecting")).rangeInfo == null)
         findings += audit("$what, bottom")
         page?.scroll(Direction.UP, 1f)
         device.waitForIdle()

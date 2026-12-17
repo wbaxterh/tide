@@ -18,6 +18,19 @@ test "identical trees produce no patches" {
 }
 
 ///|
+test "C-12: switching between unknown and bounded progress removes stale percentages" {
+  let waiting : @tide.Node[Unit] = @tide.progress("Sync", key="sync")
+  let start : @tide.Node[Unit] = @tide.progress("Sync", key="sync", percent=-1)
+  let end : @tide.Node[Unit] = @tide.progress("Sync", key="sync", percent=101)
+  assert_eq(start.lower().props.get("percent"), Some(Num(0)))
+  assert_eq(end.lower().props.get("percent"), Some(Num(100)))
+  assert_eq(waiting.lower().props.get("percent"), None)
+  check_round_trip(waiting.lower(), start.lower())
+  check_round_trip(start.lower(), end.lower())
+  check_round_trip(end.lower(), waiting.lower())
+}
+
+///|
 test "C-22/C-23: editor and summary keep control keys and dispatch page actions" {
   let fields = [
     @tide.text_field("", key="title", label="Title", on_input=fn(s) { s }),

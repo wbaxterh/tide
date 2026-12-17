@@ -39,7 +39,7 @@ was seen through the to-do example, on both devices in CI. The
 |---|---|---|
 | `View` | `column`, `row` | both |
 | `Text` | `text` | both |
-| `Image` | `image` | Android and preview: bundled and remote, cache, fit, placeholder and fallback. SwiftUI verification pending. |
+| `Image` | `image` | both: bundled and remote, memory cache, fit, placeholder and fallback |
 | `TextInput` | `text_field` | both |
 | `ScrollView` | the screen scrolls; `list(fill=true)` scrolls in its place | both, vertical only |
 | `FlatList`, `SectionList` | `list`, without recycling | both, every row is built |
@@ -48,7 +48,7 @@ was seen through the to-do example, on both devices in CI. The
 | spacing views | `spacer` | both, drawn but not measured |
 | grid (no React Native equivalent) | `grid` | both |
 | `Modal` | | none |
-| `ActivityIndicator` | | none |
+| `ActivityIndicator` | [`progress`](./network#show-progress) | labeled spinner or percentage bar in Compose, SwiftUI and preview |
 | `RefreshControl` | | none |
 | `SafeAreaView`, `StatusBar` | renderer handles insets | planned |
 | `KeyboardAvoidingView` | renderer handles the keyboard | both, for a field on the scrolling screen |

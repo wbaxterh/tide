@@ -12,7 +12,7 @@ is slow so you can try Cancel. The data is fictional.
 ![Android surf report in loading, failed, empty, cancelled and populated states](/img/reports-android.png)
 
 The Android 15 emulator and iOS Simulator ran the request flow.
-Image rendering has been checked on Android and in Chromium.
+Image rendering has been checked on both native hosts and in Chromium.
 
 ## Keep the request in the model
 
@@ -54,6 +54,22 @@ late replies using the subscription ID. An unchanged subscription stays
 open across unrelated updates. Use a distinct `key` for each simultaneous
 request, or change it to restart a request while still loading.
 Cancelling a write cannot undo work already accepted by a server.
+
+## Show progress
+
+`remote_list` shows a labeled spinner during `Loading`. The HTTP helpers
+deliver a complete response, so they don't estimate a download percentage.
+Use `progress` directly when you know how much work is left:
+
+```moonbit
+@tide.progress("Connecting")
+@tide.progress("Importing records", percent=40)
+```
+
+Omitting `percent` means the total is unknown. Passing `0` shows an empty
+bar. Values outside 0 to 100 are clamped. The label stays visible and the
+indicator uses the current theme's accent. Update the percentage from the
+model as work completes. The spinner animates without sending timer events.
 
 ## Request limits
 

@@ -132,6 +132,8 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
       key="wifi-status",
     ),
     @tide.image("", label="A wave", key="wave"),
+    @tide.progress("Connecting", key="connecting"),
+    @tide.progress("Downloading", percent=40, key="download"),
     @tide.spacer(),
     @tide.grid(
       Array::makei(4, fn(i) {

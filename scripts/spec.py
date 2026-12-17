@@ -124,14 +124,15 @@ def body(spec, f):
     if area["prefix"] in "CLINPD":
         has_core = f["state"] in ("core", "android", "done")
         has_android = f["state"] in ("android", "done")
+        done = "x" if f["state"] == "done" else " "
         lines += [
             f"- [{'x' if has_core else ' '}] Core API, with tests that need no device",
             f"- [{'x' if has_android else ' '}] Android, seen working on a device or emulator",
-            "- [ ] iOS, seen working on a device or simulator",
-            "- [ ] Reachable by a screen reader where it is visible",
-            "- [ ] Docs updated, and `spec/features.json` state changed",
+            f"- [{done}] iOS, seen working on a device or simulator",
+            f"- [{done}] Reachable by a screen reader where it is visible",
+            f"- [{done}] Docs updated, and `spec/features.json` state changed",
         ]
-        if has_android:
+        if f["state"] == "android":
             lines += ["", "The checked boxes cover what exists today, which may be less than the full line above."]
     else:
         marks = {"open": "  ", "core": "  ", "android": "x ", "done": "xx"}[f["state"]]
