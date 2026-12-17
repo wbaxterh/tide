@@ -477,6 +477,26 @@ function render(node, path, screen, cell, prefix) {
       box.append(label, input, track);
       return box;
     }
+    case "Progress": {
+      const { text, percent } = node.props;
+      const box = el("div", "t-progress t-text");
+      box.setAttribute("role", "progressbar");
+      box.setAttribute("aria-label", text);
+      const label = document.createElement("span");
+      label.textContent = text;
+      box.append(label);
+      if (percent === undefined) {
+        box.classList.add("busy");
+      } else {
+        box.setAttribute("aria-valuenow", percent);
+        const value = document.createElement("span");
+        value.textContent = `${percent}%`;
+        const track = document.createElement("div");
+        track.style.setProperty("--complete", `${percent}%`);
+        box.append(value, track);
+      }
+      return box;
+    }
     case "Image": {
       const image = el("div", "t-image t-text");
       picture(image, node.props);

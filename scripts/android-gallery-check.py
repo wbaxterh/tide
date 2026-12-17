@@ -10,6 +10,7 @@ an image's description and a grid (spec C-02, C-03, C-05, I-03, I-09, V-04).
   scripts/android-gallery-check.py [path/to/app.apk]
 """
 import re
+from pathlib import Path
 import subprocess
 import sys
 import time
@@ -208,6 +209,15 @@ def main():
 
     expect("the image's description", Seen("wave").text or Seen("wave").says, "A wave")
     step("an image is described as A wave")
+
+    # C-12: both modes expose native progress semantics and a readable label.
+    for key, label in (("connecting", "Connecting"), ("download", "Downloading")):
+        indicator = Seen(key)
+        expect(key, indicator.text, label)
+        expect(key + " role", indicator.node.get("class"), "android.widget.ProgressBar")
+    Path("_build/gallery-progress.png").write_bytes(
+        subprocess.check_output(["adb", "exec-out", "screencap", "-p"]))
+    step("the spinner and determinate bar are labeled progress indicators")
 
     # Grid: four cells, two to a line, each a button.
     cells = [Seen(f"cell-{i}").bounds for i in (1, 2, 3, 4)]

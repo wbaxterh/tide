@@ -27,7 +27,7 @@ of the collection editor are still ahead.
 | A network list with cached images, retry, refresh and cancellation | [Surf report](examples/reports/reports.mbt) and [image guide](website/docs/network.md#pictures-in-a-row) |
 | A scrolling list with a fixed footer | [To-do](examples/todo) |
 | A game with timers, storage and proved placement rules | [Sudoku](examples/sudoku) |
-| A screen of native controls | [Gallery](examples/gallery) |
+| Native controls, loading spinners and progress bars | [Gallery](examples/gallery) and [progress guide](website/docs/network.md#show-progress) |
 
 ## Why
 

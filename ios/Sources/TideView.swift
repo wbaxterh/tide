@@ -350,6 +350,25 @@ struct TideNodeView: View {
                     .modifier(Spoken(node: node))
             }
             .frame(maxWidth: .infinity)
+        case "Progress":
+            if node.props["percent"] != nil {
+                let percent = node.number("percent")
+                ProgressView(value: percent, total: 100) {
+                    HStack {
+                        Text(node.text("text"))
+                        Spacer()
+                        Text("\(Int(percent))%").monospacedDigit().accessibilityHidden(true)
+                    }
+                }
+                .tint(palette.accent)
+                .accessibilityLabel(Text(node.text("text")))
+                .accessibilityValue(Text("\(Int(percent))%"))
+            } else {
+                HStack(spacing: 10) {
+                    ProgressView().tint(palette.accent).accessibilityLabel(Text(node.text("text")))
+                    Text(node.text("text")).accessibilityHidden(true)
+                }
+            }
         case "Image":
             if node.text("url").isEmpty {
                 Text(node.text("label"))

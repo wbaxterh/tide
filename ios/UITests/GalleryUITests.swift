@@ -78,6 +78,11 @@ final class GalleryUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["A wave"].exists, "an image is described")
         print("TideGallery: an image is described as A wave")
+        // C-12: both are progress indicators; only the bar reports a percentage.
+        XCTAssertTrue(app.progressIndicators["Connecting"].exists)
+        let bar = app.progressIndicators["Downloading"]
+        XCTAssertTrue(bar.exists)
+        XCTAssertEqual(bar.value as? String, "40%")
 
         // Grid: four cells, two to a line, each a button.
         let cells = (1...4).map { app.buttons["Cell \($0)"].frame }

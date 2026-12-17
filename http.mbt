@@ -127,7 +127,7 @@ pub fn[T, Msg] remote_list(
     Idle => [action("Load", key="load", on_tap=load)]
     Loading =>
       [
-        card([text("Loading…", key="loading")]),
+        card([progress("Loading…", key="loading")]),
         action("Cancel", variant=Outline, key="cancel", on_tap=cancel),
       ]
     Failed(reason) =>

@@ -13,6 +13,7 @@ pub(all) enum Kind {
   Toggle
   Image
   Spacer
+  Progress
 }
 
 ///|
