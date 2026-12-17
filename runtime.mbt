@@ -8,6 +8,9 @@ pub(all) struct App[Model, Msg] {
 }
 
 ///|
+/// A running app: its state, the screen that state draws, and the calls and
+/// streams it has open. Tests and native hosts both hold one, made by
+/// `Runtime::start`. Its fields can be read but not written.
 pub struct Runtime[Model, Msg] {
   app : App[Model, Msg]
   mut model : Model
@@ -24,6 +27,11 @@ pub struct Runtime[Model, Msg] {
 }
 
 ///|
+/// Why the core refused something. `Stale` is an event from a screen that has
+/// since changed. `NoSuchNode`, `NotListening` and `WrongPayload` are events
+/// the screen has no place for. `NotFound` is a key or label a test asked for
+/// that is not on screen. `BadRequest` is a message that is not the bridge's
+/// JSON. `NoSuchCall` is an answer to a call that is not waiting for one.
 #derive(Eq, Debug)
 pub(all) suberror DispatchError {
   NoSuchNode(Array[Int32])
@@ -36,6 +44,33 @@ pub(all) suberror DispatchError {
 }
 
 ///|
+/// Starts an app: draws its first screen, queues the calls in `at_start` and opens
+/// the streams it listens to. Leave `effects` out for an app that never talks to
+/// the phone.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[Int32, Unit] = {
+///     init: 0,
+///     update: fn(n, _) { n + 1 },
+///     view: fn(n) { @tide.button("Count \{n}", on_tap=(), key="count") },
+///   }
+///   let rt = @tide.Runtime::start(app)
+///   inspect(
+///     rt.model(),
+///     content=(
+///       #|0
+///     ),
+///   )
+///   inspect(
+///     rt.element().outline(),
+///     content=(
+///       #|Button #count "Count 0" on:tap
+///       #|
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Model, Msg] Runtime::start(
   app : App[Model, Msg],
   effects? : Effects[Model, Msg],
@@ -119,6 +154,56 @@ fn[Model, Msg] Runtime::sync_listeners(self : Runtime[Model, Msg]) -> Unit {
 
 ///|
 /// The streams to start and the ids of streams to stop, since last asked.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[Int32, Unit] = {
+///     init: 0,
+///     update: fn(n, _) { n + 1 },
+///     view: fn(n) { @tide.text("\{n} s", key="clock") },
+///   }
+///   let effects : @tide.Effects[Int32, Unit] = {
+///     at_start: [],
+///     after: fn(_, _) { [] },
+///     listen: fn(n) {
+///       if n < 2 {
+///         [
+///           @tide.listen("clock.tick", { "every_ms": 1000 }, on_event=fn(_) {
+///             Some(())
+///           }),
+///         ]
+///       } else {
+///         []
+///       }
+///     },
+///   }
+///   let rt = @tide.Runtime::start(app, effects~)
+///   let (opened, closed) = rt.take_listens()
+///   inspect(
+///     opened[0].name,
+///     content=(
+///       #|clock.tick
+///     ),
+///   )
+///   inspect(
+///     closed.length(),
+///     content=(
+///       #|0
+///     ),
+///   )
+///   let id = opened[0].id
+///   rt.signalled(id, Json::null()) |> ignore
+///   rt.signalled(id, Json::null()) |> ignore
+///   let (opened, closed) = rt.take_listens()
+///   inspect(
+///     opened.length(),
+///     content=(
+///       #|0
+///     ),
+///   )
+///   assert_eq(closed, [id])
+/// }
+/// ```
 pub fn[Model, Msg] Runtime::take_listens(
   self : Runtime[Model, Msg],
 ) -> (Array[Request], Array[Int32]) {
@@ -131,6 +216,59 @@ pub fn[Model, Msg] Runtime::take_listens(
 ///|
 /// Delivers one event from a stream. An event for a stream the app has
 /// already stopped is dropped: the host may not have heard yet.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[Int32, Unit] = {
+///     init: 0,
+///     update: fn(n, _) { n + 1 },
+///     view: fn(n) { @tide.text("\{n} s", key="clock") },
+///   }
+///   let effects : @tide.Effects[Int32, Unit] = {
+///     at_start: [],
+///     after: fn(_, _) { [] },
+///     listen: fn(n) {
+///       if n < 2 {
+///         [
+///           @tide.listen("clock.tick", { "every_ms": 1000 }, on_event=fn(_) {
+///             Some(())
+///           }),
+///         ]
+///       } else {
+///         []
+///       }
+///     },
+///   }
+///   let rt = @tide.Runtime::start(app, effects~)
+///   let id = rt.take_listens().0[0].id
+///   inspect(
+///     rt.signalled(id, Json::null()).length(),
+///     content=(
+///       #|1
+///     ),
+///   )
+///   inspect(
+///     rt.read("clock"),
+///     content=(
+///       #|1 s
+///     ),
+///   )
+///   rt.signalled(id, Json::null()) |> ignore
+///   // The app stopped listening at 2 s. A late tick changes nothing.
+///   inspect(
+///     rt.signalled(id, Json::null()).length(),
+///     content=(
+///       #|0
+///     ),
+///   )
+///   inspect(
+///     rt.read("clock"),
+///     content=(
+///       #|2 s
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Model, Msg] Runtime::signalled(
   self : Runtime[Model, Msg],
   id : Int32,
@@ -145,6 +283,42 @@ pub fn[Model, Msg] Runtime::signalled(
 
 ///|
 /// The calls made since the last time this was asked. The host runs them.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[String, String] = {
+///     init: "...",
+///     update: fn(_, name) { name },
+///     view: fn(name) { @tide.text(name, key="name") },
+///   }
+///   let effects : @tide.Effects[String, String] = {
+///     at_start: [
+///       @tide.call("storage.get", { "key": "name" }, reply=fn(answer) {
+///         match answer {
+///           Ok(String(name)) => Some(name)
+///           _ => None
+///         }
+///       }),
+///     ],
+///     after: fn(_, _) { [] },
+///     listen: fn(_) { [] },
+///   }
+///   let rt = @tide.Runtime::start(app, effects~)
+///   let calls = rt.take_calls()
+///   inspect(
+///     ToJson::to_json(calls[0]).stringify(),
+///     content=(
+///       #|{"id":0,"name":"storage.get","args":{"key":"name"},"reply":true}
+///     ),
+///   )
+///   inspect(
+///     rt.take_calls().length(),
+///     content=(
+///       #|0
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Model, Msg] Runtime::take_calls(
   self : Runtime[Model, Msg],
 ) -> Array[Request] {
@@ -155,6 +329,44 @@ pub fn[Model, Msg] Runtime::take_calls(
 
 ///|
 /// Delivers the host's answer to a call. Each call is answered once.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[String, String] = {
+///     init: "...",
+///     update: fn(_, name) { name },
+///     view: fn(name) { @tide.text(name, key="name") },
+///   }
+///   let effects : @tide.Effects[String, String] = {
+///     at_start: [
+///       @tide.call("storage.get", { "key": "name" }, reply=fn(answer) {
+///         match answer {
+///           Ok(String(name)) => Some(name)
+///           _ => None
+///         }
+///       }),
+///     ],
+///     after: fn(_, _) { [] },
+///     listen: fn(_) { [] },
+///   }
+///   let rt = @tide.Runtime::start(app, effects~)
+///   let id = rt.take_calls()[0].id
+///   rt.resolve(id, Ok("Ada")) |> ignore
+///   inspect(
+///     rt.read("name"),
+///     content=(
+///       #|Ada
+///     ),
+///   )
+///   let again = Ok(rt.resolve(id, Ok("Bob"))) catch { e => Err(e) }
+///   debug_inspect(
+///     again,
+///     content=(
+///       #|Err(NoSuchCall(0))
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Model, Msg] Runtime::resolve(
   self : Runtime[Model, Msg],
   id : Int32,
@@ -169,12 +381,49 @@ pub fn[Model, Msg] Runtime::resolve(
 }
 
 ///|
+/// The app's current state.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[Int32, Unit] = {
+///     init: 0,
+///     update: fn(n, _) { n + 1 },
+///     view: fn(n) { @tide.button("Count \{n}", on_tap=(), key="count") },
+///   }
+///   let rt = @tide.Runtime::start(app)
+///   rt.tap("count")
+///   inspect(
+///     rt.model(),
+///     content=(
+///       #|1
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Model, Msg] Runtime::model(self : Runtime[Model, Msg]) -> Model {
   self.model
 }
 
 ///|
 /// The current screen as plain data.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[Int32, Unit] = {
+///     init: 0,
+///     update: fn(n, _) { n + 1 },
+///     view: fn(n) { @tide.button("Count \{n}", on_tap=(), key="count") },
+///   }
+///   let rt = @tide.Runtime::start(app)
+///   inspect(
+///     rt.element().outline(),
+///     content=(
+///       #|Button #count "Count 0" on:tap
+///       #|
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Model, Msg] Runtime::element(self : Runtime[Model, Msg]) -> Element {
   self.element
 }
@@ -183,6 +432,30 @@ pub fn[Model, Msg] Runtime::element(self : Runtime[Model, Msg]) -> Element {
 /// How many times the screen has been re-rendered. A renderer learns it
 /// with the first screen, adds one per patch batch, and sends it back with
 /// every event so the core can tell which screen the user was looking at.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[Int32, Unit] = {
+///     init: 0,
+///     update: fn(n, _) { n + 1 },
+///     view: fn(n) { @tide.button("Count \{n}", on_tap=(), key="count") },
+///   }
+///   let rt = @tide.Runtime::start(app)
+///   inspect(
+///     rt.version(),
+///     content=(
+///       #|0
+///     ),
+///   )
+///   rt.tap("count")
+///   inspect(
+///     rt.version(),
+///     content=(
+///       #|1
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Model, Msg] Runtime::version(self : Runtime[Model, Msg]) -> Int32 {
   self.version
 }
@@ -190,6 +463,23 @@ pub fn[Model, Msg] Runtime::version(self : Runtime[Model, Msg]) -> Int32 {
 ///|
 /// Feeds a message through `update`, re-renders, and returns the patches
 /// a renderer needs to catch up.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[Int32, Unit] = {
+///     init: 0,
+///     update: fn(n, _) { n + 1 },
+///     view: fn(n) { @tide.button("Count \{n}", on_tap=(), key="count") },
+///   }
+///   let rt = @tide.Runtime::start(app)
+///   debug_inspect(
+///     rt.send(()),
+///     content=(
+///       #|[SetProp(path=[], name="text", value=Str("Count 1"))]
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Model, Msg] Runtime::send(
   self : Runtime[Model, Msg],
   msg : Msg,
@@ -212,6 +502,32 @@ pub fn[Model, Msg] Runtime::send(
 /// The entry point a native renderer calls when the user does something.
 /// `path` only means something on the screen the user saw, so an event
 /// sent from an older `version` is refused instead of being misrouted.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[Int32, Unit] = {
+///     init: 0,
+///     update: fn(n, _) { n + 1 },
+///     view: fn(n) { @tide.button("Count \{n}", on_tap=(), key="count") },
+///   }
+///   let rt = @tide.Runtime::start(app)
+///   // The button is the root, so its path is empty.
+///   let seen = rt.version()
+///   debug_inspect(
+///     rt.dispatch([], Tap, version=seen),
+///     content=(
+///       #|[SetProp(path=[], name="text", value=Str("Count 1"))]
+///     ),
+///   )
+///   let late = Ok(rt.dispatch([], Tap, version=seen)) catch { e => Err(e) }
+///   debug_inspect(
+///     late,
+///     content=(
+///       #|Err(Stale(sent=0, current=1))
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Model, Msg] Runtime::dispatch(
   self : Runtime[Model, Msg],
   path : Array[Int32],

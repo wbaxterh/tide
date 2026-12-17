@@ -12,6 +12,42 @@ pub(all) struct Call[Msg] {
 ///|
 /// A call whose answer comes back as a message. Return `None` from
 /// `reply` to drop an answer the app does not care about.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[String, String] = {
+///     init: "...",
+///     update: fn(_, name) { name },
+///     view: fn(name) { @tide.text(name, key="name") },
+///   }
+///   let effects : @tide.Effects[String, String] = {
+///     at_start: [
+///       @tide.call("storage.get", { "key": "name" }, reply=fn(answer) {
+///         match answer {
+///           Ok(String(name)) => Some(name)
+///           _ => None
+///         }
+///       }),
+///     ],
+///     after: fn(_, _) { [] },
+///     listen: fn(_) { [] },
+///   }
+///   let rt = @tide.Runtime::start(app, effects~)
+///   debug_inspect(
+///     rt.take_calls().map(fn(request) { request.name }),
+///     content=(
+///       #|["storage.get"]
+///     ),
+///   )
+///   rt.answer("storage.get", Ok("Ada"))
+///   inspect(
+///     rt.read("name"),
+///     content=(
+///       #|Ada
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Msg] call(
   name : String,
   args : Json,
@@ -22,8 +58,104 @@ pub fn[Msg] call(
 
 ///|
 /// A call with no answer.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[Int32, Unit] = {
+///     init: 0,
+///     update: fn(n, _) { n + 1 },
+///     view: fn(n) { @tide.button("Count \{n}", on_tap=(), key="count") },
+///   }
+///   let effects : @tide.Effects[Int32, Unit] = {
+///     at_start: [],
+///     after: fn(n, _) {
+///       [
+///         @tide.tell("storage.set", {
+///           "key": "count",
+///           "value": ToJson::to_json(n),
+///         }),
+///       ]
+///     },
+///     listen: fn(_) { [] },
+///   }
+///   let rt = @tide.Runtime::start(app, effects~)
+///   rt.tap("count")
+///   let sent = rt.take_calls()
+///   inspect(
+///     sent[0].args.stringify(),
+///     content=(
+///       #|{"key":"count","value":1}
+///     ),
+///   )
+///   inspect(
+///     sent[0].wants_reply,
+///     content=(
+///       #|false
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Msg] tell(name : String, args : Json) -> Call[Msg] {
   { name, args, reply: None, }
+}
+
+///|
+/// Read a JSON snapshot at startup and write one only when `save` returns
+/// Some. Missing data is Ok(None); malformed data and read errors are Err.
+/// Keep edits disabled until `restore` reaches update. Writes are unacknowledged.
+///
+/// ```mbt check
+/// test {
+///   let fx : @tide.Effects[String, Result[String?, String]] = @tide.persist(
+///     "name",
+///     restore=fn(result) { result },
+///     save=fn(_, _) { None },
+///   )
+///   inspect(
+///     fx.at_start[0].args.stringify(),
+///     content=(
+///       #|{"key":"name"}
+///     ),
+///   )
+/// }
+/// ```
+pub fn[Model, Msg, Value : ToJson + @json.FromJson] persist(
+  key : String,
+  restore~ : (Result[Value?, String]) -> Msg,
+  save~ : (Model, Msg) -> Value?,
+) -> Effects[Model, Msg] {
+  {
+    at_start: [
+      call("storage.get", { "key": ToJson::to_json(key) }, reply=fn(answer) {
+        let result : Result[Value?, String] = match answer {
+          Ok(Null) => Ok(None)
+          Ok(String(raw)) =>
+            try {
+              let value : Value = @json.from_json(@json.parse(raw))
+              Ok(Some(value))
+            } catch {
+              _ => Err("Invalid snapshot")
+            }
+          Ok(_) => Err("Expected stored text")
+          Err(error) => Err(error)
+        }
+        Some(restore(result))
+      }),
+    ],
+    after: fn(model, msg) {
+      match save(model, msg) {
+        None => []
+        Some(value) =>
+          [
+            tell("storage.set", {
+              "key": ToJson::to_json(key),
+              "value": ToJson::to_json(ToJson::to_json(value).stringify()),
+            }),
+          ]
+      }
+    },
+    listen: fn(_) { [] },
+  }
 }
 
 ///|
@@ -36,6 +168,54 @@ pub(all) struct Sub[Msg] {
 }
 
 ///|
+/// A stream to hear from, for `Effects.listen` to return. Each event goes through
+/// `on_event`. Return `None` from it to let an event pass.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[Int32, Unit] = {
+///     init: 0,
+///     update: fn(n, _) { n + 1 },
+///     view: fn(n) { @tide.text("\{n} s", key="clock") },
+///   }
+///   let effects : @tide.Effects[Int32, Unit] = {
+///     at_start: [],
+///     after: fn(_, _) { [] },
+///     listen: fn(n) {
+///       if n < 2 {
+///         [
+///           @tide.listen("clock.tick", { "every_ms": 1000 }, on_event=fn(_) {
+///             Some(())
+///           }),
+///         ]
+///       } else {
+///         []
+///       }
+///     },
+///   }
+///   let rt = @tide.Runtime::start(app, effects~)
+///   debug_inspect(
+///     rt.listening(),
+///     content=(
+///       #|["clock.tick"]
+///     ),
+///   )
+///   rt.signal("clock.tick", Json::null())
+///   rt.signal("clock.tick", Json::null())
+///   inspect(
+///     rt.read("clock"),
+///     content=(
+///       #|2 s
+///     ),
+///   )
+///   debug_inspect(
+///     rt.listening(),
+///     content=(
+///       #|[]
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Msg] listen(
   name : String,
   args : Json,

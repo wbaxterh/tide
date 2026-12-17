@@ -49,6 +49,11 @@ jobs:
       - name: Scroll the list with the rest of the screen staying put
         run: scripts/ios-touch.sh todo
 
+      - name: Check the budget form, saved history and edge swipe
+        run: |
+          scripts/ios-build.sh budget
+          scripts/ios-touch.sh budget
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

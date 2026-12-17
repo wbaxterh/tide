@@ -1,0 +1,12 @@
+{
+  "name": "tide-habits-pilot",
+  "private": true,
+  "dependencies": {
+    "@types/react": "19.3.0",
+    "expo": "58.1.3",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-test-renderer": "19.3.0",
+    "typescript": "6.0.3"
+  }
+}

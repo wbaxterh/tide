@@ -7,6 +7,15 @@ import android.os.Looper
 import java.io.File
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -80,6 +89,21 @@ object TideHost {
     }
 }
 
+@Composable
+private fun PageSurface(depth: Int, content: @Composable () -> Unit) {
+    val previous = remember { mutableIntStateOf(depth) }
+    key(depth) {
+        val offset = remember { Animatable((depth - previous.intValue).coerceIn(-1, 1).toFloat()) }
+        LaunchedEffect(depth) {
+            previous.intValue = depth
+            offset.animateTo(0f, tween(200))
+        }
+        Surface(Modifier.fillMaxSize().graphicsLayer {
+            translationX = size.width * 0.15f * offset.value
+        }, content = content)
+    }
+}
+
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,18 +113,40 @@ class MainActivity : ComponentActivity() {
         val screen = TideHost.screen(this)
         setContent {
             val dark = isSystemInDarkTheme()
-            MaterialTheme(colorScheme = if (dark) Dark else Light) {
+            val base = if (dark) Dark else Light
+            val root = screen.root
+            val mode = if (dark) "dark" else "light"
+            val page = root?.takeIf { "inset" in it.props }
+            val back = page?.props?.get("backKey") as? String
+            val depth = (page?.props?.get("depth") as? Number)?.toInt() ?: if (back != null) 1 else 0
+            BackHandler(enabled = back != null) {
+                // Dispatch the current header button, including its normal update and effects.
+                val current = screen.root
+                if (current?.props?.get("backKey") == back &&
+                    current?.children?.firstOrNull()?.children?.firstOrNull()?.key == back) {
+                    screen.send(listOf(0, 0), "Tap")
+                }
+            }
+            val inset = page?.number("inset")?.dp ?: 12.dp
+            val scheme = if (page == null) base else {
+                fun color(name: String) = Color(page.number(mode + name).toInt() or 0xFF000000.toInt())
+                base.copy(
+                    background = color("Background"), surface = color("Background"),
+                    onBackground = color("Ink"), onSurface = color("Ink"), onSurfaceVariant = color("Muted"),
+                )
+            }
+            MaterialTheme(colorScheme = scheme) {
                 CompositionLocalProvider(LocalTidePalette provides if (dark) DarkPalette else LightPalette) {
-                    Surface(Modifier.fillMaxSize()) {
+                    PageSurface(depth) {
                         // Surface stretches its one child to the screen. The box lets the app's root keep its own height.
                         // A screen taller than the phone scrolls, as it does in the preview.
                         // Unless the app gave the scrolling to a list: then the screen is fixed.
                         if (screen.isFixed()) {
-                            Box(Modifier.safeDrawingPadding().fillMaxSize().padding(12.dp)) {
+                            Box(Modifier.safeDrawingPadding().fillMaxSize().padding(inset)) {
                                 TideView(screen, Modifier.fillMaxSize())
                             }
                         } else {
-                            Box(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(12.dp)) {
+                            Box(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(inset)) {
                                 TideView(screen)
                             }
                         }

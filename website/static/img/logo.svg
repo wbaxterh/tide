@@ -1,25 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
-  <title id="t">Tide</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Tide">
   <defs>
-    <linearGradient id="moon" x1="0.2" y1="0" x2="0.8" y2="1">
-      <stop offset="0" stop-color="#D9D0FF"/>
-      <stop offset="1" stop-color="#7C5CFF"/>
+    <linearGradient id="moon" x1=".35" y1="0" x2=".65" y2="1">
+      <stop stop-color="#f8f5ff"/>
+      <stop offset=".38" stop-color="#c6afff"/>
+      <stop offset=".72" stop-color="#8655ff"/>
+      <stop offset="1" stop-color="#4724c2"/>
     </linearGradient>
-    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#7C5CFF"/>
-      <stop offset="1" stop-color="#22D3EE"/>
+    <linearGradient id="surf" x1=".08" y1=".85" x2=".82" y2=".18">
+      <stop stop-color="#6938ed"/>
+      <stop offset=".46" stop-color="#317bff"/>
+      <stop offset=".8" stop-color="#26e1fc"/>
+      <stop offset="1" stop-color="#bcffff"/>
     </linearGradient>
-    <mask id="crescent">
-      <rect width="512" height="512" fill="#000"/>
-      <circle cx="256" cy="184" r="132" fill="#fff"/>
-      <circle cx="316" cy="146" r="112" fill="#000"/>
-    </mask>
+    <linearGradient id="deep" x1="0" y1=".7" x2="1" y2=".3">
+      <stop stop-color="#7849fa"/>
+      <stop offset=".55" stop-color="#384bef"/>
+      <stop offset="1" stop-color="#09d5f8"/>
+    </linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#moon)" mask="url(#crescent)"/>
-  <path d="M338 96l10 26 26 10-26 10-10 26-10-26-26-10 26-10z" fill="#22D3EE"/>
-  <g fill="none" stroke="url(#sea)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M72 350q46-44 92 0t92 0 92 0 92 0"/>
-    <path d="M118 402q46-44 92 0t92 0 92 0" opacity="0.7"/>
-    <path d="M164 454q46-44 92 0t92 0" opacity="0.4"/>
+  <g id="tide-mark">
+    <path fill="url(#moon)" d="M146 15C63 45 56 146 138 164C115 195 75 201 41 189C-13 107 47 8 146 15Z"/>
+    <path fill="#efe7ff" opacity=".55" d="M146 15C48 15 4 110 41 189C-13 107 47 8 146 15Z"/>
+    <path fill="#3816a8" opacity=".32" d="M41 189Q76 203 138 164C93 168 51 149 34 100Q19 147 41 189Z"/>
+    <path fill="url(#surf)" d="M28 175C73 211 120 164 145 126C173 84 215 77 239 113C196 93 181 135 155 173C122 221 62 222 28 175Z"/>
+    <path fill="#e2ffff" opacity=".72" d="M28 175C73 211 120 164 145 126C173 84 215 77 239 113C208 80 172 97 149 130C120 172 71 215 28 175Z"/>
+    <path fill="url(#deep)" d="M52 205C111 234 151 193 178 154C196 129 213 119 237 127C216 131 209 149 195 175C166 232 103 249 52 205Z"/>
+    <path fill="url(#surf)" d="M110 240C171 238 199 195 211 165Q220 145 238 140C229 207 175 251 110 240Z"/>
+    <path fill="#77f7ff" d="M168 24C171 49 177 55 201 58C177 62 171 67 168 92C164 67 159 62 134 58C159 55 164 49 168 24Z"/>
   </g>
 </svg>

@@ -7,15 +7,33 @@ import {
 }
 
 // Values
+pub fn[Msg] action(String, on_tap~ : Msg, variant? : ActionStyle, selected? : Bool, disabled? : Bool, key? : String) -> Node[Msg]
+
 pub fn apply(Element, Array[Patch]) -> Element
+
+pub fn[Msg] badge(String, key? : String) -> Node[Msg]
 
 pub fn[Msg] button(String, on_tap~ : Msg, tone? : Tone, shade? : Shade, selected? : Bool, disabled? : Bool, actions? : Array[(String, Msg)], spoken? : String, key? : String) -> Node[Msg]
 
 pub fn[Msg] call(String, @json.Json, reply~ : (Result[@json.Json, String]) -> Msg?) -> Call[Msg]
 
-pub fn[Msg] column(Array[Node[Msg]], spacing? : Double, key? : String) -> Node[Msg]
+pub fn[Msg] card(Array[Node[Msg]], spacing? : Double, key? : String) -> Node[Msg]
+
+pub fn[Msg] column(Array[Node[Msg]], spacing? : Double, theme? : Theme, key? : String) -> Node[Msg]
+
+pub fn[Msg] confirm(String, String, cancel~ : (String, String, Msg), confirm~ : (String, String, Msg)) -> Node[Msg]
+
+pub fn[Msg] data_row(String, String, key~ : String, actions? : Array[Node[Msg]]) -> Node[Msg]
 
 pub fn diff(Element, Element) -> Array[Patch]
+
+pub fn[Msg] edit_page(String, Array[Node[Msg]], cancel~ : Msg, save~ : Msg, error? : String, subtitle? : String, save_label? : String, cancel_label? : String, depth? : Int32, style? : PageStyle) -> Node[Msg]
+
+pub fn[Msg] empty_state(String, String, action? : Node[Msg]) -> Node[Msg]
+
+pub fn[Msg] form_card(String, Array[Node[Msg]], actions~ : Array[Node[Msg]]) -> Node[Msg]
+
+pub fn[Msg] form_field(Field, label~ : String, key~ : String, on_input~ : (String) -> Msg, help? : String, placeholder? : String, disabled? : Bool) -> Node[Msg]
 
 pub fn[Msg] grid(Array[Node[Msg]], columns~ : Int32, spacing? : Double, square? : Bool, ruled? : Bool, key? : String) -> Node[Msg]
 
@@ -25,13 +43,29 @@ pub fn[Msg] list(Array[Node[Msg]], fill? : Bool, key? : String) -> Node[Msg]
 
 pub fn[Msg] listen(String, @json.Json, on_event~ : (@json.Json) -> Msg?) -> Sub[Msg]
 
+pub fn[Msg] notice(String, String, tone? : Tone, key? : String) -> Node[Msg]
+
+pub fn ocean() -> PageStyle
+
+pub fn[Msg] page(String, Array[Node[Msg]], style? : PageStyle, back? : (String, String, Msg), trailing? : (String, String, Msg), subtitle? : String, depth? : Int32, title_key? : String) -> Node[Msg]
+
+pub fn[Model, Msg, Value : @json.ToJson + @json.FromJson] persist(String, restore~ : (Result[Value?, String]) -> Msg, save~ : (Model, Msg) -> Value?) -> Effects[Model, Msg]
+
+pub fn positive_int(String, digits? : Int32) -> Int32?
+
 pub fn[Msg] row(Array[Node[Msg]], spacing? : Double, key? : String) -> Node[Msg]
+
+pub fn[Msg] selector(Array[(String, String, Msg)], selected~ : String) -> Node[Msg]
 
 pub fn[Msg] spacer() -> Node[Msg]
 
+pub fn[Msg] summary_card(String, String, key~ : String, label_key? : String, footer? : Array[Node[Msg]]) -> Node[Msg]
+
+pub fn[Msg] summary_page(String, (String, String, String), Array[(String, String, String)], back~ : Msg, back_label? : String, trailing? : (String, String, Msg), subtitle? : String, depth? : Int32, style? : PageStyle) -> Node[Msg]
+
 pub fn[Msg] tell(String, @json.Json) -> Call[Msg]
 
-pub fn[Msg] text(String, tone? : Tone, align? : Align, heading? : Bool, spoken? : String, key? : String) -> Node[Msg]
+pub fn[Msg] text(String, tone? : Tone, style? : TextStyle, align? : Align, heading? : Bool, spoken? : String, key? : String) -> Node[Msg]
 
 pub fn[Msg] text_field(String, on_input~ : (String) -> Msg, label? : String, placeholder? : String, disabled? : Bool, spoken? : String, key? : String) -> Node[Msg]
 
@@ -51,6 +85,14 @@ pub(all) suberror DispatchError {
 
 // Types and methods
 #derive(Eq, @debug.Debug)
+pub(all) enum ActionStyle {
+  Primary
+  Outline
+  Ghost
+  Destructive
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) enum Align {
   Start
   Center
@@ -68,6 +110,56 @@ pub(all) struct Call[Msg] {
   args : @json.Json
   reply : ((Result[@json.Json, String]) -> Msg?)?
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Canvas {
+  background : Int32
+  ink : Int32
+  muted : Int32
+}
+
+pub struct Collection[T] {
+  ready : Bool
+  error : String?
+  // private fields
+}
+pub fn[T] Collection::filter(Self[T], (T) -> Bool) -> Array[T]
+pub fn[T] Collection::get(Self[T], String) -> T?
+pub fn[T] Collection::items(Self[T]) -> Array[T]
+pub fn[T] Collection::new((T) -> String, waiting? : Bool, valid? : (T) -> Bool) -> Self[T]
+pub fn[T] Collection::remove(Self[T], String) -> Self[T]
+pub fn[T] Collection::restore(Self[T], Result[Array[T]?, String]) -> Self[T]
+pub fn[T] Collection::save(Self[T], T, String?) -> Self[T]?
+pub fn[T] Collection::snapshot(Self[T]) -> Array[T]?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Colors {
+  accent : Int32
+  on_accent : Int32
+  card : Int32
+  border : Int32
+}
+
+pub(all) enum EditEvent[T, D] {
+  Loaded(Result[Array[T]?, String])
+  Create
+  Edit(String)
+  Delete(String)
+  Change(D)
+  Cancel
+  Submit
+}
+
+pub struct Editor[T, D] {
+  records : Collection[T]
+  draft : D?
+  error : String?
+  changed : Bool
+  // private fields
+}
+pub fn[T, D] Editor::new((T) -> String, waiting? : Bool, valid? : (T) -> Bool) -> Self[T, D]
+pub fn[T, D, Msg] Editor::page(Self[T, D], String, (EditEvent[T, D]) -> Msg, describe~ : (T) -> String, fields~ : (D) -> Array[Input[D]], visible? : (T) -> Bool, controls? : Array[Node[Msg]], style? : PageStyle, empty? : String) -> Node[Msg]
+pub fn[T, D] Editor::update(Self[T, D], EditEvent[T, D], fill~ : (T?) -> D, parse~ : (D) -> Result[T, String], conflict? : String) -> Self[T, D]
 
 pub(all) struct Effects[Model, Msg] {
   at_start : Array[Call[Msg]]
@@ -94,11 +186,30 @@ pub(all) enum Event {
   Act
 }
 
+pub struct Field {
+  initial : String
+  value : String
+  checked : Bool
+  error : String?
+  // private fields
+}
+pub fn Field::check(Self) -> Self
+pub fn Field::dirty(Self) -> Bool
+pub fn Field::edit(Self, String) -> Self
+pub fn Field::new(String, validate~ : (String) -> String?) -> Self
+pub fn Field::required(String, String) -> Self
+pub fn Field::reset(Self) -> Self
+
 pub(all) enum Handler[Msg] {
   Fire(Msg)
   WithText((String) -> Msg)
   WithFlag((Bool) -> Msg)
   Choose(Array[(String, Msg)])
+}
+
+pub(all) enum Input[D] {
+  InputText(String, String, String, (String) -> D)
+  Choices(String, Array[(String, String)], String, (String) -> D)
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
@@ -123,6 +234,16 @@ pub(all) struct Node[Msg] {
   children : Array[Node[Msg]]
 }
 pub fn[Msg] Node::lower(Self[Msg]) -> Element
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PageStyle {
+  theme : Theme
+  light : Canvas
+  dark : Canvas
+  inset : Double
+  gap : Double
+  type_scale : Double
+}
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum Patch {
@@ -201,10 +322,35 @@ pub(all) enum Shade {
   Fill
 }
 
+pub struct Stack[R] {
+  top : R
+  depth : Int32
+  // private fields
+}
+pub fn[R] Stack::new(R) -> Self[R]
+pub fn[R] Stack::pop(Self[R]) -> Self[R]
+pub fn[R] Stack::push(Self[R], R) -> Self[R]
+
 pub(all) struct Sub[Msg] {
   name : String
   args : @json.Json
   on_event : (@json.Json) -> Msg?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TextStyle {
+  Body
+  Title
+  Section
+  Caption
+  Metric
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Theme {
+  light : Colors
+  dark : Colors
+  radius : Double
 }
 
 #derive(Eq, @debug.Debug)

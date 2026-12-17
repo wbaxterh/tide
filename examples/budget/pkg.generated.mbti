@@ -1,0 +1,55 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "wbaxterh/tide/examples/budget"
+
+import {
+  "moonbitlang/core/json",
+  "wbaxterh/tide",
+}
+
+// Values
+pub let app : @tide.App[Model, Msg]
+
+pub let effects : @tide.Effects[Model, Msg]
+
+// Errors
+
+// Types and methods
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Entry {
+  name : String
+  limit : String
+}
+
+pub(all) struct Model {
+  name : @tide.Field
+  limit : @tide.Field
+  plum : Bool
+  saved : Bool
+  confirming : Bool
+  history : Array[Entry]
+  routes : @tide.Stack[Route]
+  loading : Bool
+  failed : Bool
+}
+
+pub(all) enum Msg {
+  Name(String)
+  Limit(String)
+  Save
+  Reset
+  Discard(Bool)
+  Choose(Bool)
+  Open(Route)
+  Back
+  Loaded(Result[Array[Entry]?, String])
+}
+
+pub(all) enum Route {
+  Editor
+  History
+  Detail(Entry)
+}
+
+// Type aliases
+
+// Traits

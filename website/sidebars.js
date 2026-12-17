@@ -4,8 +4,11 @@
 const sidebars = {
   docs: [
     'intro',
+    'editor',
+    'benchmark',
     'prd',
     'architecture',
+    'api',
     'spec',
     'capabilities',
     'verification',

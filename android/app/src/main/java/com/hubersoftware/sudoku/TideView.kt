@@ -1,6 +1,11 @@
 package com.hubersoftware.sudoku
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,6 +49,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -67,6 +73,31 @@ val LocalTidePalette = staticCompositionLocalOf {
 
 /** The width of one cell of the nearest square grid, so its buttons can size their text to it. */
 private val LocalCell = compositionLocalOf { Dp.Unspecified }
+
+private data class CardTokens(val surface: Color, val border: Color, val radius: Dp)
+private val LocalCard = compositionLocalOf<CardTokens?> { null }
+private val LocalInset = compositionLocalOf { 16.dp }
+private val LocalTypeScale = compositionLocalOf { 1f }
+
+@Composable
+private fun ThemedColumn(node: TideNode, content: @Composable () -> Unit) {
+    if ("lightAccent" !in node.props) {
+        content()
+        return
+    }
+    val mode = if (isSystemInDarkTheme()) "dark" else "light"
+    fun color(name: String) = Color(node.number(mode + name).toInt() or 0xFF000000.toInt())
+    val card = CardTokens(color("Card"), color("Border"), node.number("radius").dp)
+    val scheme = MaterialTheme.colorScheme.copy(primary = color("Accent"), onPrimary = color("OnAccent"))
+    MaterialTheme(colorScheme = scheme) {
+        CompositionLocalProvider(
+            LocalCard provides card,
+            LocalInset provides if ("inset" in node.props) node.number("inset").dp else LocalInset.current,
+            LocalTypeScale provides if ("typeScale" in node.props) node.number("typeScale").toFloat() else LocalTypeScale.current,
+            content = content,
+        )
+    }
+}
 
 /**
  * Where every node was laid out, in pixels, by its path from the root. Off unless a debug
@@ -188,11 +219,30 @@ private fun Render(
 @Composable
 private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: Modifier, ruled: Boolean) {
     when (node.kind) {
-        "Column" -> Column(modifier, verticalArrangement = Arrangement.spacedBy(node.number("spacing").dp)) {
-            node.children.forEachIndexed { index, child ->
-                // A list that fills takes the height the rest of the root column leaves.
-                val fills = path.isEmpty() && child.fillsScreen()
-                Render(child, path + index, screen, if (fills) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth())
+        "Column" -> if (node.flag("dialog")) {
+            AlertDialog(
+                onDismissRequest = { screen.send(path + 0, "Tap") },
+                title = { Text(node.text("text")) },
+                text = { Text(node.text("detail")) },
+                dismissButton = { Render(node.children[0], path + 0, screen) },
+                confirmButton = { Render(node.children[1], path + 1, screen) },
+            )
+        } else ThemedColumn(node) {
+            val frame = if (node.flag("card")) {
+                val tokens = LocalCard.current
+                val shape = RoundedCornerShape(tokens?.radius ?: 16.dp)
+                val surface = tokens?.surface ?: MaterialTheme.colorScheme.surface
+                val accent = MaterialTheme.colorScheme.primary
+                val summary = node.flag("summary")
+                modifier.background(if (summary) androidx.compose.ui.graphics.lerp(surface, accent, 0.08f) else surface, shape)
+                    .border(1.dp, if (summary) accent else tokens?.border ?: LocalTidePalette.current.hairline, shape)
+                    .padding(LocalInset.current)
+            } else modifier
+            Column(frame, verticalArrangement = Arrangement.spacedBy(node.number("spacing").dp)) {
+                node.children.forEachIndexed { index, child ->
+                    val fills = path.isEmpty() && child.fillsScreen()
+                    Render(child, path + index, screen, if (fills) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth())
+                }
             }
         }
 
@@ -242,17 +292,33 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
 
         "Text" -> {
             val tone = node.text("tone")
+            val typography = MaterialTheme.typography
+            val style = when (node.text("style")) {
+                "title" -> typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
+                "section" -> typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                "caption" -> typography.bodySmall
+                "metric" -> typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
+                else -> if (tone == "strong") typography.headlineMedium.copy(fontWeight = FontWeight.Bold) else typography.bodyLarge
+            }
+            val scale = when (node.text("style")) {
+                "title", "metric", "section" -> LocalTypeScale.current
+                else -> 1f
+            }
+            val frame = if (node.flag("badge")) modifier.wrapContentWidth(Alignment.Start)
+                .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(50))
+                .padding(horizontal = 10.dp, vertical = 4.dp) else modifier
             Text(
                 node.text("text"),
-                (if (node.flag("heading")) modifier.semantics { heading() } else modifier).spoken(node),
-                color = when (tone) {
+                (if (node.flag("heading")) frame.semantics { heading() } else frame).spoken(node),
+                color = if (node.flag("badge")) MaterialTheme.colorScheme.onPrimary else when (tone) {
                     "muted" -> MaterialTheme.colorScheme.onSurfaceVariant
                     "accent" -> MaterialTheme.colorScheme.primary
                     "danger" -> MaterialTheme.colorScheme.error
                     else -> MaterialTheme.colorScheme.onSurface
                 },
-                style = if (tone == "strong") MaterialTheme.typography.headlineMedium else MaterialTheme.typography.bodyLarge,
-                fontWeight = if (tone == "strong") FontWeight.Bold else FontWeight.Normal,
+                style = if (scale == 1f) style else style.copy(
+                    fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale,
+                ),
                 textAlign = when (node.text("align")) {
                     "center" -> TextAlign.Center
                     "end" -> TextAlign.End
@@ -268,13 +334,18 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
         "TextField" -> {
             val name = node.text("text")
             val words = node.text("label")
+            val problem = node.text("error")
+            val feedback = problem.ifEmpty { node.text("help") }
             // Spoken words replace what a screen reader says for the text they ride on.
             val said = if (words.isEmpty()) Modifier else Modifier.semantics { contentDescription = words }
             OutlinedTextField(
                 value = node.text("value"),
                 onValueChange = { screen.send(path, "Input", text = it) },
-                modifier = modifier,
+                modifier = if (problem.isEmpty()) modifier else modifier.semantics { error(problem) },
                 enabled = !node.flag("disabled"),
+                isError = problem.isNotEmpty(),
+                supportingText = if (feedback.isEmpty()) null else ({ Text(feedback) }),
+                shape = LocalCard.current?.let { RoundedCornerShape(it.radius) } ?: OutlinedTextFieldDefaults.shape,
                 // The label is the field's name: it stays, and is said, once something is typed.
                 label = if (name.isEmpty()) null else ({ Text(name, said) }),
                 // With no label, the words name the field the way a hint does: they are said for
@@ -310,7 +381,9 @@ private fun TideButton(node: TideNode, modifier: Modifier, onAct: (String) -> Un
     val scheme = MaterialTheme.colorScheme
     val tone = node.text("tone")
     val shade = node.text("shade")
+    val variant = node.text("variant")
     val (container: Color, content: Color) = when {
+        variant == "outline" || variant == "ghost" -> Color.Transparent to scheme.primary
         tone == "accent" -> scheme.primary to scheme.onPrimary
         tone == "danger" -> scheme.errorContainer to scheme.onErrorContainer
         shade == "fill" -> LocalTidePalette.current.fill to scheme.onSurface
@@ -326,7 +399,9 @@ private fun TideButton(node: TideNode, modifier: Modifier, onAct: (String) -> Un
         onClick = onTap,
         modifier = (if (inGrid) modifier else modifier.heightIn(min = 40.dp)).spoken(node, onAct),
         enabled = !node.flag("disabled"),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(LocalCard.current?.radius ?: 8.dp),
+        border = if (variant == "outline") BorderStroke(1.dp,
+            if (node.flag("disabled")) scheme.outlineVariant else scheme.primary) else null,
         contentPadding = PaddingValues(if (inGrid) 0.dp else 2.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = container,

@@ -73,6 +73,17 @@ jobs:
             ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_NDK_LATEST_HOME}" scripts/android-build.sh debug gallery
             python3 scripts/android-gallery-check.py
             scripts/android-audit.sh gallery
+            ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_NDK_LATEST_HOME}" scripts/android-build.sh debug budget
+            python3 scripts/android-budget-check.py
+            scripts/android-audit.sh budget
             # And with the to-do list, whose list fills: the screen is fixed and the list scrolls.
             ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_NDK_LATEST_HOME}" scripts/android-build.sh debug todo
             python3 scripts/android-todo-check.py
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-accessibility
+          path: |
+            _build/android-audits
+            _build/budget-device

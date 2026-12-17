@@ -179,7 +179,7 @@
       "done_when": "Native alert with buttons and a native choice sheet, answered as a message.",
       "release": "0.2",
       "priority": "P1",
-      "state": "open",
+      "state": "android",
       "issue": 13
     },
     {
@@ -189,7 +189,7 @@
       "done_when": "Slider, picker, date and time picker, checkbox, radio group, segmented control.",
       "release": "0.2",
       "priority": "P1",
-      "state": "open",
+      "state": "android",
       "issue": 14
     },
     {
@@ -253,6 +253,46 @@
       "issue": 20
     },
     {
+      "id": "C-21",
+      "title": "Reusable form fields and validation",
+      "react_native": "Formik with TextInput",
+      "done_when": "Model-owned fields track edits, validation and reset. A labeled native field shows help or an accessible error. A form demonstrates rejected submission, correction and reset on both platforms.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "android",
+      "issue": 126
+    },
+    {
+      "id": "C-22",
+      "title": "Reusable actions, status and form layouts",
+      "react_native": "Button variants, badges, inline alerts and form groups",
+      "done_when": "Theme-aware actions, badges, inline notices and form groups reuse existing controls with accessible names and work in light and dark on both platforms.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "android",
+      "issue": 127
+    },
+    {
+      "id": "C-23",
+      "title": "Page and data display patterns",
+      "react_native": "Screen headers, empty states, summary cards and list rows",
+      "done_when": "A themed page includes a title and optional back action. Summary cards, keyed data rows and empty states share spacing and typography, demonstrated on both platforms.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "android",
+      "issue": 128
+    },
+    {
+      "id": "C-24",
+      "title": "Declarative collection editor",
+      "react_native": "Formik with a filtered list and create/edit screens",
+      "done_when": "Declare labeled text and choice fields over a typed draft. Open, validate, correct, cancel, save and delete through model updates. Preserve hidden rows and write only accepted changes. Exercise the screens on both platforms.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "android",
+      "issue": 131
+    },
+    {
       "id": "L-01",
       "title": "Flex layout",
       "react_native": "Flexbox",
@@ -289,7 +329,7 @@
       "done_when": "Background, border, corner radius, shadow or elevation, opacity.",
       "release": "0.2",
       "priority": "P1",
-      "state": "open",
+      "state": "android",
       "issue": 24
     },
     {
@@ -419,7 +459,7 @@
       "done_when": "Push and pop with native transitions, system back and swipe back, titles and bar buttons.",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 37
     },
     {
@@ -833,6 +873,26 @@
       "issue": 78
     },
     {
+      "id": "D-23",
+      "title": "Model persistence helpers",
+      "react_native": "AsyncStorage with JSON serialization",
+      "done_when": "Restore a typed value at startup, save only on chosen updates, handle missing and malformed data and verify a restart on each platform.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "android",
+      "issue": 129
+    },
+    {
+      "id": "D-24",
+      "title": "Typed keyed collections",
+      "react_native": "Immutable array updates and AsyncStorage",
+      "done_when": "Insert, look up, rename, remove and filter typed records without mutating prior models. Reject conflicting keys and stale edits. Restore ordered JSON arrays without overwriting invalid data and check restart on both platforms.",
+      "release": "0.2",
+      "priority": "P1",
+      "state": "android",
+      "issue": 130
+    },
+    {
       "id": "T-01",
       "title": "SwiftUI renderer and iOS build",
       "react_native": "iOS support",
@@ -1169,7 +1229,7 @@
       "done_when": "Every public function is documented with a tested example, generated from the code.",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "done",
       "issue": 100
     },
     {

@@ -17,7 +17,7 @@ flowchart LR
 |---|---|---|
 | App code | `init`, `update`, `view` in MoonBit | works |
 | Core | turns the view into plain data, diffs it, routes events | works |
-| Renderer | draws the tree with the platform's own controls | not built |
+| Renderer | draws the tree with the platform's own controls | Jetpack Compose on Android, SwiftUI on iOS |
 
 ## The app shape
 
@@ -137,6 +137,9 @@ drawn entirely by native code (a map, a camera preview) is not built yet.
 ## Known gaps
 
 - Children are diffed by position. There are no keyed moves yet.
-- Three modules exist, on Android only: `storage`, `clock` and `app`. No network yet.
-- There are no native views: a node cannot hand its drawing to the host.
-- There is no navigation between screens.
+- Android and iOS implement `storage`, `clock` and `app`. No network yet.
+- Apps cannot register custom native views such as maps or camera previews.
+- `Stack` lives in the model. The host receives only the current page and
+  its depth. Back sends the same tap as the visible header button, so the
+  app decides whether to pop or ask for confirmation. There are no tabs or
+  deep links yet.

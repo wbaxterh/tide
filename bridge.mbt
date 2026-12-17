@@ -1,6 +1,23 @@
 ///|
 /// The first message a renderer receives: the screen, its version, and
 /// any calls the app makes at launch.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[Int32, Unit] = {
+///     init: 0,
+///     update: fn(n, _) { n + 1 },
+///     view: fn(n) { @tide.button("Count \{n}", on_tap=(), key="count") },
+///   }
+///   let rt = @tide.Runtime::start(app)
+///   inspect(
+///     rt.first_frame(),
+///     content=(
+///       #|{"version":0,"tree":{"kind":"Button","key":"count","props":{"text":["Str","Count 0"]},"events":["Tap"],"children":[]}}
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Model, Msg] Runtime::first_frame(self : Runtime[Model, Msg]) -> String {
   self.message({
     "version": ToJson::to_json(self.version),
@@ -25,6 +42,32 @@ pub fn[Model, Msg] Runtime::first_frame(self : Runtime[Model, Msg]) -> String {
 /// "args":{...},"reply":true}]` for the host to run, `"listen":[...]` in
 /// the same shape for streams to start, and `"unlisten":[4]` for streams
 /// to stop.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[Int32, Unit] = {
+///     init: 0,
+///     update: fn(n, _) { n + 1 },
+///     view: fn(n) { @tide.button("Count \{n}", on_tap=(), key="count") },
+///   }
+///   let rt = @tide.Runtime::start(app)
+///   let tap =
+///     #|{"version":0,"path":[],"event":"Tap"}
+///   inspect(
+///     rt.handle(tap),
+///     content=(
+///       #|{"version":1,"patches":[["SetProp",{"path":[],"name":"text","value":["Str","Count 1"]}]]}
+///     ),
+///   )
+///   // The same tap again was made on a screen that is gone.
+///   inspect(
+///     rt.handle(tap),
+///     content=(
+///       #|{"version":1,"error":"stale"}
+///     ),
+///   )
+/// }
+/// ```
 pub fn[Model, Msg] Runtime::handle(
   self : Runtime[Model, Msg],
   request : String,
