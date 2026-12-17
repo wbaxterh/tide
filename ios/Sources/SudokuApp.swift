@@ -12,7 +12,8 @@ final class TideHost: ObservableObject {
             let saved = UserDefaults.standard.persistentDomain(forName: bundle) ?? [:]
             for key in saved.keys where key.hasPrefix("tide.") { UserDefaults.standard.removeObject(forKey: key) }
         }
-        screen = TideScreen(modules: ["storage": StorageModule(), "clock": ClockModule(), "app": app])
+        screen = TideScreen(modules: ["storage": StorageModule(), "clock": ClockModule(),
+                                      "http": HttpModule(), "app": app])
         screen.start()
         check()
     }

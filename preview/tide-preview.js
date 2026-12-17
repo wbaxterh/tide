@@ -19,6 +19,48 @@ export async function loadCore(source) {
 /** Browser twins of the native modules. Same names, same arguments, same answers. */
 export function browserModules(namespace = "tide") {
   return {
+    http: {
+      listen(method, args, emit) {
+        const controller = new AbortController();
+        let stopped = false;
+        const timer = setTimeout(() => controller.abort(), args.timeout);
+        async function request() {
+          const url = new URL(args.url);
+          if (method !== "request" || (url.protocol !== "https:" && !(url.protocol === "http:" && url.hostname === "127.0.0.1")) ||
+              !["GET", "POST", "PUT", "PATCH", "DELETE"].includes(args.method) ||
+              (args.method === "GET" && args.body != null)) return { error: "Invalid request" };
+          const response = await fetch(url, {
+            method: args.method, headers: args.headers, credentials: "omit",
+            body: args.body == null ? undefined : Uint8Array.from(atob(args.body), c => c.charCodeAt(0)),
+            signal: controller.signal, redirect: "error", cache: "no-store",
+          });
+          if (!response.ok) {
+            await response.body?.cancel();
+            return { status: response.status };
+          }
+          const reader = response.body?.getReader();
+          let body = "";
+          while (reader) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (body.length + value.length > 1048576) {
+              await reader.cancel();
+              return { error: "Response too large" };
+            }
+            for (let i = 0; i < value.length; i += 8192) {
+              body += String.fromCharCode(...value.subarray(i, i + 8192));
+            }
+          }
+          return { status: response.status, body: btoa(body) };
+        }
+        request().catch(() => ({ error: controller.signal.aborted ? "Timeout" : "Network error" }))
+          .then(result => {
+            clearTimeout(timer);
+            if (!stopped) emit(result);
+          });
+        return () => { stopped = true; clearTimeout(timer); controller.abort(); };
+      },
+    },
     storage: {
       call(method, args, reply) {
         const key = `${namespace}:${args.key}`;

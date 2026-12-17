@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**131 features:** 18 done, 19 working on Android only,
-5 in the core only, 89 open.
+**131 features:** 18 done, 21 working on Android only,
+5 in the core only, 87 open.
 
 ## States
 
@@ -125,7 +125,7 @@ What the operating system offers every app. Reached through calls.
 | P-02 | Subscriptions | NativeEventEmitter | A module can send a stream of messages (sensor readings, lifecycle changes) until the app stops listening. | 0.1 P0 | done | [#42](https://github.com/wbaxterh/tide/issues/42) |
 | P-03 | Timers | setTimeout, setInterval | One-shot and repeating timers that pause with the app. | 0.1 P0 | Android | [#43](https://github.com/wbaxterh/tide/issues/43) |
 | P-04 | App lifecycle | AppState | Foreground, background and termination arrive as messages. | 0.1 P0 | Android | [#44](https://github.com/wbaxterh/tide/issues/44) |
-| P-05 | HTTP | fetch | Requests with headers, bodies, timeouts and cancellation; JSON and bytes. | 0.2 P0 | open | [#45](https://github.com/wbaxterh/tide/issues/45) |
+| P-05 | HTTP | fetch | Requests with headers, bodies, timeouts and cancellation; JSON and bytes. | 0.2 P0 | Android | [#45](https://github.com/wbaxterh/tide/issues/45) |
 | P-06 | WebSocket | WebSocket | Open, send, receive and close as messages. | 0.2 P1 | open | [#46](https://github.com/wbaxterh/tide/issues/46) |
 | P-07 | Appearance | Appearance | Light or dark, and changes to it. | 0.1 P1 | open | [#47](https://github.com/wbaxterh/tide/issues/47) |
 | P-08 | Open URLs and other apps | Linking.openURL | Open a URL, the settings page, mail, phone and maps. | 0.2 P1 | open | [#48](https://github.com/wbaxterh/tide/issues/48) |
@@ -227,7 +227,7 @@ What makes this a project others can depend on.
 | G-04 | Published package and versioning | npm, semver | Tide is on the MoonBit registry with semantic versions and a changelog. | 0.2 P0 | open | [#102](https://github.com/wbaxterh/tide/issues/102) |
 | G-05 | Contribution and governance |  | CONTRIBUTING, code of conduct, security policy, issue and PR templates, and a written decision process. | 0.2 P0 | open | [#103](https://github.com/wbaxterh/tide/issues/103) |
 | G-06 | Stability promise |  | 1.0 freezes the app API and the bridge protocol; changes after that follow a deprecation policy. | 1.0 P0 | open | [#104](https://github.com/wbaxterh/tide/issues/104) |
-| G-07 | Example apps |  | Three apps beyond Sudoku: a list with network data, a form-heavy app, and one that uses the camera. | 0.3 P1 | open | [#105](https://github.com/wbaxterh/tide/issues/105) |
+| G-07 | Example apps |  | Three apps beyond Sudoku: a list with network data, a form-heavy app, and one that uses the camera. | 0.3 P1 | Android | [#105](https://github.com/wbaxterh/tide/issues/105) |
 | G-08 | Migration guide from React Native |  | A component-by-component and API-by-API map for teams and agents porting an app. | 0.3 P1 | open | [#106](https://github.com/wbaxterh/tide/issues/106) |
 | G-09 | Upstream MoonBit mobile support |  | Android and iOS issues found here are reported upstream; the runtime's needs are tracked per MoonBit release. | 0.2 P1 | open | [#107](https://github.com/wbaxterh/tide/issues/107) |
 

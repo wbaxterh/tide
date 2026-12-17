@@ -109,7 +109,7 @@ Scope follows what a store puzzle app is expected to have on day one.
 scripts/android-build.sh release
 ```
 
-This makes a minified APK (2.4 MB, against 23 MB for debug) and a store bundle.
+This makes a minified APK and a store bundle.
 CI runs the same device check on the release APK as on the debug one, so
 shrinking cannot quietly break the native bridge.
 

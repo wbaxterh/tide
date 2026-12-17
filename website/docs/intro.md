@@ -13,7 +13,7 @@ its screens with Jetpack Compose on Android and SwiftUI on iOS. A test can
 drive the same app by tapping controls and reading the screen as text.
 
 [Try Sudoku in the browser](pathname:///tide/preview/) ·
-[Build a collection editor](./editor) · [Browse the API](./api)
+[Build a collection editor](./editor) · [Fetch a list](./network) · [Browse the API](./api)
 
 ![Android screenshots of a budget form, a ledger and a dark summary](/img/tide-apps.png)
 

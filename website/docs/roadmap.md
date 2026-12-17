@@ -4,7 +4,7 @@ title: Roadmap
 description: Milestones and what is true today.
 ---
 
-Last updated 2026-12-16.
+Last updated 2026-12-17.
 
 ```mermaid
 flowchart LR
@@ -22,11 +22,14 @@ flowchart LR
 | M1 Sudoku logic, proofs, protocol model | done | 5 proof goals, Quint model in the gate |
 | M2 Compose renderer and Android build | done but for the upload key | Sudoku runs on the Android 15 emulator; CI builds and checks the debug and the minified release build; the store bundle needs the upload key |
 | M3 SwiftUI renderer and iOS build | Simulator build done | Sudoku runs in the iOS Simulator in CI; a physical device and a signed archive need a Mac |
-| M4 Effects: storage, timers, network | started | calls and streams work; Sudoku saves its game and runs a timer on Android; network not built |
+| M4 Effects: storage, timers, network | in progress | Sudoku saves and runs timers. [Surf report](./network) loads JSON, retries and cancels requests. |
 | M5 Benchmark against Expo | pilot | `benchmark/` compares first attempts and a sequence of changes to a finance tracker. R1 to R4 still need the full app benchmark. |
 | M6 Sudoku in both stores | | |
 
 ## Today
+
+- [Surf report](./network) and Budget cover the network list and form
+  examples on Android. The camera example is still missing for G-07.
 
 - The budget example uses a shared page style, summary and form cards,
   a discard confirmation and a Recent saves screen. A typed JSON snapshot

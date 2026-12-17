@@ -125,7 +125,7 @@ The [verification page](./verification) lists the evidence for each.
 | M1 | Sudoku logic, proofs, protocol model | verification fits in the gate | done |
 | M2 | Compose renderer, Android build | R8, R12 on Android | debug build runs on the emulator; signed bundle remains |
 | M3 | SwiftUI renderer, iOS build | R8, R12 on iOS | Sudoku runs in the Simulator; signed archive pending |
-| M4 | Effects: storage, timers, network | a real app can persist and fetch | storage and timers work on Android and iOS; network pending |
+| M4 | Effects: storage, timers, network | a real app can persist and fetch | storage and timers work on both platforms; [surf report](./network) exercises HTTP |
 | M5 | Benchmark against Expo | R1 to R4 | First attempts, feature changes and repairs, no store builds |
 | M6 | Sudoku in both stores | R13 | |
 

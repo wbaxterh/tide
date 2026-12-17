@@ -158,7 +158,7 @@ def build_tide(folder, finance=False):
     with tempfile.TemporaryDirectory(dir=folder) as directory:
         project = Path(directory)
         for name in ["moon.mod", "moon.pkg", "types.mbt", "runtime.mbt", "widgets.mbt",
-                     "diff.mbt", "effects.mbt", "collection.mbt", "editor.mbt", "bridge.mbt", "testing.mbt"]:
+                     "diff.mbt", "effects.mbt", "http.mbt", "collection.mbt", "editor.mbt", "bridge.mbt", "testing.mbt"]:
             shutil.copy(ROOT / name, project)
         app = project / "examples/todo"
         app.mkdir(parents=True)
