@@ -103,7 +103,10 @@ final class GalleryUITests: XCTestCase {
         for row in rows { XCTAssertTrue(row.exists, "the list's rows are on the screen") }
         XCTAssertLessThanOrEqual(rows[0].frame.maxY, rows[1].frame.minY + 0.5, "row 2 is under row 1")
         XCTAssertLessThanOrEqual(rows[1].frame.maxY, rows[2].frame.minY + 0.5, "row 3 is under row 2")
-        XCTAssertGreaterThan(rows[0].frame.minY, cells[3].maxY - 0.5, "the list is under the grid")
+        // Tapping Cell 3 can scroll the gallery. Compare both frames after the tap.
+        let lastCell = app.buttons["Cell 4"]
+        XCTAssertTrue(lastCell.exists)
+        XCTAssertGreaterThan(rows[0].frame.minY, lastCell.frame.maxY - 0.5, "the list is under the grid")
         print("TideGallery: a list of three rows is one under the other, at the end of the scrolling screen")
     }
 
