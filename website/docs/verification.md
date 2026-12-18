@@ -33,6 +33,7 @@ feature on a device.
 | A digit that `can_place` accepts appears nowhere in its row, column or box | `moon prove` with Z3 | **proved** | `examples/sudoku/rules`, 5 goals |
 | Sudoku array reads stay inside the 81 cells | `moon prove` | **proved** | same package |
 | Patches rebuild the next tree | 2,000 random tree pairs per run | **tested** | `tide_test.mbt` |
+| Reversing 1,000 keyed rows emits one reorder and no replacements | Compare the complete patch and rebuilt tree | **tested** | `tide_test.mbt` |
 | Identical trees produce no patches | same random run | **tested** | `tide_test.mbt` |
 | An event never reaches a node the user did not see | Quint model, 8,000 random traces of 40 steps | **simulated** | `spec/protocol.qnt`, module `versioned` |
 | The renderer never applies a patch to the wrong screen | same model | **simulated** | invariant `intact` |
@@ -293,6 +294,18 @@ cards and the empty state. The editor test checks the outlined Edit
 action and both record-specific labels. The [Android comparison](./benchmark#comparing-categories)
 shows the result at 320 dp. These are snapshots and visual inspection,
 not a screen reader assessment.
+
+### Keyed moves (I-07)
+
+MoonBit tests cover a reverse, mixed insertions and deletions, edits inside
+a moved row, kind changes and duplicate keys. The Wasm gallery check keeps a
+reference to the Name field through two moves and checks its input path.
+In a separate Chromium run both skins retained focus and the caret while
+typing and clearing the name. The preview recreates DOM elements.
+
+The native gallery checks split typing into two operations. The first letter
+moves the Name field above its greeting. The rest must arrive without
+another tap. This tests continuity of editing, not frame rate or recycling.
 
 ## The gallery
 

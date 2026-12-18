@@ -271,6 +271,7 @@ pub(all) enum Patch {
   SetEvents(path~ : Array[Int32], events~ : Array[Event])
   Insert(path~ : Array[Int32], index~ : Int32, element~ : Element)
   Remove(path~ : Array[Int32], index~ : Int32)
+  Reorder(path~ : Array[Int32], order~ : Array[Int32])
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)

@@ -86,6 +86,57 @@ test "patches rebuild the next tree" {
 }
 
 ///|
+test "I-07: one reorder for a large reverse, no rebuilt rows" {
+  let rows : Array[@tide.Node[Unit]] = Array::makei(1000, fn(i) {
+    @tide.text("Item \{i}", key="row-\{i}")
+  })
+  let order = Array::makei(1000, fn(i) { 999 - i })
+  let before = @tide.list(rows).lower()
+  let after = @tide.list(order.map(fn(i) { rows[i] })).lower()
+  assert_eq(@tide.diff(before, after), [Reorder(path=[], order~)])
+  check_round_trip(before, after)
+}
+
+///|
+test "I-07: deletion, insertion and edits on moved descendants use final paths" {
+  let a : @tide.Node[Unit] = @tide.text("A", key="a")
+  let b = @tide.column([@tide.text("old")], key="b")
+  let changed = @tide.column([@tide.text("new")], key="b")
+  let c = @tide.text("C", key="c")
+  let plain = @tide.text("footer")
+  let before = @tide.list([a, b, plain]).lower()
+  let after = @tide.list([c, plain, changed]).lower()
+  assert_eq(@tide.diff(before, after), [
+    Reorder(path=[], order=[2, 1]),
+    Insert(path=[], index=0, element=c.lower()),
+    SetProp(path=[2, 0], name="text", value=Str("new")),
+  ])
+  check_round_trip(before, after)
+  check_round_trip(after, before)
+  let changed_kind = @tide.button("B", key="b", on_tap=())
+  assert_eq(@tide.diff(before, @tide.list([changed_kind, a, plain]).lower()), [
+    Reorder(path=[], order=[1, 0, 2]),
+    Replace(path=[0], element=changed_kind.lower()),
+  ])
+}
+
+///|
+test "I-07: duplicate siblings fall back to position on either side" {
+  let a : @tide.Node[Unit] = @tide.text("A", key="a")
+  let b = @tide.text("B", key="b")
+  let repeated = @tide.row([a, a]).lower()
+  let distinct = @tide.row([b, a]).lower()
+  assert_eq(@tide.diff(repeated, distinct), [
+    Replace(path=[0], element=b.lower()),
+  ])
+  assert_eq(@tide.diff(distinct, repeated), [
+    Replace(path=[0], element=a.lower()),
+  ])
+  check_round_trip(repeated, distinct)
+  check_round_trip(distinct, repeated)
+}
+
+///|
 test "shrinking removes from the end first" {
   debug_inspect(
     @tide.diff(screen(["a", "b", "c"]), screen(["a"])),

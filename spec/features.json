@@ -429,7 +429,7 @@
       "done_when": "Reordering keyed children moves native views instead of rebuilding them.",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "core",
       "issue": 34
     },
     {
