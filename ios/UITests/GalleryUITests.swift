@@ -78,10 +78,13 @@ final class GalleryUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["A wave"].exists, "an image is described")
         print("TideGallery: an image is described as A wave")
-        // C-12: both are progress indicators; only the bar reports a percentage.
-        XCTAssertTrue(app.progressIndicators["Connecting"].exists)
+        // C-12: XCTest distinguishes a spinning activity indicator from a bar.
+        let spinner = app.activityIndicators["Connecting"]
+        XCTAssertTrue(spinner.exists)
+        XCTAssertEqual(spinner.label, "Connecting")
         let bar = app.progressIndicators["Downloading"]
         XCTAssertTrue(bar.exists)
+        XCTAssertEqual(bar.label, "Downloading")
         XCTAssertEqual(bar.value as? String, "40%")
 
         // Grid: four cells, two to a line, each a button.
@@ -100,7 +103,10 @@ final class GalleryUITests: XCTestCase {
         for row in rows { XCTAssertTrue(row.exists, "the list's rows are on the screen") }
         XCTAssertLessThanOrEqual(rows[0].frame.maxY, rows[1].frame.minY + 0.5, "row 2 is under row 1")
         XCTAssertLessThanOrEqual(rows[1].frame.maxY, rows[2].frame.minY + 0.5, "row 3 is under row 2")
-        XCTAssertGreaterThan(rows[0].frame.minY, cells[3].maxY - 0.5, "the list is under the grid")
+        // Tapping Cell 3 can scroll the gallery. Compare both frames after the tap.
+        let lastCell = app.buttons["Cell 4"]
+        XCTAssertTrue(lastCell.exists)
+        XCTAssertGreaterThan(rows[0].frame.minY, lastCell.frame.maxY - 0.5, "the list is under the grid")
         print("TideGallery: a list of three rows is one under the other, at the end of the scrolling screen")
     }
 

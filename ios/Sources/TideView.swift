@@ -1,5 +1,24 @@
 import SwiftUI
 
+// Keep the native activity-indicator role and the visible caption on one
+// accessibility stop even when the spinner sits beside a separate Text.
+private struct TideSpinner: UIViewRepresentable {
+    let label: String
+    let accent: Color
+
+    func makeUIView(context: Context) -> UIActivityIndicatorView {
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.isAccessibilityElement = true
+        spinner.startAnimating()
+        return spinner
+    }
+
+    func updateUIView(_ spinner: UIActivityIndicatorView, context: Context) {
+        spinner.accessibilityLabel = label
+        spinner.color = UIColor(accent)
+    }
+}
+
 /// The colors of the iOS renderer. The same values as the iOS skin in preview/tide-preview.css.
 struct TidePalette {
     var background, label, muted, accent, onAccent, control: Color
@@ -365,7 +384,7 @@ struct TideNodeView: View {
                 .accessibilityValue(Text("\(Int(percent))%"))
             } else {
                 HStack(spacing: 10) {
-                    ProgressView().tint(palette.accent).accessibilityLabel(Text(node.text("text")))
+                    TideSpinner(label: node.text("text"), accent: palette.accent).fixedSize()
                     Text(node.text("text")).accessibilityHidden(true)
                 }
             }

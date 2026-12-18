@@ -169,7 +169,7 @@
       "done_when": "Spinner and determinate bar.",
       "release": "0.2",
       "priority": "P1",
-      "state": "core",
+      "state": "done",
       "issue": 12
     },
     {
