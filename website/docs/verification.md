@@ -321,6 +321,7 @@ built with it as their core. Then each platform reads it back.
 | The selected one of two buttons moves | yes | yes |
 | A button with spoken words says them, and still works | yes | yes |
 | Typing reaches the core, with the field in view above the keyboard | yes | yes |
+| The focused Name field moves and accepts the rest of the name without a second tap | yes | yes |
 | A disabled field is reported as disabled | yes | yes |
 | A field keeps its label, and so its name, once it holds a value | yes | yes |
 | A toggle switches; a disabled one is reported as disabled | yes | yes |
