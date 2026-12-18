@@ -43,6 +43,7 @@ was seen through the to-do example, on both devices in CI. The
 | `TextInput` | `text_field` | both |
 | `ScrollView` | the screen scrolls; `list(fill=true)` scrolls in its place | both, vertical only |
 | `FlatList`, `SectionList` | `list`, without recycling | both, every row is built |
+| React `key` | [`key`](./architecture#stable-keys) | Unique sibling keys preserve screen nodes when rows move. |
 | `Pressable`, `Button` | `button` | both |
 | `Switch` | `toggle` | both |
 | spacing views | `spacer` | both, drawn but not measured |

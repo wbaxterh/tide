@@ -3059,6 +3059,7 @@ pub(all) enum Patch {
   SetEvents(path~ : Array[Int32], events~ : Array[Event])
   Insert(path~ : Array[Int32], index~ : Int32, element~ : Element)
   Remove(path~ : Array[Int32], index~ : Int32)
+  Reorder(path~ : Array[Int32], order~ : Array[Int32])
 }
 ```
 
@@ -3071,8 +3072,10 @@ from the root to the node the instruction applies to.
 pub fn diff(prev : Element, next : Element) -> Array[Patch]
 ```
 
-The patches that turn `prev` into `next`. Children are matched by
-position; a node whose kind or key changed is replaced whole.
+The patches that turn `prev` into `next`. Unique sibling keys keep
+their identity across moves. Unkeyed children match by relative order.
+Duplicate keys in either sibling group fall back to positional matching.
+A kind change always replaces the node.
 
 ```moonbit
 test {

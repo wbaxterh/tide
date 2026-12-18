@@ -53,8 +53,14 @@ final class GalleryUITests: XCTestCase {
         // Field: typing reaches the core as the new value. A disabled field takes none.
         let name = app.textFields["Name"]
         XCTAssertTrue(name.exists, "the field is known by its label")
+        XCTAssertLessThanOrEqual(app.staticTexts["Nobody yet"].frame.maxY, name.frame.minY)
         name.tap()
-        name.typeText("Wes")
+        name.typeText("W")
+        let greeting = app.staticTexts["Hello, W"]
+        XCTAssertTrue(greeting.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(name.frame.maxY, greeting.frame.minY)
+        // I-07: a second input must reach the moved field without another tap.
+        name.typeText("es")
         shown(app, "Hello, Wes", "what is typed reaches the core")
         XCTAssertEqual(name.value as? String, "Wes")
         XCTAssertTrue(name.isHittable, "the field being typed in stays in view above the keyboard")

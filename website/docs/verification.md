@@ -33,6 +33,7 @@ feature on a device.
 | A digit that `can_place` accepts appears nowhere in its row, column or box | `moon prove` with Z3 | **proved** | `examples/sudoku/rules`, 5 goals |
 | Sudoku array reads stay inside the 81 cells | `moon prove` | **proved** | same package |
 | Patches rebuild the next tree | 2,000 random tree pairs per run | **tested** | `tide_test.mbt` |
+| Reversing 1,000 keyed rows emits one reorder and no replacements | Compare the complete patch and rebuilt tree | **tested** | `tide_test.mbt` |
 | Identical trees produce no patches | same random run | **tested** | `tide_test.mbt` |
 | An event never reaches a node the user did not see | Quint model, 8,000 random traces of 40 steps | **simulated** | `spec/protocol.qnt`, module `versioned` |
 | The renderer never applies a patch to the wrong screen | same model | **simulated** | invariant `intact` |
@@ -294,6 +295,18 @@ action and both record-specific labels. The [Android comparison](./benchmark#com
 shows the result at 320 dp. These are snapshots and visual inspection,
 not a screen reader assessment.
 
+### Keyed moves (I-07)
+
+MoonBit tests cover a reverse, mixed insertions and deletions, edits inside
+a moved row, kind changes and duplicate keys. The Wasm gallery check keeps a
+reference to the Name field through two moves and checks its input path.
+In a separate Chromium run both skins retained focus and the caret while
+typing and clearing the name. The preview recreates DOM elements.
+
+The native gallery checks split typing into two operations. The first letter
+moves the Name field above its greeting. The rest must arrive without
+another tap. This tests continuity of editing, not frame rate or recycling.
+
 ## The gallery
 
 Sudoku draws text, buttons and grids. A check that passes on Sudoku says
@@ -308,6 +321,7 @@ built with it as their core. Then each platform reads it back.
 | The selected one of two buttons moves | yes | yes |
 | A button with spoken words says them, and still works | yes | yes |
 | Typing reaches the core, with the field in view above the keyboard | yes | yes |
+| The focused Name field moves and accepts the rest of the name without a second tap | yes | yes |
 | A disabled field is reported as disabled | yes | yes |
 | A field keeps its label, and so its name, once it holds a value | yes | yes |
 | A toggle switches; a disabled one is reported as disabled | yes | yes |

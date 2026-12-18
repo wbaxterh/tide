@@ -1,7 +1,7 @@
 // Conformance check for the browser renderer (spec V-04, T-05).
 // Runs the Sudoku core as Wasm, drives it the way the preview page does, and
 // requires the renderer's patched tree to equal the core's own screen.
-// Usage: node scripts/preview-check.mjs path/to/app.wasm
+// Usage: node scripts/preview-check.mjs path/to/sudoku.wasm path/to/gallery.wasm
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { loadCore, readNode, Screen } from "../preview/tide-preview.js";
@@ -59,4 +59,20 @@ assert.equal(screen.version, truth.version);
 assert.deepEqual(screen.root, readNode(truth.tree));
 step(`renderer tree equals the core's tree at version ${truth.version}`);
 
+// I-07: the first character moves the field, the second edit uses its new path.
+const galleryCore = await loadCore(readFileSync(process.argv[3]));
+const gallery = new Screen(galleryCore, {});
+const field = gallery.root.children.find(child => child.key === "name");
+const start = gallery.root.children.indexOf(field);
+assert.ok(start > 0);
+gallery.type("name", "W");
+assert.equal(gallery.root.children[start - 1], field);
+assert.equal(field.props.value, "W");
+gallery.type("name", "Wes");
+assert.deepEqual(gallery.log[1].request.path, [start - 1]);
+assert.equal(field.props.value, "Wes");
+gallery.type("name", "");
+assert.equal(gallery.root.children[start], field);
+assert.deepEqual(gallery.root, readNode(JSON.parse(galleryCore.first_frame()).tree));
+step("I-07 retained the field through two moves and routed input at its new index");
 console.log("preview check passed");

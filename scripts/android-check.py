@@ -81,7 +81,10 @@ def wait_for(wanted, seconds=30):
                 return text
         time.sleep(1)
     crash = adb("logcat", "-d", "-s", "AndroidRuntime:E", "Tide:W")
-    raise SystemExit(f"not on screen after {seconds}s. Screen shows {seen}\n{crash[-3000:]}")
+    # Keep the exception and its first frames as well as the bottom of a long stack.
+    if len(crash) > 11000:
+        crash = crash[:8000] + "\n... truncated ...\n" + crash[-3000:]
+    raise SystemExit(f"not on screen after {seconds}s. Screen shows {seen}\n{crash}")
 
 
 def tap(label):

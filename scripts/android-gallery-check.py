@@ -172,7 +172,13 @@ def main():
     empty = Seen("name")
     expect("the empty name field", (empty.named, empty.says), (["Name"], ""))
     tap("name")
-    adb("shell", "input", "text", "Wes")
+    adb("shell", "input", "text", "W")
+    # I-07: issue a second input only after the field has moved, without tapping again.
+    nodes = {n.get("resource-id"): n for n in tree().iter("node")}
+    expect("focus after reordering", nodes["name"].get("focused"), "true")
+    if "hello" in nodes and bounds(nodes["hello"])[1] < bounds(nodes["name"])[3]:
+        raise SystemExit("the greeting did not move below the field")
+    adb("shell", "input", "text", "es")
     time.sleep(1)
     # With the keyboard up, the field being typed in must still be on screen, above the keys.
     keys = keyboard_top()
@@ -187,6 +193,9 @@ def main():
         raise SystemExit("the keyboard did not go away")
     expect("the greeting after typing", Seen("hello").text, "Hello, Wes")
     typed = Seen("name")
+    positions = {n.get("resource-id"): bounds(n) for n in tree().iter("node")}
+    if positions["name"][3] > positions["hello"][1]:
+        raise SystemExit("the filled name field must precede its greeting")
     # The label stays once there is a value, so a field that holds one still has a name.
     expect("the field after typing", (typed.text, typed.named, typed.says), ("Wes", ["Name"], ""))
     off = Seen("name-off")

@@ -72,7 +72,7 @@ python3 scripts/api.py check
 # The browser renderer must rebuild the core's screen exactly.
 preview="$(mktemp -d)"
 scripts/preview-build.sh "$preview" >/dev/null
-node scripts/preview-check.mjs "$preview/app.wasm"
+node scripts/preview-check.mjs "$preview/app.wasm" _build/wasm-gc/release/build/examples/gallery/web/web.wasm
 node scripts/http-check.mjs _build/wasm-gc/release/build/examples/reports/web/web.wasm
 
 # The preview without a window: what an agent uses to check its work.

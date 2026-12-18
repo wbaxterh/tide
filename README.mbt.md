@@ -28,6 +28,7 @@ of the collection editor are still ahead.
 | A scrolling list with a fixed footer | [To-do](examples/todo) |
 | A game with timers, storage and proved placement rules | [Sudoku](examples/sudoku) |
 | Native controls, loading spinners and progress bars | [Gallery](examples/gallery) and [progress guide](website/docs/network.md#show-progress) |
+| A field that keeps its identity while rows move | [Gallery](examples/gallery/gallery.mbt) and [stable keys](website/docs/architecture.md#stable-keys) |
 
 ## Why
 
