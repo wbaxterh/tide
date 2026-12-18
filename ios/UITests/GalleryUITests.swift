@@ -78,10 +78,13 @@ final class GalleryUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["A wave"].exists, "an image is described")
         print("TideGallery: an image is described as A wave")
-        // C-12: both are progress indicators; only the bar reports a percentage.
-        XCTAssertTrue(app.progressIndicators["Connecting"].exists)
+        // C-12: XCTest distinguishes a spinning activity indicator from a bar.
+        let spinner = app.activityIndicators["Connecting"]
+        XCTAssertTrue(spinner.exists)
+        XCTAssertEqual(spinner.label, "Connecting")
         let bar = app.progressIndicators["Downloading"]
         XCTAssertTrue(bar.exists)
+        XCTAssertEqual(bar.label, "Downloading")
         XCTAssertEqual(bar.value as? String, "40%")
 
         // Grid: four cells, two to a line, each a button.
