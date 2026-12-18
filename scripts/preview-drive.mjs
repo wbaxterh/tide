@@ -14,11 +14,11 @@ import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const options = { tap: "", shots: "", theme: "light", site: "", app: "sudoku", checkImages: "" };
+const options = { tap: "", shots: "", theme: "light", site: "", app: "sudoku", checkImages: "", checkProgress: "" };
 for (let i = 2; i < process.argv.length; i += 2) {
   const name = process.argv[i].replace(/^--/, "");
   if (!(name in options) || process.argv[i + 1] === undefined) {
-    console.error(`usage: node scripts/preview-drive.mjs [--tap key,key] [--shots directory] [--theme dark] [--app gallery] [--site directory]`);
+    console.error(`usage: node scripts/preview-drive.mjs [--tap key,key] [--shots directory] [--theme dark] [--app gallery] [--site directory] [--checkImages yes] [--checkProgress yes]`);
     process.exit(2);
   }
   options[name] = process.argv[i + 1];
@@ -129,6 +129,14 @@ await until("the preview to load", async () => {
 
 if (options.checkImages) {
   console.log(await page(readFileSync(join(root, "scripts/image-check.js"), "utf8")));
+}
+if (options.checkProgress) {
+  const check = readFileSync(join(root, "scripts/progress-check.js"), "utf8");
+  for (const value of ["no-preference", "reduce"]) {
+    await command("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
+    console.log(await page(`(${check})(${JSON.stringify(value)})`));
+  }
+  await command("Emulation.setEmulatedMedia", { features: [] });
 }
 for (const step of options.tap.split(",").filter(Boolean)) {
   const typed = step.indexOf("=");

@@ -221,10 +221,11 @@ checked the three labels, two loaded states and the error value.
 
 `tide_test.mbt` checks that the percentage stays in range and that a
 patch back to unknown progress removes the old value. The gallery snapshots
-cover both modes. In Chromium, both skins exposed a named progress bar with
-no value for Connecting and 40 for Downloading. Reduced motion stopped the
-spinner animation. The native gallery tests check the progress roles and
-labels, and the iOS test reads back the percentage.
+cover both modes. In the gate, `scripts/progress-check.js` drives both
+Chromium skins from a spinner through 0%, 40% and 100% and back. It checks
+the visible label, accessible name and percentage, and verifies that reduced
+motion stops the spinner. The native gallery checks the indicator roles,
+labels and the 40% value through the platform accessibility APIs.
 
 ### Declarative editor
 
@@ -311,6 +312,7 @@ built with it as their core. Then each platform reads it back.
 | A field keeps its label, and so its name, once it holds a value | yes | yes |
 | A toggle switches; a disabled one is reported as disabled | yes | yes |
 | An image is described | yes | yes |
+| The spinner and bar have labels and the bar reports 40% | yes | yes |
 | A grid of four is two by two, and a cell works | yes | yes |
 | A list of three rows is one under the other, moving with the screen | yes | yes |
 | A named action is performed and reaches the core | yes | no: XCUITest cannot perform one |
