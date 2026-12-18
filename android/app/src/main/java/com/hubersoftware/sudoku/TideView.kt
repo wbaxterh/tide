@@ -8,6 +8,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.clickable
@@ -375,24 +377,28 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
 
         "Progress" -> {
             val percent = if ("percent" in node.props) node.number("percent").toInt() else null
-            val frame = modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+            val label = node.text("text")
+            // UIAutomator reads the unmerged tree. Put the name and range on
+            // the same node so it is also the only stop for TalkBack.
+            val frame = modifier.fillMaxWidth().clearAndSetSemantics {
+                text = AnnotatedString(label)
                 progressBarRangeInfo = if (percent == null) ProgressBarRangeInfo.Indeterminate
                     else ProgressBarRangeInfo(percent / 100f, 0f..1f)
             }
             if (percent == null) {
                 Row(frame, horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(20.dp).clearAndSetSemantics {}, strokeWidth = 2.dp)
-                    Text(node.text("text"))
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    Text(label)
                 }
             } else {
                 Column(frame, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(node.text("text"), Modifier.weight(1f))
-                        Text("$percent%", Modifier.clearAndSetSemantics {})
+                        Text(label, Modifier.weight(1f))
+                        Text("$percent%")
                     }
                     LinearProgressIndicator(progress = { percent / 100f },
-                        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {})
+                        modifier = Modifier.fillMaxWidth())
                 }
             }
         }
