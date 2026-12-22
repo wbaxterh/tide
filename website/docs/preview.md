@@ -31,7 +31,7 @@ closed component set makes that renderer small.
 | iOS type | line heights match; glyphs do not off a Mac, where San Francisco is missing |
 | Colour and pixels compared | not yet ([T-14](./spec)) |
 | Device choice, text size, right-to-left | not yet (T-15) |
-| Live reload while editing | not yet (T-17) |
+| Live reload while editing | [starter and gallery](#live-reload) (T-17) |
 
 ## How close it is
 
@@ -94,6 +94,29 @@ the app can handle, as a phone without that hardware would.
 scripts/preview-build.sh out
 python3 -m http.server --directory out 8791
 ```
+
+## Live reload
+
+Run `./tide run web gallery --watch` or use a [new starter](./start).
+Type a name in Gallery, change a label in `examples/gallery/gallery.mbt`
+and save. Both skins redraw with the same name. A browser refresh starts
+the app from `init`.
+
+The CLI watches the core and app package's top-level MoonBit sources and
+package files. It builds a temporary copy with a web adapter that can
+save and restore the model as JSON. For a custom record model, import
+`moonbitlang/core/json` and derive `@json.ToJson` and `@json.FromJson`.
+The snapshot stays in the tab. Tide takes it after loading the new Wasm,
+so taps during compilation count too.
+
+If a build fails, check the terminal for compiler output. If the new
+model cannot read the old JSON, undo the incompatible edit or refresh
+to discard the old state. In both cases the old app keeps running.
+
+Watch mode supports the standard pure starter and Gallery adapters.
+For apps with effects, additional local packages or custom entry points,
+use `./tide run web NAME` and restart after edits. Native hot reload is
+tracked separately as [T-04](./spec).
 
 ## Drive it from a script or an agent
 

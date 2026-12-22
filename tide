@@ -40,7 +40,7 @@ def create(name):
             (app / source.stem).write_text(code, encoding="utf-8")
         # Share the gallery's tested foreign-library adapters, including export names.
         gallery = APPS / "gallery"
-        shutil.copyfile(gallery / "moon.pkg", app / "moon.pkg")
+        (app / "moon.pkg").write_text('import {\n  "wbaxterh/tide",\n}\n', encoding="utf-8")
         for host in ("native", "web"):
             (app / host).mkdir()
             for file in ("moon.pkg", f"{host}.mbt"):
@@ -73,6 +73,10 @@ def build_or_run(args, name):
     out = ROOT / "_build/tide" / name
     out.mkdir(parents=True, exist_ok=True)
     if target == "web":
+        if args.watch:
+            sys.path.insert(0, str(ROOT / "scripts"))
+            from preview_watch import serve
+            return serve(name, bundle, args.port)
         site = out / "web"
         run("bash", "scripts/preview-build.sh", site, name, env=env)
         index = site / "index.html"
@@ -140,9 +144,10 @@ def main():
         if verb == "run":
             command.add_argument("--device", help="adb serial or Simulator UDID")
             command.add_argument("--port", type=int, help="loopback web port (default: 8080)")
+            command.add_argument("--watch", action="store_true", help="reload pure web starters on save")
         else:
             command.add_argument("--release", action="store_true", help="build an Android release APK and AAB")
-    parser.set_defaults(device=None, port=None, release=False)
+    parser.set_defaults(device=None, port=None, release=False, watch=False)
     args = parser.parse_args()
     name = args.name
     if not name and Path.cwd().parent == APPS:
@@ -162,6 +167,8 @@ def main():
         parser.error("--port requires web and a port from 0 to 65535")
     if args.device and args.target == "web":
         parser.error("--device is for Android or iOS")
+    if args.watch and args.target != "web":
+        parser.error("--watch requires run web")
     if args.port is None:
         args.port = 8080
     build_or_run(args, name)

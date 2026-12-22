@@ -1,0 +1,32 @@
+///|
+let runtime : Ref[@tide.Runtime[@starter.Model, @starter.Msg]] = Ref::new(
+  @tide.Runtime::start(@starter.app),
+)
+
+///|
+#export_name("snapshot")
+pub fn snapshot() -> String {
+  ToJson::to_json(runtime.val.model()).stringify()
+}
+
+///|
+#export_name("restore")
+pub fn restore(raw : String) -> Bool {
+  let init : @starter.Model = @json.from_json(@json.parse(raw)) catch {
+    _ => return false
+  }
+  runtime.val = @tide.Runtime::start({ ..@starter.app, init, })
+  true
+}
+
+///|
+#export_name("first_frame")
+pub fn first_frame() -> String {
+  runtime.val.first_frame()
+}
+
+///|
+#export_name("handle")
+pub fn handle(request : String) -> String {
+  runtime.val.handle(request)
+}

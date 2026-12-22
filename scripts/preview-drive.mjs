@@ -14,7 +14,7 @@ import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const options = { tap: "", shots: "", theme: "light", site: "", app: "sudoku", checkImages: "", checkProgress: "" };
+const options = { tap: "", shots: "", theme: "light", site: "", app: "sudoku", checkImages: "", checkProgress: "", checkWatch: "" };
 for (let i = 2; i < process.argv.length; i += 2) {
   const name = process.argv[i].replace(/^--/, "");
   if (!(name in options) || process.argv[i + 1] === undefined) {
@@ -120,13 +120,66 @@ const page = async (expression) => {
 
 // Tall enough that both phones are drawn at full size, wide enough for them side by side.
 await command("Emulation.setDeviceMetricsOverride", { width: 1100, height: 1100, deviceScaleFactor: 2, mobile: false });
-await command("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/index.html?still&theme=${options.theme}` });
+const origin = options.checkWatch || `http://127.0.0.1:${server.address().port}/`;
+await command("Page.navigate", { url: `${origin}index.html?still&theme=${options.theme}` });
 // While the page is still loading a question to it can fail. That is not yet an error.
 await until("the preview to load", async () => {
   const reply = await ask("Runtime.evaluate", { expression: `document.body?.dataset.ready === "true"`, returnByValue: true });
   return reply.result?.result?.value === true;
 });
 
+if (options.checkWatch) {
+  // T-17: only edit a disposable copy of the unmodified starter from cli-check.py.
+  if (!/^check[a-f0-9]{8}$/.test(options.app) || site !== join(root, "examples", options.app)) {
+    await fail("expected a disposable CLI check directory");
+  }
+  const source = join(site, "app.mbt");
+  const original = readFileSync(source, "utf8");
+  const template = readFileSync(join(root, "scripts/starter/app.mbt.in"), "utf8");
+  if (original !== template.replace("{{title}}", options.app[0].toUpperCase() + options.app.slice(1))) {
+    await fail("expected a fresh starter");
+  }
+  const both = (text) => page(`["ios","android"].every(id => document.getElementById(id).innerText.includes(${JSON.stringify(text)}))`);
+  await page(`tide.tap("add"); tide.tap("add"); window.before = tide.core; true`);
+  const times = [];
+  for (let i = 1; i <= 3; i++) {
+    const label = `Water goal ${i}`;
+    const start = performance.now();
+    writeFileSync(source, original.replace("Daily water tracker", label));
+    await until(label, () => both(label));
+    await page("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))");
+    times.push(Math.round(performance.now() - start));
+    if (!await both("2 of 8 glasses") || !await page("!!window.before && window.before !== tide.core")) {
+      await fail("reload lost state or did not replace the core");
+    }
+  }
+  writeFileSync(source, original + "\ninvalid syntax\n");
+  await until("compile error", () => page(`!!document.querySelector('[role=alert]:not([hidden])')`));
+  await page(`tide.tap("add"); true`);
+  if (!await both("3 of 8 glasses")) await fail("old core stopped during a build error");
+  writeFileSync(source, original.replace("count + 1", "count + 2"));
+  await until("recovery", () => both("Daily water tracker"));
+  await page(`tide.tap("add"); true`);
+  if (!await both("5 of 8 glasses")) await fail("updated code did not resume the latest state");
+  writeFileSync(source, `pub type Model = String
+///|
+pub type Msg = Unit
+///|
+pub let app : @tide.App[Model, Msg] = {
+  init: "empty",
+  update: fn(value, _) { value },
+  view: fn(value) { @tide.text(value) },
+}
+`);
+  await until("incompatible model warning", () => page(`document.body.innerText.includes("Model changed")`));
+  await page(`tide.tap("add"); true`);
+  if (!await both("7 of 8 glasses")) await fail("incompatible model replaced running core");
+  writeFileSync(source, original);
+  await until("compatible model", () => page(`!document.querySelector('[role=alert]:not([hidden])')`));
+  if (!await both("7 of 8 glasses")) await fail("model lost during recovery");
+  console.log(`T-17 save to both skins and two animation frames: ${times.join(", ")} ms`);
+  if (Math.max(...times) >= 1000) await fail("T-17 missed the one-second budget");
+}
 if (options.checkImages) {
   console.log(await page(readFileSync(join(root, "scripts/image-check.js"), "utf8")));
 }

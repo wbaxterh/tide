@@ -41,6 +41,19 @@ The first passing native runs used different generated apps:
 checked Add and Reset, and [iOS](https://github.com/wbaxterh/tide/actions/runs/51180378456)
 read `1 of 8 glasses` after Add.
 
+## Preview live reload (T-17)
+
+The gate creates a disposable starter, launches `--watch` and taps twice
+in Chromium. Three consecutive label edits must each take less than one
+second from writing the file to reading the changed label in both skins
+and waiting two animation frames. One local WSL2 run measured 538, 463
+and 462 ms. This excludes startup and measures browser rendering, not
+native frame time.
+
+The check also introduces a compiler error, changes the increment and
+tries an incompatible model. It checks that the previous app stays
+interactive and the next compatible build resumes the latest count.
+
 ## Obligations
 
 | Claim | Method | Strength | Evidence |

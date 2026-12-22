@@ -3,7 +3,7 @@
 /// an app anyone ships. Each renderer draws it on a real device, and a
 /// check there compares what the device shows and says with this file, so
 /// a component is known to work on a platform and not only in Sudoku.
-#derive(Eq, Debug)
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 pub(all) struct Model {
   taps : Int32
   choice : String

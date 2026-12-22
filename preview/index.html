@@ -81,6 +81,7 @@
     mount(screen, document.getElementById("android"));
     // For tests and agents: tide.tap("level-Hard"), tide.outline(), tide.log.
     window.tide = screen;
+    window.dispatchEvent(new Event("tide:ready"));
     // ?tap=level-Hard,cell-1 taps those keys in order, once the launch calls have been answered.
     await new Promise((settled) => setTimeout(settled));
     for (const key of (params.get("tap") ?? "").split(",").filter(Boolean)) screen.tap(key);
