@@ -36,6 +36,11 @@ macOS job installs the generated app, relaunches it with a scripted tap
 and reads the resulting Simulator outline. These checks exercise development
 builds, not distribution signing or installation on a physical phone.
 
+The first passing native runs used different generated apps:
+[Android](https://github.com/wbaxterh/tide/actions/runs/51180378405)
+checked Add and Reset, and [iOS](https://github.com/wbaxterh/tide/actions/runs/51180378456)
+read `1 of 8 glasses` after Add.
+
 ## Obligations
 
 | Claim | Method | Strength | Evidence |
