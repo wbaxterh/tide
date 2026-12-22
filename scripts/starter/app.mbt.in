@@ -2,6 +2,7 @@
 pub type Model = Int32
 
 ///|
+#derive(Debug)
 pub(all) enum Msg {
   Add
   Reset

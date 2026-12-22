@@ -1,6 +1,7 @@
 ///|
 /// A small form built from the same field twice. Only the draft changes
 /// until both fields pass. A successful save sets the next reset point.
+#derive(Debug)
 pub(all) struct Model {
   name : @tide.Field
   limit : @tide.Field
@@ -14,13 +15,14 @@ pub(all) struct Model {
 }
 
 ///|
-#derive(@json.ToJson, @json.FromJson)
+#derive(Debug, @json.ToJson, @json.FromJson)
 pub(all) struct Entry {
   name : String
   limit : String
 }
 
 ///|
+#derive(Debug)
 pub(all) enum Route {
   Editor
   History
@@ -28,6 +30,7 @@ pub(all) enum Route {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum Msg {
   Name(String)
   Limit(String)

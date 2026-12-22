@@ -25,6 +25,7 @@ pub(all) struct Model {
   wifi : Bool
 }
 
+#derive(@debug.Debug)
 pub(all) enum Msg {
   Counted
   Cleared

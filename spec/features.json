@@ -979,7 +979,7 @@
       "done_when": "A live log of messages, calls and patches, with the model at each step.",
       "release": "0.2",
       "priority": "P1",
-      "state": "open",
+      "state": "done",
       "issue": 87
     },
     {

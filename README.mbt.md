@@ -27,6 +27,10 @@ the current count. Run `./tide run android harbor` with an
 emulator connected, or `./tide run ios harbor` on a Mac. See the
 [setup and build guide](website/docs/start.md) for prerequisites and output paths.
 
+To see what happens when you save a form, run `./tide run web budget --inspect`.
+The [inspector](website/docs/preview.md#inspector) shows each MoonBit message,
+the resulting model, calls and screen patches.
+
 ![Budget form, transaction ledger and dark summary on Android](website/static/img/tide-apps.png)
 
 **Early development.** Sudoku and Budget run on the Android emulator and

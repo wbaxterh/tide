@@ -196,6 +196,7 @@ pub(all) enum Event {
   Act
 }
 
+#derive(@debug.Debug)
 pub struct Field {
   initial : String
   value : String
@@ -288,6 +289,7 @@ pub(all) enum Prop {
   Flag(Bool)
 }
 
+#derive(@debug.Debug)
 pub(all) enum Remote[T] {
   Idle
   Loading
@@ -348,6 +350,7 @@ pub(all) enum Shade {
   Fill
 }
 
+#derive(@debug.Debug)
 pub struct Stack[R] {
   top : R
   depth : Int32

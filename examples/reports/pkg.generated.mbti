@@ -2,6 +2,7 @@
 package "wbaxterh/tide/examples/reports"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "wbaxterh/tide",
 }
@@ -14,13 +15,14 @@ pub let effects : @tide.Effects[@tide.Remote[Array[Report]], Msg]
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) enum Msg {
   Load
   Cancel
   Received(Result[Array[Report], String])
 }
 
-#derive(@json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
 pub(all) struct Report {
   beach : String
   swell : String

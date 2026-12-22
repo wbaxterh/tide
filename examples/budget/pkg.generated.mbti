@@ -2,6 +2,7 @@
 package "wbaxterh/tide/examples/budget"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "wbaxterh/tide",
 }
@@ -14,12 +15,13 @@ pub let effects : @tide.Effects[Model, Msg]
 // Errors
 
 // Types and methods
-#derive(@json.FromJson, @json.ToJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Entry {
   name : String
   limit : String
 }
 
+#derive(@debug.Debug)
 pub(all) struct Model {
   name : @tide.Field
   limit : @tide.Field
@@ -32,6 +34,7 @@ pub(all) struct Model {
   failed : Bool
 }
 
+#derive(@debug.Debug)
 pub(all) enum Msg {
   Name(String)
   Limit(String)
@@ -44,6 +47,7 @@ pub(all) enum Msg {
   Loaded(Result[Array[Entry]?, String])
 }
 
+#derive(@debug.Debug)
 pub(all) enum Route {
   Editor
   History

@@ -109,7 +109,23 @@ export class Screen {
     const frame = JSON.parse(core.first_frame());
     this.version = frame.version;
     this.root = readNode(frame.tree);
+    if (core.inspect_model) {
+      this.history = [];
+      this.sequence = 0;
+      this.record({ event: "Launch" }, frame);
+    }
     this.run(frame);
+  }
+
+  // Capture before running effects: even a fast reply gets its own separate model.
+  record(request, reply) {
+    const { version, patches = [], calls = [], listen = [], unlisten = [], error } = reply;
+    this.history.push({
+      id: ++this.sequence, request, version, patches, calls, listen, unlisten, error,
+      message: this.core.take_message(), model: this.core.inspect_model(),
+    });
+    if (this.history.length > 100) this.history.shift();
+    this.onRecord?.();
   }
 
   send(path, event, extra = {}) {
@@ -119,6 +135,10 @@ export class Screen {
   exchange(request) {
     const reply = JSON.parse(this.core.handle(JSON.stringify(request)));
     this.log.push({ request, reply });
+    if (this.history) {
+      if (this.log.length > 100) this.log.shift();
+      this.record(request, reply);
+    }
     this.version = reply.version;
     if (reply.error) console.warn("Tide refused:", reply.error, request);
     else for (const patch of reply.patches) this.apply(patch);

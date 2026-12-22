@@ -1,11 +1,12 @@
 ///|
-#derive(@json.FromJson)
+#derive(Debug, @json.FromJson)
 pub(all) struct Report {
   beach : String
   swell : String
 }
 
 ///|
+#derive(Debug)
 pub(all) enum Msg {
   Load
   Cancel

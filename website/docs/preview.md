@@ -118,6 +118,36 @@ For apps with effects, additional local packages or custom entry points,
 use `./tide run web NAME` and restart after edits. Native hot reload is
 tracked separately as [T-04](./spec).
 
+## Inspector
+
+```sh
+./tide run web budget --inspect
+```
+
+Change the category to `Surf trips` and tap **Save**. Select the `Name`
+step to see the draft before the save. Select `Save` to see the new
+starting value, the `storage.set` call and the patches sent to both skins.
+
+![Budget running beside the inspector, with Save selected and the resulting model visible](/img/preview-inspector.png)
+
+| View | What it shows |
+|---|---|
+| Model | MoonBit's debug representation after that step |
+| Calls | Outgoing calls and subscriptions that started or stopped |
+| Patches | Ordered changes to the screen |
+| Request | The incoming event, module reply or stream signal |
+
+Selecting a step pins its details while the app keeps running. **Live**
+follows new steps. **Clear** empties the trace without resetting the app.
+The tab keeps the latest 100 steps in `tide.history`, including field
+values and module payloads. If a pinned step expires, Live resumes.
+
+The local CLI instruments a temporary copy of the standard web adapter.
+The model and messages must implement `Debug`. New starters and the
+bundled examples already do. Use `./tide run web gallery --watch --inspect`
+to see a `Reload` step after each successful save. Static builds omit
+the model and message hooks.
+
 ## Drive it from a script or an agent
 
 One command taps nodes by key, prints the screen as text and saves a picture

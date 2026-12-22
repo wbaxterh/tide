@@ -85,6 +85,7 @@ pub fn ocean() -> PageStyle {
 
 ///|
 /// A nonempty, immutable route stack. Store it in the model and render `top`.
+#derive(Debug)
 pub struct Stack[R] {
   top : R
   depth : Int32
@@ -1075,6 +1076,7 @@ pub fn[Msg] text_field(
 /// A single controlled input. Keep this value in the app model. `error` is
 /// the current validation result, even before it is shown. `checked` decides
 /// when to show it. The validator must be pure.
+#derive(Debug)
 pub struct Field {
   initial : String
   value : String

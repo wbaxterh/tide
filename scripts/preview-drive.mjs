@@ -14,7 +14,7 @@ import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const options = { tap: "", shots: "", theme: "light", site: "", app: "sudoku", checkImages: "", checkProgress: "", checkWatch: "" };
+const options = { tap: "", shots: "", theme: "light", site: "", app: "sudoku", checkImages: "", checkProgress: "", checkWatch: "", checkInspector: "" };
 for (let i = 2; i < process.argv.length; i += 2) {
   const name = process.argv[i].replace(/^--/, "");
   if (!(name in options) || process.argv[i + 1] === undefined) {
@@ -120,7 +120,7 @@ const page = async (expression) => {
 
 // Tall enough that both phones are drawn at full size, wide enough for them side by side.
 await command("Emulation.setDeviceMetricsOverride", { width: 1100, height: 1100, deviceScaleFactor: 2, mobile: false });
-const origin = options.checkWatch || `http://127.0.0.1:${server.address().port}/`;
+const origin = options.checkWatch || options.checkInspector || `http://127.0.0.1:${server.address().port}/`;
 await command("Page.navigate", { url: `${origin}index.html?still&theme=${options.theme}` });
 // While the page is still loading a question to it can fail. That is not yet an error.
 await until("the preview to load", async () => {
@@ -128,6 +128,9 @@ await until("the preview to load", async () => {
   return reply.result?.result?.value === true;
 });
 
+if (options.checkInspector) {
+  console.log(await page(readFileSync(join(root, "scripts/inspector-check.js"), "utf8")));
+}
 if (options.checkWatch) {
   // T-17: only edit a disposable copy of the unmodified starter from cli-check.py.
   if (!/^check[a-f0-9]{8}$/.test(options.app) || site !== join(root, "examples", options.app)) {

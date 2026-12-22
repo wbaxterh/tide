@@ -24,6 +24,7 @@ pub(all) struct Model {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum Msg {
   Do(call~ : Bool, op~ : Op)
 }

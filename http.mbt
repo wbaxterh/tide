@@ -1,6 +1,7 @@
 ///|
 /// One remote resource in the model. Only subscribe while Loading.
 /// Leaving Loading stops the request, including when the user cancels.
+#derive(Debug)
 pub(all) enum Remote[T] {
   Idle
   Loading

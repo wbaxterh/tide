@@ -70,6 +70,7 @@ pub(all) struct Model {
   counted : Bool
 }
 
+#derive(@debug.Debug)
 pub(all) enum Msg {
   CellTapped(Int32)
   DigitTapped(Int32)
