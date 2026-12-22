@@ -27,7 +27,7 @@ export PATH="$HOME/.moon/bin:$PATH"
 ```sh
 ./tide new harbor
 moon test examples/harbor
-./tide run web harbor
+./tide run web harbor --watch
 ```
 
 Open `http://127.0.0.1:8080/` in a current Chromium browser. The two
@@ -43,9 +43,10 @@ a letter. `new` refuses to overwrite an existing app.
 | `app_wbtest.mbt` | Expected results after tapping controls |
 | `web/` and `native/` | Generated entry points that expose the same app to each host |
 
-Try changing `Daily water tracker` in `app.mbt` and rerun the command.
-The CLI rebuilds on launch. From inside `examples/harbor`, you can also
-run `../../tide run web` and the CLI infers the app name.
+Add two glasses, change `Daily water tracker` in `app.mbt` and save.
+Both titles update and the count stays at two. From inside `examples/harbor`,
+`../../tide run web --watch` infers the app name. See
+[live reload](./preview#live-reload) for model and package requirements.
 
 ## Android
 

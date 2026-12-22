@@ -29,8 +29,8 @@ flowchart LR
 ## Today
 
 - The [Tide CLI](./start) creates a working app inside a checkout. It wraps
-  the existing preview, Android and Simulator builds. Packaging the CLI
-  separately and hot reload are still ahead.
+  the existing preview, Android and Simulator builds. [Preview live reload](./preview#live-reload)
+  keeps the starter and Gallery models on save. Native hot reload is still ahead.
 
 - [Stable keys](./architecture#stable-keys) let Tide reorder existing children
   without sending their contents again. The gallery moves the Name field

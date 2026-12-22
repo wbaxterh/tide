@@ -1059,7 +1059,7 @@
       "done_when": "A saved change recompiles the core and redraws both skins in under one second, with the app's state kept.",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "done",
       "issue": 121
     },
     {

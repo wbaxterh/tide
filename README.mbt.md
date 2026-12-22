@@ -19,10 +19,11 @@ From a clone with Python 3, Bash and the pinned MoonBit toolchain:
 ```sh
 ./tide new harbor
 moon test examples/harbor
-./tide run web harbor
+./tide run web harbor --watch
 ```
 
-Edit `examples/harbor/app.mbt`. Run `./tide run android harbor` with an
+Edit `examples/harbor/app.mbt` and save. Both browser skins update with
+the current count. Run `./tide run android harbor` with an
 emulator connected, or `./tide run ios harbor` on a Mac. See the
 [setup and build guide](website/docs/start.md) for prerequisites and output paths.
 
