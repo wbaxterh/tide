@@ -146,7 +146,8 @@ The same things can be done by hand in the page:
 `scripts/preview-check.mjs` runs in the gate. It drives the Wasm core through
 taps, calls and streams, then requires the tree this renderer built from
 patches to equal the core's own screen. That is the same contract the native
-renderers rely on.
+renderers rely on. In the gallery it also checks that moving the Name field
+retains the same screen node and the next edit uses the new path.
 
 `scripts/preview-drive-check.sh` also runs in the gate. It runs the command
 above and requires the text to show the three taps, both pictures to be the

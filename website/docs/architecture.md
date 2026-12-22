@@ -58,7 +58,40 @@ indexes from the root:
 ```
 
 Patch kinds: `Replace`, `SetProp`, `RemoveProp`, `SetEvents`, `Insert`,
-`Remove`. `moon run cmd/main` prints a real stream for the todo example.
+`Remove`, `Reorder`. `moon run cmd/main` prints a real stream for the todo example.
+
+## Stable keys
+
+Give each movable row a key that belongs to the record, such as its database
+ID. A position changes when you sort. An editable title changes when you
+type. Neither makes a good key.
+
+```moonbit
+@tide.list(items.map(fn(item) {
+  @tide.text(item.title, key=item.id)
+}))
+```
+
+Keys identify children of one parent. Unkeyed children match each other in
+relative order. If either sibling group repeats a key, Tide matches that
+group by position. A different kind creates a new node even under the same key.
+
+For example, moving `[a, b, c]` to `[c, a]` sends:
+
+```json
+[["Reorder", {"path": [], "order": [2, 0]}]]
+```
+
+Read the indexes from the **old** children before changing the array. Keep
+those objects in the given order and drop the omitted ones. New children
+arrive as `Insert` patches from left to right. Later edits use the new
+paths. A pure reorder sends no row contents. The index array still grows
+with the number of children.
+
+Compose keys its child groups by the retained node. SwiftUI uses that
+object's identity in `ForEach`. The preview keeps the same screen nodes,
+recreates the DOM and restores the active field by node identity.
+Build the core and renderer together: older hosts don't understand `Reorder`.
 
 ## The native interface
 
@@ -141,7 +174,6 @@ drawn entirely by native code (a map, a camera preview) is not built yet.
 
 ## Known gaps
 
-- Children are diffed by position. There are no keyed moves yet.
 - HTTP buffers small responses. Streaming downloads and WebSockets are not supported.
 - Apps cannot register custom native views such as maps or camera previews.
 - `Stack` lives in the model. The host receives only the current page and

@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.draw.alpha
@@ -247,7 +248,9 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
             Column(frame, verticalArrangement = Arrangement.spacedBy(node.number("spacing").dp)) {
                 node.children.forEachIndexed { index, child ->
                     val fills = path.isEmpty() && child.fillsScreen()
-                    Render(child, path + index, screen, if (fills) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth())
+                    key(child) {
+                        Render(child, path + index, screen, if (fills) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth())
+                    }
                 }
             }
         }
@@ -258,7 +261,7 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             node.children.forEachIndexed { index, child ->
-                Render(child, path + index, screen, Modifier.weight(1f))
+                key(child) { Render(child, path + index, screen, Modifier.weight(1f)) }
             }
         }
 
@@ -266,7 +269,7 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
         // Otherwise it is as tall as its children and the screen scrolls, so it must not scroll too.
         "List" -> Column(if (path.size == 1 && node.fillsScreen()) modifier.verticalScroll(rememberScrollState()) else modifier) {
             node.children.forEachIndexed { index, child ->
-                Render(child, path + index, screen, Modifier.fillMaxWidth())
+                key(child) { Render(child, path + index, screen, Modifier.fillMaxWidth()) }
             }
         }
 
@@ -289,7 +292,7 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
                 CompositionLocalProvider(LocalCell provides cell, LocalMinimumInteractiveComponentSize provides touch) {
                     TideGrid(columns, gap, square) {
                         node.children.forEachIndexed { index, child ->
-                            Render(child, path + index, screen, Modifier, lines)
+                            key(child) { Render(child, path + index, screen, Modifier, lines) }
                         }
                     }
                 }

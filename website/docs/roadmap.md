@@ -4,7 +4,7 @@ title: Roadmap
 description: Milestones and what is true today.
 ---
 
-Last updated 2026-12-17.
+Last updated 2026-12-18.
 
 ```mermaid
 flowchart LR
@@ -27,6 +27,10 @@ flowchart LR
 | M6 Sudoku in both stores | | |
 
 ## Today
+
+- [Stable keys](./architecture#stable-keys) let Tide reorder existing children
+  without sending their contents again. The gallery moves the Name field
+  on the first character and continues editing it at the new position.
 
 - [Surf report](./network) and Budget cover the network list and form
   examples on Android and iOS Simulator. Both load bundled and remote

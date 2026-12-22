@@ -205,6 +205,11 @@ final class TideScreen: ObservableObject {
             }
         case "Remove":
             if let index = body["index"] as? Int { node(at: path)?.children.remove(at: index) }
+        case "Reorder":
+            if let parent = node(at: path), let order = body["order"] as? [Int] {
+                let old = parent.children
+                parent.children = order.map { old[$0] }
+            }
         default:
             break
         }

@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**131 features:** 20 done, 21 working on Android only,
-4 in the core only, 86 open.
+**131 features:** 21 done, 21 working on Android only,
+4 in the core only, 85 open.
 
 ## States
 
@@ -28,7 +28,7 @@ React Native's side.
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
 | 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 16 |
-| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 62 |
+| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 61 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
 
@@ -100,7 +100,7 @@ How the user's actions reach the app, and how the screen moves.
 | I-04 | Long press and press states | onLongPress, onPressIn | Long press event; pressed and hovered visuals. | 0.2 P1 | open | [#31](https://github.com/wbaxterh/tide/issues/31) |
 | I-05 | Gestures | react-native-gesture-handler | Pan, swipe, pinch and drag run on the native side at frame rate and report results as messages. | 0.3 P1 | open | [#32](https://github.com/wbaxterh/tide/issues/32) |
 | I-06 | Animation | Animated, Reanimated, LayoutAnimation | Declared transitions for appear, disappear, move and prop change, run natively. | 0.2 P1 | open | [#33](https://github.com/wbaxterh/tide/issues/33) |
-| I-07 | Keyed diffing | key | Reordering keyed children moves native views instead of rebuilding them. | 0.2 P0 | open | [#34](https://github.com/wbaxterh/tide/issues/34) |
+| I-07 | Keyed diffing | key | Reordering keyed children moves native views instead of rebuilding them. | 0.2 P0 | done | [#34](https://github.com/wbaxterh/tide/issues/34) |
 | I-08 | Focus and keyboard | Keyboard, focus() | The app can move focus, dismiss the keyboard and learn its height. | 0.2 P1 | open | [#35](https://github.com/wbaxterh/tide/issues/35) |
 | I-09 | Accessibility | accessibility props, AccessibilityInfo | Labels, roles, states and custom actions on every component; TalkBack and VoiceOver pass a scripted audit. | 0.1 P0 | open | [#36](https://github.com/wbaxterh/tide/issues/36) |
 

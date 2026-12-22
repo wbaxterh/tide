@@ -172,6 +172,10 @@ export class Screen {
     else if (kind === "SetEvents") at(path).events = body.events;
     else if (kind === "Insert") at(path).children.splice(body.index, 0, readNode(body.element));
     else if (kind === "Remove") at(path).children.splice(body.index, 1);
+    else if (kind === "Reorder") {
+      const parent = at(path);
+      parent.children = body.order.map(index => parent.children[index]);
+    }
   }
 
   /** The screen as indented text, the same shape `outline()` gives in tests. */
@@ -218,6 +222,9 @@ export function readNode(json) {
 }
 
 const rgb = n => `#${Number(n).toString(16).padStart(6, "0")}`;
+// Keys are sibling-local. Two different rows can both contain a field
+// named "title", so restore editing by retained node, not key or path.
+const fieldNodes = new WeakMap();
 
 /** Draws `screen` into `container` and keeps it current. Skins are CSS: see tide-preview.css. */
 export function mount(screen, container) {
@@ -267,7 +274,7 @@ export function mount(screen, container) {
       returnScroll = undefined;
     } else if (editing) {
       const next = [...container.querySelectorAll("input.t-field")].find(input =>
-        active.dataset.key ? input.dataset.key === active.dataset.key : input.dataset.path === active.dataset.path);
+        fieldNodes.get(input) === fieldNodes.get(active));
       if (next && !next.disabled) {
         next.focus({ preventScroll: true });
         next.setSelectionRange(active.selectionStart, active.selectionEnd);
@@ -433,6 +440,7 @@ function render(node, path, screen, cell, prefix) {
     }
     case "TextField": {
       const input = el("input", "t-field");
+      fieldNodes.set(input, node);
       input.value = node.props.value ?? "";
       input.placeholder = node.props.placeholder ?? "";
       input.disabled = Boolean(node.props.disabled);

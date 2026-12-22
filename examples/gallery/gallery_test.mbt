@@ -28,8 +28,8 @@ test "first screen holds every component in its resting state" {
       #|    Button #shade-mid "Mid" shade="mid" on:tap
       #|    Button #shade-fill "Fill" shade="fill" on:tap
       #|    Button #plus "+1" label="Add one" on:tap
-      #|  TextField #name "Name" value="" placeholder="Your name" on:input
       #|  Text #hello "Nobody yet"
+      #|  TextField #name "Name" value="" placeholder="Your name" on:input
       #|  TextField #name-off "Status" value="Set by the app" placeholder="" label="A field that is off" disabled=true
       #|  Row spacing=8
       #|    Toggle #wifi "Wi-Fi" on=false on:switch

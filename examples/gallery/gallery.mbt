@@ -45,6 +45,22 @@ fn pick(model : Model, name : String) -> @tide.Node[Msg] {
 
 ///|
 pub fn view(model : Model) -> @tide.Node[Msg] {
+  // I-07: move the active field above its greeting on the first keystroke.
+  let name = @tide.text_field(
+    model.name,
+    on_input=fn(value) { Msg::Named(value) },
+    label="Name",
+    placeholder="Your name",
+    key="name",
+  )
+  let greeting = @tide.text(
+    if model.name == "" {
+      "Nobody yet"
+    } else {
+      "Hello, \{model.name}"
+    },
+    key="hello",
+  )
   @tide.column(spacing=12, [
     @tide.text("Gallery", tone=Strong, heading=true, key="title"),
     // Text: each tone, each alignment, and words for a screen reader.
@@ -83,21 +99,16 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
       @tide.button("+1", on_tap=Counted, spoken="Add one", key="plus"),
     ]),
     // A field reports what is typed. A disabled one does not take typing.
-    @tide.text_field(
-      model.name,
-      on_input=fn(name) { Named(name) },
-      label="Name",
-      placeholder="Your name",
-      key="name",
-    ),
-    @tide.text(
-      if model.name == "" {
-        "Nobody yet"
-      } else {
-        "Hello, \{model.name}"
-      },
-      key="hello",
-    ),
+    if model.name == "" {
+      greeting
+    } else {
+      name
+    },
+    if model.name == "" {
+      name
+    } else {
+      greeting
+    },
     @tide.text_field(
       "Set by the app",
       on_input=fn(name) { Named(name) },

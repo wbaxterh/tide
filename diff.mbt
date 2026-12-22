@@ -9,11 +9,14 @@ pub(all) enum Patch {
   SetEvents(path~ : Array[Int32], events~ : Array[Event])
   Insert(path~ : Array[Int32], index~ : Int32, element~ : Element)
   Remove(path~ : Array[Int32], index~ : Int32)
+  Reorder(path~ : Array[Int32], order~ : Array[Int32])
 }
 
 ///|
-/// The patches that turn `prev` into `next`. Children are matched by
-/// position; a node whose kind or key changed is replaced whole.
+/// The patches that turn `prev` into `next`. Unique sibling keys keep
+/// their identity across moves. Unkeyed children match by relative order.
+/// Duplicate keys in either sibling group fall back to positional matching.
+/// A kind change always replaces the node.
 ///
 /// ```mbt check
 /// test {
@@ -77,6 +80,15 @@ fn diff_into(
   let before = prev.children.length()
   let after = next.children.length()
   let shared = if before < after { before } else { after }
+  // Most frames have identical key order. Avoid allocating indexes for them.
+  for i in 0..<shared {
+    if prev.children[i].key != next.children[i].key {
+      if diff_keyed(prev.children, next.children, path, out) {
+        return
+      }
+      break
+    }
+  }
   for i in 0..<shared {
     path.push(i)
     diff_into(prev.children[i], next.children[i], path, out)
@@ -88,6 +100,76 @@ fn diff_into(
   for i in shared..<after {
     out.push(Insert(path=path.copy(), index=i, element=next.children[i]))
   }
+}
+
+///|
+/// Reorder lists the old indexes that survive, in their new order.
+/// New children are inserted left to right, so every subsequent patch
+/// already uses the final path. Never move by a duplicate key.
+fn diff_keyed(
+  before : Array[Element],
+  after : Array[Element],
+  path : Array[Int32],
+  out : Array[Patch],
+) -> Bool {
+  let positions : Map[String, Int32] = Map([])
+  let unnamed = []
+  for i, child in before {
+    match child.key {
+      None => unnamed.push(i)
+      Some(key) => {
+        if positions.contains(key) {
+          return false
+        }
+        positions[key] = i
+      }
+    }
+  }
+  let seen : Map[String, Bool] = Map([])
+  let mut cursor = 0
+  let order = []
+  let mut moved = false
+  let matches = []
+  for child in after {
+    let old = match child.key {
+      Some(key) => {
+        if seen.contains(key) {
+          return false
+        }
+        seen[key] = true
+        positions.get(key)
+      }
+      None => {
+        let index = unnamed.get(cursor)
+        cursor += 1
+        index
+      }
+    }
+    matches.push(old)
+    if old is Some(index) {
+      if index != order.length() {
+        moved = true
+      }
+      order.push(index)
+    }
+  }
+  if order.is_empty() {
+    return false
+  }
+  if order.length() != before.length() || moved {
+    out.push(Reorder(path=path.copy(), order~))
+  }
+  for i, old in matches {
+    match old {
+      None => out.push(Insert(path=path.copy(), index=i, element=after[i]))
+      Some(index) => {
+        path.push(i)
+        diff_into(before[index], after[i], path, out)
+        path.pop() |> ignore
+      }
+    }
+  }
+  true
 }
 
 ///|
@@ -124,6 +206,10 @@ pub fn apply(root : Element, patches : Array[Patch]) -> Element {
         })
       SetEvents(path~, events~) =>
         rewrite(current, path[:], fn(el) { { ..el, events, } })
+      Reorder(path~, order~) =>
+        rewrite(current, path[:], fn(el) {
+          { ..el, children: order.map(fn(i) { el.children[i] }), }
+        })
       Insert(path~, index~, element~) =>
         rewrite(current, path[:], fn(el) {
           let children = el.children.copy()

@@ -133,6 +133,13 @@ class TideScreen(private val modules: Map<String, TideModule> = emptyMap()) {
             }
             "Insert" -> nodeAt(path).children.add(body.getInt("index"), parseNode(body.getJSONObject("element")))
             "Remove" -> nodeAt(path).children.removeAt(body.getInt("index"))
+            "Reorder" -> {
+                val children = nodeAt(path).children
+                val order = body.getJSONArray("order")
+                val retained = List(order.length()) { children[order.getInt(it)] }
+                children.clear()
+                children.addAll(retained)
+            }
         }
     }
 

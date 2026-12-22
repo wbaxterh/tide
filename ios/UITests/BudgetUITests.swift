@@ -21,8 +21,13 @@ final class BudgetUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["$4500"].waitForExistence(timeout: 5))
         end.tap()
         limit.typeText("9")
+        XCTAssertEqual(limit.value as? String, "45009")
         app.buttons["Reset"].tap()
         app.alerts.buttons["Discard"].tap()
+        // The alert can return from tap before SwiftUI publishes the restored draft.
+        let restored = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", "4500"), object: limit)
+        XCTAssertEqual(XCTWaiter.wait(for: [restored], timeout: 5), .completed)
         XCTAssertEqual(limit.value as? String, "4500")
         XCTAssertFalse(app.buttons["Reset"].isEnabled)
         app.terminate()
