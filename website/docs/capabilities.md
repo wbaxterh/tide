@@ -17,6 +17,9 @@ for more than is drawn today, and no physical phone has run any of this.
 The work list behind this page, one issue per feature, is the
 [functional spec](./spec).
 
+For the equivalent of creating and running an Expo starter, see
+[the Tide CLI](./start). It uses an existing checkout and the platform SDKs.
+
 ## Summary
 
 | Area | React Native items | Both | Android only | Core only | Not yet |

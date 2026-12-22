@@ -12,6 +12,20 @@ result without launching a simulator.
 [Browse the API](website/docs/api.md) ·
 [See the roadmap](website/docs/roadmap.md)
 
+## Create an app
+
+From a clone with Python 3, Bash and the pinned MoonBit toolchain:
+
+```sh
+./tide new harbor
+moon test examples/harbor
+./tide run web harbor
+```
+
+Edit `examples/harbor/app.mbt`. Run `./tide run android harbor` with an
+emulator connected, or `./tide run ios harbor` on a Mac. See the
+[setup and build guide](website/docs/start.md) for prerequisites and output paths.
+
 ![Budget form, transaction ledger and dark summary on Android](website/static/img/tide-apps.png)
 
 **Early development.** Sudoku and Budget run on the Android emulator and

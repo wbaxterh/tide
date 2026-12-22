@@ -77,6 +77,7 @@ node scripts/http-check.mjs _build/wasm-gc/release/build/examples/reports/web/we
 
 # The preview without a window: what an agent uses to check its work.
 scripts/preview-drive-check.sh "$preview"
+python3 scripts/cli-check.py web
 
 # The model and the code must be the same protocol. Traces of the model are
 # performed on the real core, running the probe app, which must agree after

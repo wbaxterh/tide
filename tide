@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Create, build and run MoonBit apps from a Tide checkout."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parent
+APPS = ROOT / "examples"
+
+
+def run(*args, **kwargs):
+    return subprocess.run(args, cwd=ROOT, check=True, **kwargs)
+
+
+def require(*tools):
+    for tool in tools:
+        if not shutil.which(tool):
+            raise SystemExit(f"tide: {tool} not found on PATH. See website/docs/start.md.")
+
+
+def create(name):
+    dest = APPS / name
+    if dest.exists() or dest.is_symlink():
+        raise SystemExit(f"tide: examples/{name} already exists")
+    # Stage outside MoonBit's package tree and publish the complete app at once.
+    build = ROOT / "_build"
+    build.mkdir(exist_ok=True)
+    with TemporaryDirectory(dir=build) as tmp:
+        app = Path(tmp) / name
+        app.mkdir()
+        starter = ROOT / "scripts/starter"
+        for source in (starter / "app.mbt.in", starter / "app_wbtest.mbt.in"):
+            code = source.read_text(encoding="utf-8").replace("{{title}}", name.capitalize())
+            (app / source.stem).write_text(code, encoding="utf-8")
+        # Share the gallery's tested foreign-library adapters, including export names.
+        gallery = APPS / "gallery"
+        shutil.copyfile(gallery / "moon.pkg", app / "moon.pkg")
+        for host in ("native", "web"):
+            (app / host).mkdir()
+            for file in ("moon.pkg", f"{host}.mbt"):
+                code = (gallery / host / file).read_text(encoding="utf-8")
+                code = code.replace('examples/gallery"', f'examples/{name}" @starter')
+                code = code.replace("@gallery.", "@starter.").replace("running gallery", "running app")
+                (app / host / file).write_text(code, encoding="utf-8")
+        app.rename(dest)
+    print(f"Created examples/{name}/app.mbt\n  moon test examples/{name}\n  ./tide run web {name}")
+
+
+def simulator(device):
+    require("xcrun")
+    result = run("xcrun", "simctl", "list", "devices", "available", "-j", capture_output=True)
+    phones = [phone for runtime, devices in json.loads(result.stdout)["devices"].items()
+              if ".iOS-" in runtime for phone in devices if phone["name"].startswith("iPhone")]
+    if device:
+        phones = [p for p in phones if p["udid"] == device]
+    if not phones:
+        raise SystemExit("tide: no matching iPhone Simulator. Check xcrun simctl list devices available.")
+    return next((p for p in phones if p["state"] == "Booted"), phones[-1])["udid"]
+
+
+def build_or_run(args, name):
+    target = args.target
+    launch = args.command == "run"
+    require("moon", "bash")
+    bundle = f"dev.tide.app{name}"
+    env = dict(os.environ, TIDE_APP_ID=bundle, TIDE_APP_NAME=name.capitalize())
+    out = ROOT / "_build/tide" / name
+    out.mkdir(parents=True, exist_ok=True)
+    if target == "web":
+        site = out / "web"
+        run("bash", "scripts/preview-build.sh", site, name, env=env)
+        index = site / "index.html"
+        html = index.read_text(encoding="utf-8")
+        index.write_text(html.replace('"tide-preview"', json.dumps(bundle)), encoding="utf-8")
+        if launch:
+            from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+            from functools import partial
+            handler = partial(SimpleHTTPRequestHandler, directory=str(site))
+            with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
+                print(f"http://127.0.0.1:{server.server_port}/  (Ctrl+C to stop)", flush=True)
+                server.serve_forever()
+    elif target == "android":
+        require("java")
+        if launch:
+            require("adb")
+            adb = ["adb", "-s", args.device] if args.device else ["adb"]
+            run(*adb, "get-state")
+        variant = "release" if args.release else "debug"
+        run("bash", "scripts/android-build.sh", variant, name, env=env)
+        outputs = ROOT / "android/app/build/outputs"
+        apk = out / f"{name}-{variant}.apk"
+        shutil.copy2(outputs / f"apk/{variant}/app-{variant}.apk", apk)
+        print(f"APK: {apk}", flush=True)
+        if args.release:
+            aab = out / f"{name}-release.aab"
+            shutil.copy2(outputs / "bundle/release/app-release.aab", aab)
+            print(f"Bundle: {aab}")
+        if launch:
+            run(*adb, "install", "-r", apk)
+            launch_result = run(*adb, "shell", "am", "start", "-S", "-W", "-n",
+                                f"{bundle}/com.hubersoftware.sudoku.MainActivity",
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            if "Status: ok" not in launch_result.stdout:
+                raise SystemExit(f"tide: launch failed:\n{launch_result.stdout}")
+            print(f"Running {bundle}")
+    else:
+        if sys.platform != "darwin":
+            raise SystemExit("tide: iOS requires macOS, Xcode and XcodeGen")
+        require("xcodegen", "xcodebuild")
+        if launch:
+            device = simulator(args.device)
+        run("bash", "scripts/ios-build.sh", name, env=env)
+        app = out / f"{name}.app"
+        if app.exists():
+            shutil.rmtree(app)
+        shutil.copytree(ROOT / "ios/build/Build/Products/Debug-iphonesimulator/Sudoku.app", app)
+        print(f"Simulator app: {app}", flush=True)
+        if launch:
+            run("xcrun", "simctl", "bootstatus", device, "-b")
+            if not os.environ.get("CI"):
+                run("open", "-a", "Simulator", "--args", "-CurrentDeviceUDID", device)
+            run("xcrun", "simctl", "install", device, app)
+            run("xcrun", "simctl", "launch", "--terminate-running-process", device, bundle)
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="tide", description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("new", help="create an app in examples/").add_argument("name")
+    for verb in ("build", "run"):
+        command = commands.add_parser(verb, help=f"{verb} a Tide app")
+        command.add_argument("target", choices=("web", "android", "ios"))
+        command.add_argument("name", nargs="?", help="defaults to the current examples/<name> directory")
+        if verb == "run":
+            command.add_argument("--device", help="adb serial or Simulator UDID")
+            command.add_argument("--port", type=int, help="loopback web port (default: 8080)")
+        else:
+            command.add_argument("--release", action="store_true", help="build an Android release APK and AAB")
+    parser.set_defaults(device=None, port=None, release=False)
+    args = parser.parse_args()
+    name = args.name
+    if not name and Path.cwd().parent == APPS:
+        name = Path.cwd().name
+    if not name or not re.fullmatch("[a-z][a-z0-9]{0,39}", name):
+        parser.error("use an app name like 'harbor' (1-40 lowercase letters or digits, letter first)")
+    if args.command == "new":
+        return create(name)
+    if not (APPS / name / "moon.pkg").is_file():
+        parser.error(f"no examples/{name}/moon.pkg; try ./tide new {name}")
+    host = "web" if args.target == "web" else "native"
+    if not (APPS / name / host / "moon.pkg").is_file():
+        parser.error(f"missing examples/{name}/{host}/moon.pkg for {args.target}")
+    if args.release and args.target != "android":
+        parser.error("--release is for Android builds")
+    if args.port is not None and (args.target != "web" or not 0 <= args.port <= 65535):
+        parser.error("--port requires web and a port from 0 to 65535")
+    if args.device and args.target == "web":
+        parser.error("--device is for Android or iOS")
+    if args.port is None:
+        args.port = 8080
+    build_or_run(args, name)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except subprocess.CalledProcessError as error:
+        sys.exit(error.returncode)
+    except OSError as error:
+        sys.exit(f"tide: {error}")

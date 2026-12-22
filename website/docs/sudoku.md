@@ -9,8 +9,8 @@ An original Sudoku app is Tide's proving ground. It is the app spec for the
 ships to both stores.
 
 :::note[State]
-The game logic and the screen are written and tested in the core. It cannot
-be installed on a phone until the renderers exist.
+Sudoku runs on the Android emulator and iOS Simulator. Follow the
+[setup guide](./start) and use `sudoku` as the app name to run it.
 :::
 
 ## What is built
