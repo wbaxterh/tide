@@ -4,6 +4,7 @@
 const sidebars = {
   docs: [
     'intro',
+    'start',
     'editor',
     'network',
     'benchmark',

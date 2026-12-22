@@ -1,0 +1,35 @@
+///|
+pub type Model = Int32
+
+///|
+pub(all) enum Msg {
+  Add
+  Reset
+}
+
+///|
+pub let app : @tide.App[Model, Msg] = {
+  init: 0,
+  update: fn(count, msg) {
+    match msg {
+      Add => (count + 1).min(8)
+      Reset => 0
+    }
+  },
+  view: fn(count) {
+    @tide.page("{{title}}", subtitle="Daily water tracker", [
+      @tide.card([
+        @tide.text("\{count} of 8 glasses", key="total", style=Metric),
+        @tide.progress("Daily goal", percent=count * 100 / 8),
+      ]),
+      @tide.action("Add a glass", key="add", on_tap=Add, disabled=count == 8),
+      @tide.action(
+        "Reset",
+        key="reset",
+        variant=Outline,
+        on_tap=Reset,
+        disabled=count == 0,
+      ),
+    ])
+  },
+}

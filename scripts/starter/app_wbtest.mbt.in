@@ -1,0 +1,8 @@
+///|
+test "a glass counts toward the goal and reset starts over" {
+  let rt = @tide.Runtime::start(app)
+  rt.tap("add")
+  assert_eq(rt.read("total"), "1 of 8 glasses")
+  rt.tap("reset")
+  assert_eq(rt.read("total"), "0 of 8 glasses")
+}

@@ -26,6 +26,16 @@ apps on Android with Compose and Expo Go. It saves a transaction, then
 looks for it after the upgrade. This smoke test does not cover every
 feature on a device.
 
+## Creating and running apps (T-02)
+
+`scripts/cli-check.py` creates a uniquely named starter in the checkout.
+The gate checks invalid names and overwrite refusal, runs the starter's
+test and taps twice in the compiled Wasm preview. Android CI launches
+the generated package, checks its ID and reads back Add and Reset. The
+macOS job installs the generated app, relaunches it with a scripted tap
+and reads the resulting Simulator outline. These checks exercise development
+builds, not distribution signing or installation on a physical phone.
+
 ## Obligations
 
 | Claim | Method | Strength | Evidence |

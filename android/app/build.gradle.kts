@@ -10,7 +10,8 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.hubersoftware.sudoku"
+        applicationId = providers.environmentVariable("TIDE_APP_ID").getOrElse("com.hubersoftware.sudoku")
+        manifestPlaceholders["tideName"] = providers.environmentVariable("TIDE_APP_NAME").getOrElse("Sudoku")
         minSdk = 28
         targetSdk = 35
         versionCode = 1

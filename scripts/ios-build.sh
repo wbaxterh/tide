@@ -22,7 +22,11 @@ cp -R "$moon_home/include" ios/Generated/include
 
 (cd ios && xcodegen generate --quiet)
 set +e
-xcodebuild -project ios/Sudoku.xcodeproj -scheme Sudoku -configuration Debug   -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'   -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO build > ios/build.log 2>&1
+xcodebuild -project ios/Sudoku.xcodeproj -scheme Sudoku -configuration Debug \
+  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO \
+  "PRODUCT_BUNDLE_IDENTIFIER=${TIDE_APP_ID:-com.hubersoftware.sudoku}" \
+  "INFOPLIST_KEY_CFBundleDisplayName=${TIDE_APP_NAME:-Sudoku}" build > ios/build.log 2>&1
 built=$?
 set -e
 grep -E "error:|BUILD (SUCCEEDED|FAILED)" ios/build.log | sort -u | head -60 || true

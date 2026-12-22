@@ -909,7 +909,7 @@
       "done_when": "tide new, tide run android, tide run ios and tide build, with no hand-edited native project.",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 80
     },
     {

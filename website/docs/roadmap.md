@@ -4,7 +4,7 @@ title: Roadmap
 description: Milestones and what is true today.
 ---
 
-Last updated 2026-12-18.
+Last updated 2026-12-22.
 
 ```mermaid
 flowchart LR
@@ -27,6 +27,10 @@ flowchart LR
 | M6 Sudoku in both stores | | |
 
 ## Today
+
+- The [Tide CLI](./start) creates a working app inside a checkout. It wraps
+  the existing preview, Android and Simulator builds. Packaging the CLI
+  separately and hot reload are still ahead.
 
 - [Stable keys](./architecture#stable-keys) let Tide reorder existing children
   without sending their contents again. The gallery moves the Name field
