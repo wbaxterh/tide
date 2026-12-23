@@ -59,7 +59,7 @@ def serve(name, bundle, port, *, watch, inspect):
         (web / "web.mbt").write_text(code)
         site = work / "_build/site"
         site.mkdir(parents=True)
-        for file in ("tide-preview.js", "tide-preview.css"):
+        for file in ("tide-preview.js", "tide-preview.css", "devices.js"):
             shutil.copyfile(ROOT / "preview" / file, site / file)
         shutil.copytree(ROOT / "preview/fonts", site / "fonts")
         shutil.copytree(ROOT / "assets/images", site / "images")

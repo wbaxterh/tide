@@ -32,5 +32,13 @@
   for (const skin of ["ios", "android"]) {
     check(document.querySelector(`#${skin} input[data-key=name]`).value === "Item 100", `keep ${skin} draft`);
   }
+  // T-15: rotating a populated form must not reset the draft or create a message.
+  const orientation = document.querySelector('#devices [name="orientation"]');
+  orientation.value = "landscape";
+  orientation.dispatchEvent(new Event("change", { bubbles: true }));
+  for (const skin of ["ios", "android"]) {
+    check(document.querySelector(`#${skin} input[data-key=name]`).value === "Item 100", `rotate ${skin} draft`);
+  }
+  check(!tide.history.length, "rotation should not dispatch a message");
   return "ok   T-09 typed messages, model history, calls, patches, pin, follow and clear";
 })()

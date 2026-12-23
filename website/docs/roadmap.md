@@ -33,6 +33,8 @@ flowchart LR
   keeps the starter and Gallery models on save. Native hot reload is still ahead.
 - The local [inspector](./preview#inspector) shows the last 100 steps.
   Pin an earlier message to compare its model with the running app.
+- [Device settings](./preview#device-settings) let you share a preview
+  layout by URL or reproduce it in a headless screenshot.
 
 - [Stable keys](./architecture#stable-keys) let Tide reorder existing children
   without sending their contents again. The gallery moves the Name field
