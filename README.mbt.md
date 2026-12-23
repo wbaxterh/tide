@@ -27,6 +27,11 @@ the current count. Run `./tide run android harbor` with an
 emulator connected, or `./tide run ios harbor` on a Mac. See the
 [setup and build guide](website/docs/start.md) for prerequisites and output paths.
 
+Set the display name, app ID, icon and permissions in
+[`examples/harbor/tide.json`](website/docs/start.md#native-projects).
+`./tide prebuild harbor` generates both native projects under `_build/tide/harbor/`.
+Native `build` and `run` generate their target automatically.
+
 To see what happens when you save a form, run `./tide run web budget --inspect`.
 The [inspector](website/docs/preview.md#inspector) shows each MoonBit message,
 the resulting model, calls and screen patches.

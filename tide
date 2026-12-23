@@ -12,6 +12,8 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent
 APPS = ROOT / "examples"
+sys.path.insert(0, str(ROOT / "scripts"))
+import prebuild
 
 
 def run(*args, **kwargs):
@@ -35,6 +37,8 @@ def create(name):
         app = Path(tmp) / name
         app.mkdir()
         starter = ROOT / "scripts/starter"
+        prebuild.write_json(app / "tide.json", prebuild.defaults(name))
+        shutil.copyfile(starter / "icon.png", app / "icon.png")
         for source in (starter / "app.mbt.in", starter / "app_wbtest.mbt.in"):
             code = source.read_text(encoding="utf-8").replace("{{title}}", name.capitalize())
             (app / source.stem).write_text(code, encoding="utf-8")
@@ -68,17 +72,21 @@ def build_or_run(args, name):
     target = args.target
     launch = args.command == "run"
     require("moon", "bash")
-    bundle = f"dev.tide.app{name}"
-    env = dict(os.environ, TIDE_APP_ID=bundle, TIDE_APP_NAME=name.capitalize())
+    app_dir = APPS / name
+    config, icon = prebuild.read_manifest(app_dir)
+    bundle = config["id"]
     out = ROOT / "_build/tide" / name
     out.mkdir(parents=True, exist_ok=True)
+    if args.command == "prebuild":
+        if sys.platform == "darwin":
+            require("xcodegen")
+        return prebuild.generate(app_dir, out, config, icon, ("android", "ios"))
     if target == "web":
         if args.watch or args.inspect:
-            sys.path.insert(0, str(ROOT / "scripts"))
             from preview_watch import serve
             return serve(name, bundle, args.port, watch=args.watch, inspect=args.inspect)
         site = out / "web"
-        run("bash", "scripts/preview-build.sh", site, name, env=env)
+        run("bash", "scripts/preview-build.sh", site, name)
         index = site / "index.html"
         html = index.read_text(encoding="utf-8")
         index.write_text(html.replace('"tide-preview"', json.dumps(bundle)), encoding="utf-8")
@@ -96,8 +104,10 @@ def build_or_run(args, name):
             adb = ["adb", "-s", args.device] if args.device else ["adb"]
             run(*adb, "get-state")
         variant = "release" if args.release else "debug"
-        run("bash", "scripts/android-build.sh", variant, name, env=env)
-        outputs = ROOT / "android/app/build/outputs"
+        prebuild.generate(app_dir, out, config, icon, ("android",))
+        tasks = ["assembleRelease", "bundleRelease"] if args.release else ["assembleDebug"]
+        subprocess.run(["bash", "gradlew", "--no-daemon", *tasks], cwd=out / "android", check=True)
+        outputs = out / "android/app/build/outputs"
         apk = out / f"{name}-{variant}.apk"
         shutil.copy2(outputs / f"apk/{variant}/app-{variant}.apk", apk)
         print(f"APK: {apk}", flush=True)
@@ -105,6 +115,8 @@ def build_or_run(args, name):
             aab = out / f"{name}-release.aab"
             shutil.copy2(outputs / "bundle/release/app-release.aab", aab)
             print(f"Bundle: {aab}")
+            if not os.environ.get("TIDE_KEYSTORE"):
+                print("Signed with the debug key for testing.")
         if launch:
             run(*adb, "install", "-r", apk)
             launch_result = run(*adb, "shell", "am", "start", "-S", "-W", "-n",
@@ -119,11 +131,15 @@ def build_or_run(args, name):
         require("xcodegen", "xcodebuild")
         if launch:
             device = simulator(args.device)
-        run("bash", "scripts/ios-build.sh", name, env=env)
+        prebuild.generate(app_dir, out, config, icon, ("ios",))
+        subprocess.run(["xcodebuild", "-project", "TideApp.xcodeproj", "-scheme", "TideApp",
+                        "-configuration", "Debug", "-sdk", "iphonesimulator", "-destination",
+                        "generic/platform=iOS Simulator", "-derivedDataPath", "build",
+                        "CODE_SIGNING_ALLOWED=NO", "build"], cwd=out / "ios", check=True)
         app = out / f"{name}.app"
         if app.exists():
             shutil.rmtree(app)
-        shutil.copytree(ROOT / "ios/build/Build/Products/Debug-iphonesimulator/Sudoku.app", app)
+        shutil.copytree(out / "ios/build/Build/Products/Debug-iphonesimulator/TideApp.app", app)
         print(f"Simulator app: {app}", flush=True)
         if launch:
             run("xcrun", "simctl", "bootstatus", device, "-b")
@@ -137,6 +153,9 @@ def main():
     parser = argparse.ArgumentParser(prog="tide", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("new", help="create an app in examples/").add_argument("name")
+    generate = commands.add_parser("prebuild", help="generate Android and iOS projects from tide.json")
+    generate.add_argument("name", nargs="?")
+    generate.set_defaults(target="native")
     for verb in ("build", "run"):
         command = commands.add_parser(verb, help=f"{verb} a Tide app")
         command.add_argument("target", choices=("web", "android", "ios"))

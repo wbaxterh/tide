@@ -26,7 +26,7 @@ tokens it needs in React Native, with no loss in quality.
 |---|---|---|
 | Device round trips | errors show up at runtime on a simulator | screens are text snapshots, checked in `moon test` |
 | Invisible rules | hook ordering and dependency arrays pass the type checker | no hooks: `update` and `view` are pure functions |
-| Build surface | Metro, Babel, CocoaPods, Gradle, version matrices | one CLI owns the native projects; the agent never reads them |
+| Build surface | Metro, Babel, CocoaPods, Gradle, version matrices | the CLI [generates native projects](./start#native-projects) from `tide.json` |
 | Choice | several navigation, state and styling libraries | one app shape, one closed component set |
 | Reading | large projects must be read before they can be changed | the API is one generated interface file |
 

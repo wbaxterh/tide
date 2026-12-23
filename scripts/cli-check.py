@@ -1,5 +1,8 @@
 """T-02: build and drive a fresh app, without borrowing any existing app's identity."""
+import json
+import os
 from pathlib import Path
+import plistlib
 import runpy
 import signal
 import shutil
@@ -7,9 +10,12 @@ import subprocess
 import sys
 import time
 import uuid
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "tide"
+DISPLAY = "Tide & Coast"
+PURPOSE = "Attach a photo to a report."
 
 
 def output(*args, cwd=ROOT):
@@ -49,11 +55,57 @@ def drive_server(name, folder, check, flag):
             server.send_signal(signal.SIGINT)
 
 
+def customize(name, folder):
+    """T-03: one manifest must override all starter defaults on both platforms."""
+    path = folder / "tide.json"
+    config = json.loads(path.read_text())
+    assert config["id"] == f"dev.tide.app{name}"
+    (folder / "icon.png").rename(folder / "coast.png")
+    config.update(name=DISPLAY, id=f"org.example.{name}", icon="coast.png", permissions={"camera": PURPOSE})
+    path.write_text(json.dumps(config))
+    return config
+
+
+def prebuild(name, folder, config):
+    path = folder / "tide.json"
+    out = ROOT / "_build/tide" / name
+    output(CLI, "prebuild", cwd=folder)
+    main = out / "android/app/src/main"
+    spec = out / "ios/project.json"
+    settings = json.loads(spec.read_text())["targets"]["TideApp"]["settings"]["base"]
+    assert settings["PRODUCT_BUNDLE_IDENTIFIER"] == config["id"]
+    assert settings["INFOPLIST_KEY_NSCameraUsageDescription"] == PURPOSE
+    assert settings["INFOPLIST_KEY_CFBundleDisplayName"] == DISPLAY
+    assert config["id"] in (out / "android/app/build.gradle.kts").read_text()
+    manifest = ET.parse(main / "AndroidManifest.xml")
+    assert [p.get("{http://schemas.android.com/apk/res/android}name") for p in
+            manifest.findall("uses-permission")] == ["android.permission.CAMERA"]
+    for icon in (main / "res/drawable-nodpi/tide_icon.png", out / "ios/Assets.xcassets/AppIcon.appiconset/icon.png"):
+        assert icon.read_bytes() == (folder / "coast.png").read_bytes()
+    original = spec.read_bytes()
+    for change in [{"id": "bad id"}, {"icon": "../coast.png"}, {"permissions": {"camera": ""}},
+                   {"permissions": {"mystery": True}}, {"icon": "app.mbt"}]:
+        path.write_text(json.dumps({**config, **change}))
+        result = subprocess.run([CLI, "prebuild", name], cwd=ROOT, capture_output=True)
+        assert result.returncode != 0 and b"tide.json" in result.stderr and b"Traceback" not in result.stderr
+        assert spec.read_bytes() == original
+    path.write_text(json.dumps({**config, "permissions": {}}))
+    output(CLI, "prebuild", name)
+    assert not ET.parse(main / "AndroidManifest.xml").findall("uses-permission")
+    assert "NSCameraUsageDescription" not in spec.read_text()
+    print("ok   T-03 generated both projects, rejected invalid manifests and removed stale permissions")
+
+
 def android(name):
     gallery = runpy.run_path(str(ROOT / "scripts/android-gallery-check.py"))
     seen = gallery["Seen"]
     assert seen("title").text == name.capitalize()
-    assert seen("total").node.get("package") == f"dev.tide.app{name}"
+    assert seen("total").node.get("package") == f"org.example.{name}"
+    tools = Path(os.environ.get("ANDROID_HOME") or os.environ["ANDROID_SDK_ROOT"]) / "build-tools"
+    aapt = sorted(tools.glob("*/aapt"))[-1]
+    package = output(aapt, "dump", "badging", ROOT / f"_build/tide/{name}/{name}-debug.apk")
+    assert f"application-label:'{DISPLAY}'" in package and "application-icon-" in package
+    assert "android.permission.CAMERA" in package and "android.permission.INTERNET" not in package
     gallery["tap"]("add")
     assert seen("total").text == "1 of 8 glasses"
     gallery["tap"]("reset")
@@ -61,7 +113,11 @@ def android(name):
 
 
 def ios(name):
-    bundle = f"dev.tide.app{name}"
+    bundle = f"org.example.{name}"
+    installed = Path(output("xcrun", "simctl", "get_app_container", "booted", bundle, "app").strip())
+    info = plistlib.loads((installed / "Info.plist").read_bytes())
+    assert info["CFBundleDisplayName"] == DISPLAY and info["CFBundleIdentifier"] == bundle
+    assert info["NSCameraUsageDescription"] == PURPOSE and (installed / "Assets.car").exists()
     container = output("xcrun", "simctl", "get_app_container", "booted", bundle, "data").strip()
     outline = Path(container) / "Documents/tide-outline.txt"
     output("xcrun", "simctl", "launch", "--terminate-running-process", "booted", bundle,
@@ -82,7 +138,9 @@ def main(target):
     try:
         if target == "web":
             web(name, folder)
+            prebuild(name, folder, customize(name, folder))
         else:
+            customize(name, folder)
             subprocess.run([CLI, "run", target, name], cwd=ROOT, check=True)
             {"ios": ios, "android": android}[target](name)
         print(f"ok   T-02 generated, built and drove {name} on {target}")
