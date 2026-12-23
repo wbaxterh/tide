@@ -1,4 +1,4 @@
-"""T-17: compile only the selected pure app and publish complete Wasm revisions."""
+"""Temporary web builds for live reload (T-17) and the local inspector (T-09)."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -23,13 +23,13 @@ def sources(app):
     return {p.relative_to(ROOT): p.stat().st_mtime_ns for p in files}
 
 
-def serve(name, bundle, port):
+def serve(name, bundle, port, *, watch, inspect):
     app = ROOT / "examples" / name
     gallery = ROOT / "examples/gallery/web"
     adapter = app / "web/web.mbt"
     template = (gallery / "web.mbt").read_text()
     starter = template.replace("@gallery.", "@starter.").replace("running gallery", "running app")
-    if not adapter.is_file() or adapter.read_text() != (template if name == "gallery" else starter):
+    if watch and (not adapter.is_file() or adapter.read_text() != (template if name == "gallery" else starter)):
         sys.exit("tide: --watch supports the pure starter and gallery web adapters only")
 
     with TemporaryDirectory(prefix="tide-watch-") as tmp:
@@ -37,18 +37,41 @@ def serve(name, bundle, port):
         target = app.relative_to(ROOT) / "web"
         web = work / target
         web.mkdir(parents=True)
-        pkg = (gallery / "moon.pkg").read_text().replace(
-            'examples/gallery"', f'examples/{name}" @starter,\n  "moonbitlang/core/json"')
+        if watch:
+            pkg = (gallery / "moon.pkg").read_text().replace(
+                'examples/gallery"', f'examples/{name}" @starter,\n  "moonbitlang/core/json"')
+            code = (ROOT / "scripts/starter/watch.mbt.in").read_text()
+        else:
+            # Preserve effects and nested packages such as Sudoku's rules.
+            for child in app.iterdir():
+                if child.is_dir() and child.name not in ("native", "web") and (child / "moon.pkg").exists():
+                    shutil.copytree(child, web.parent / child.name)
+            pkg = (adapter.parent / "moon.pkg").read_text()
+            code = adapter.read_text()
+        if inspect:
+            if "@tide.Runtime::start(" not in code:
+                sys.exit("tide: --inspect needs a standard web adapter")
+            pkg = pkg.replace("import {", 'import {\n  "moonbitlang/core/debug",', 1)
+            hooks = (ROOT / "scripts/starter/inspect.mbt.in").read_text()
+            code = hooks.replace("{{runtime}}", "runtime.val" if watch else "runtime") + "\n" + code.replace(
+                "@tide.Runtime::start(", "observed(")
         (web / "moon.pkg").write_text(pkg)
-        shutil.copyfile(ROOT / "scripts/starter/watch.mbt.in", web / "web.mbt")
+        (web / "web.mbt").write_text(code)
         site = work / "_build/site"
         site.mkdir(parents=True)
-        for file in ("tide-preview.js", "tide-preview.css", "watch.js"):
+        for file in ("tide-preview.js", "tide-preview.css"):
             shutil.copyfile(ROOT / "preview" / file, site / file)
         shutil.copytree(ROOT / "preview/fonts", site / "fonts")
         shutil.copytree(ROOT / "assets/images", site / "images")
         html = (ROOT / "preview/index.html").read_text().replace('"tide-preview"', f'"{bundle}"')
-        html = html.replace("</body>", '<script type="module" src="watch.js"></script></body>')
+        if watch:
+            shutil.copyfile(ROOT / "preview/watch.js", site / "watch.js")
+            html = html.replace("</body>", '<script type="module" src="watch.js"></script></body>')
+        if inspect:
+            for file in ("inspector.js", "inspector.css"):
+                shutil.copyfile(ROOT / "preview" / file, site / file)
+            html = html.replace("</head>", '<link rel="stylesheet" href="inspector.css"></head>')
+            html = html.replace("window.tide = screen;", 'window.tide = screen; (await import("./inspector.js")).attach(screen);')
         (site / "index.html").write_text(html)
         changed = Condition()
         revision = 0
@@ -86,7 +109,7 @@ def serve(name, bundle, port):
                 super().end_headers()
 
             def do_GET(self):
-                if not self.path.startswith("/changes?"):
+                if not watch or not self.path.startswith("/changes?"):
                     return super().do_GET()
                 with changed:
                     changed.wait_for(lambda: self.path != f"/changes?{revision}", timeout=20)
@@ -101,8 +124,10 @@ def serve(name, bundle, port):
         if error:
             sys.exit(1)
         with ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, directory=str(site))) as server:
+            print(f"http://127.0.0.1:{server.server_port}/  ({name}, Ctrl+C to stop)", flush=True)
+            if not watch:
+                return server.serve_forever()
             Thread(target=server.serve_forever, daemon=True).start()
-            print(f"http://127.0.0.1:{server.server_port}/  (watching {name})", flush=True)
             try:
                 while True:
                     try:

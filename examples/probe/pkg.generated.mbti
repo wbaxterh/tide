@@ -30,6 +30,7 @@ pub(all) struct Model {
   next_label : Int32
 }
 
+#derive(@debug.Debug)
 pub(all) enum Msg {
   Do(call~ : Bool, op~ : Op)
 }

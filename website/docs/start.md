@@ -48,6 +48,9 @@ Both titles update and the count stays at two. From inside `examples/harbor`,
 `../../tide run web --watch` infers the app name. See
 [live reload](./preview#live-reload) for model and package requirements.
 
+Add `--inspect` to follow each `Add` or `Reset` message and the resulting
+count in the [inspector](./preview#inspector).
+
 ## Android
 
 Use Linux x86-64 or WSL2. Install JDK 17 and Android SDK command-line

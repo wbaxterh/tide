@@ -28,6 +28,7 @@ pub(all) struct Model {
   items : Array[Item]
 }
 
+#derive(@debug.Debug)
 pub(all) enum Msg {
   DraftChanged(String)
   Added

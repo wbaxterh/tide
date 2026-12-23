@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**131 features:** 23 done, 21 working on Android only,
-4 in the core only, 83 open.
+**131 features:** 24 done, 21 working on Android only,
+4 in the core only, 82 open.
 
 ## States
 
@@ -28,7 +28,7 @@ React Native's side.
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
 | 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 16 |
-| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 59 |
+| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 58 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
 
@@ -183,7 +183,7 @@ What a developer or an agent uses to build, run and ship.
 | T-06 | Signed release builds | EAS Build | One command produces a signed Android bundle and a signed iOS archive. | 0.1 P0 | open | [#84](https://github.com/wbaxterh/tide/issues/84) |
 | T-07 | Android build in CI |  | Every push builds the APK and runs a scripted emulator check. | 0.1 P0 | done | [#85](https://github.com/wbaxterh/tide/issues/85) |
 | T-08 | Device UI tests | Detox, Maestro | The same key-based test script drives the core, the emulator and the simulator. | 0.2 P1 | open | [#86](https://github.com/wbaxterh/tide/issues/86) |
-| T-09 | Inspector | React DevTools | A live log of messages, calls and patches, with the model at each step. | 0.2 P1 | open | [#87](https://github.com/wbaxterh/tide/issues/87) |
+| T-09 | Inspector | React DevTools | A live log of messages, calls and patches, with the model at each step. | 0.2 P1 | done | [#87](https://github.com/wbaxterh/tide/issues/87) |
 | T-10 | Crash and error reporting | ErrorBoundary, Sentry | A core failure is caught, shown as an error screen in debug, and reported with a readable trace. | 0.2 P0 | open | [#88](https://github.com/wbaxterh/tide/issues/88) |
 | T-11 | Over-the-air updates | EAS Update | A new core ships without a store release, within both stores' rules. | 1.0 P2 | open | [#89](https://github.com/wbaxterh/tide/issues/89) |
 | T-12 | Module kit | create-expo-module | A template, a guide and a naming rule so anyone can publish a native module as a package. | 0.2 P0 | open | [#90](https://github.com/wbaxterh/tide/issues/90) |

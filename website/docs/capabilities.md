@@ -20,6 +20,7 @@ The work list behind this page, one issue per feature, is the
 For the equivalent of creating and running an Expo starter, see
 [the Tide CLI](./start). It uses an existing checkout and the platform SDKs.
 The starter supports [live reload in both browser skins](./preview#live-reload).
+The local [inspector](./preview#inspector) shows model history and bridge traffic.
 
 ## Summary
 

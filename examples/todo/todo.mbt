@@ -13,6 +13,7 @@ pub(all) struct Model {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum Msg {
   DraftChanged(String)
   Added

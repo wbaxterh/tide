@@ -28,17 +28,23 @@ def web(name, folder):
     assert f'"dev.tide.app{name}"' in (site / "index.html").read_text(encoding="utf-8")
     screen = output("node", "scripts/preview-drive.mjs", "--site", site, "--tap", "add,add")
     assert f'#title "{name.capitalize()}"' in screen and '#total "2 of 8 glasses"' in screen, screen
-    with subprocess.Popen([CLI, "run", "web", name, "--watch", "--port", "0"],
+    assert b"inspect_model" not in (site / "app.wasm").read_bytes()
+    drive_server(name, folder, "--checkWatch", "--watch")
+    drive_server("budget", site, "--checkInspector", "--inspect")
+
+
+def drive_server(name, folder, check, flag):
+    with subprocess.Popen([CLI, "run", "web", name, flag, "--port", "0"],
                           cwd=ROOT, stdout=subprocess.PIPE, text=True) as server:
         try:
             for line in server.stdout:
                 if line.startswith("http://127.0.0.1:"):
                     subprocess.run(["node", "scripts/preview-drive.mjs", "--site", folder,
-                                    "--app", name, "--checkWatch", line.split()[0]], cwd=ROOT, check=True)
+                                    "--app", name, check, line.split()[0]], cwd=ROOT, check=True)
                     break
                 print(line, end="")
             else:
-                raise AssertionError("watch server failed to start")
+                raise AssertionError(f"{flag} server failed to start")
         finally:
             server.send_signal(signal.SIGINT)
 

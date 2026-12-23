@@ -80,6 +80,7 @@ pub(all) struct Model {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum Msg {
   CellTapped(Int32)
   DigitTapped(Int32)

@@ -73,10 +73,10 @@ def build_or_run(args, name):
     out = ROOT / "_build/tide" / name
     out.mkdir(parents=True, exist_ok=True)
     if target == "web":
-        if args.watch:
+        if args.watch or args.inspect:
             sys.path.insert(0, str(ROOT / "scripts"))
             from preview_watch import serve
-            return serve(name, bundle, args.port)
+            return serve(name, bundle, args.port, watch=args.watch, inspect=args.inspect)
         site = out / "web"
         run("bash", "scripts/preview-build.sh", site, name, env=env)
         index = site / "index.html"
@@ -145,9 +145,10 @@ def main():
             command.add_argument("--device", help="adb serial or Simulator UDID")
             command.add_argument("--port", type=int, help="loopback web port (default: 8080)")
             command.add_argument("--watch", action="store_true", help="reload pure web starters on save")
+            command.add_argument("--inspect", action="store_true", help="show messages, models and patches in the web preview")
         else:
             command.add_argument("--release", action="store_true", help="build an Android release APK and AAB")
-    parser.set_defaults(device=None, port=None, release=False, watch=False)
+    parser.set_defaults(device=None, port=None, release=False, watch=False, inspect=False)
     args = parser.parse_args()
     name = args.name
     if not name and Path.cwd().parent == APPS:
@@ -169,6 +170,8 @@ def main():
         parser.error("--device is for Android or iOS")
     if args.watch and args.target != "web":
         parser.error("--watch requires run web")
+    if args.inspect and args.target != "web":
+        parser.error("--inspect requires run web")
     if args.port is None:
         args.port = 8080
     build_or_run(args, name)

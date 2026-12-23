@@ -1,0 +1,28 @@
+///|
+let message : Ref[String] = Ref::new("")
+
+///|
+fn[Model, Msg : Debug] observed(
+  app : @tide.App[Model, Msg],
+  effects? : @tide.Effects[Model, Msg],
+) -> @tide.Runtime[Model, Msg] {
+  let update = fn(model : Model, msg : Msg) {
+    message.val = @debug.to_string(msg)
+    (app.update)(model, msg)
+  }
+  @tide.Runtime::start({ ..app, update, }, effects?)
+}
+
+///|
+#export_name("take_message")
+pub fn take_message() -> String {
+  let value = message.val
+  message.val = ""
+  value
+}
+
+///|
+#export_name("inspect_model")
+pub fn inspect_model() -> String {
+  @debug.to_string({{runtime}}.model())
+}

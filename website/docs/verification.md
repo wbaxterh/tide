@@ -54,6 +54,15 @@ The check also introduces a compiler error, changes the increment and
 tries an incompatible model. It checks that the previous app stays
 interactive and the next compatible build resumes the latest count.
 
+## Preview inspector (T-09)
+
+`scripts/inspector-check.js` drives Budget in Chromium. It matches the
+launch storage call to its reply, pins an edit while saving and checks
+the saved model, outgoing call, patches and incoming tap. It enters
+markup as text, checks the 100-step limit and clears history while
+keeping the draft in both inputs. The CLI check also verifies that
+the static starter Wasm omits the model inspection export.
+
 ## Obligations
 
 | Claim | Method | Strength | Evidence |

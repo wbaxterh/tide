@@ -30,6 +30,7 @@ async function watch() {
       screen.core = core;
       screen.version = next.version;
       screen.root = next.root;
+      if (screen.history) screen.record({ event: "Reload" }, { version: next.version });
       for (const draw of screen.views) draw();
       notice.hidden = true;
     } catch (failure) {
