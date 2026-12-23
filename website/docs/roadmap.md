@@ -31,7 +31,8 @@ flowchart LR
 - The [Tide CLI](./start) creates a working app inside a checkout and
   [generates native projects](./start#native-projects) from `tide.json`.
   [Preview live reload](./preview#live-reload)
-  keeps the starter and Gallery models on save. Native hot reload is still ahead.
+  keeps the starter and Gallery models on save. [Native hot reload](./start#native-hot-reload)
+  has passed on the Android emulator and iOS Simulator.
 - The local [inspector](./preview#inspector) shows the last 100 steps.
   Pin an earlier message to compare its model with the running app.
 - [Device settings](./preview#device-settings) let you share a preview

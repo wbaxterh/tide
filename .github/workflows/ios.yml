@@ -70,6 +70,13 @@ jobs:
       - name: Create and launch a fresh Tide app
         run: python3 scripts/cli-check.py ios
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Reload a starter in the Simulator
+        run: python3 scripts/native-watch-check.py ios
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

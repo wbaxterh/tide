@@ -62,6 +62,21 @@ The Simulator job reads the installed app's Info.plist and
 compiled asset catalog. Both jobs tap Add in the generated app. The tests
 cover declarations, not runtime authorization or distribution signing.
 
+## Native hot reload (T-04)
+
+`scripts/native-watch-check.py android` and `scripts/native-watch-check.py ios`
+create a starter, tap Add, introduce a compiler error, then save a corrected
+label. Android also taps Add during the error and again after recovery.
+The timer starts before writing the corrected source and ends when the
+host receives an acknowledgement after two display callbacks. The test
+requires under two seconds and separately reads back the label and count
+from Android accessibility nodes or the Simulator's renderer outline.
+This measures a warm edit, not initial installation or pixel presentation.
+
+On December 23, 2026, the [Android emulator](https://github.com/wbaxterh/tide/actions/runs/51444151819)
+took 209 ms and the [iOS Simulator](https://github.com/wbaxterh/tide/actions/runs/51444151735)
+took 819 ms. Both retained the count and passed the generated project checks.
+
 ## Preview live reload (T-17)
 
 The gate creates a disposable starter, launches `--watch` and taps twice

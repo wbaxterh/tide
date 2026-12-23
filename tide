@@ -77,6 +77,16 @@ def build_or_run(args, name):
     bundle = config["id"]
     out = ROOT / "_build/tide" / name
     out.mkdir(parents=True, exist_ok=True)
+    if args.watch and target != "web":
+        require("node")
+        import native_watch
+        from preview_watch import serve
+        # A watch host must never replace a standalone project or distributable.
+        with TemporaryDirectory(dir=out) as tmp:
+            def watch(wasm, follow):
+                native_watch.serve(args, wasm, follow, lambda session: native(
+                    args, app_dir, config, icon, Path(tmp), session))
+            return serve(name, bundle, 0, watch=True, inspect=False, native=watch)
     if args.command == "prebuild":
         if sys.platform == "darwin":
             require("xcodegen")
@@ -97,7 +107,14 @@ def build_or_run(args, name):
             with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
                 print(f"http://127.0.0.1:{server.server_port}/  (Ctrl+C to stop)", flush=True)
                 server.serve_forever()
-    elif target == "android":
+    else:
+        native(args, app_dir, config, icon, out)
+
+
+def native(args, app_dir, config, icon, out, session=None):
+    name, bundle = app_dir.name, config["id"]
+    launch = args.command == "run"
+    if args.target == "android":
         require("java")
         if launch:
             require("adb")
@@ -105,6 +122,9 @@ def build_or_run(args, name):
             run(*adb, "get-state")
         variant = "release" if args.release else "debug"
         prebuild.generate(app_dir, out, config, icon, ("android",))
+        if session:
+            from native_watch import install
+            install(out / "android", session)
         tasks = ["assembleRelease", "bundleRelease"] if args.release else ["assembleDebug"]
         subprocess.run(["bash", "gradlew", "--no-daemon", *tasks], cwd=out / "android", check=True)
         outputs = out / "android/app/build/outputs"
@@ -132,6 +152,9 @@ def build_or_run(args, name):
         if launch:
             device = simulator(args.device)
         prebuild.generate(app_dir, out, config, icon, ("ios",))
+        if session:
+            from native_watch import install
+            install(out / "ios", session)
         subprocess.run(["xcodebuild", "-project", "TideApp.xcodeproj", "-scheme", "TideApp",
                         "-configuration", "Debug", "-sdk", "iphonesimulator", "-destination",
                         "generic/platform=iOS Simulator", "-derivedDataPath", "build",
@@ -163,7 +186,7 @@ def main():
         if verb == "run":
             command.add_argument("--device", help="adb serial or Simulator UDID")
             command.add_argument("--port", type=int, help="loopback web port (default: 8080)")
-            command.add_argument("--watch", action="store_true", help="reload pure web starters on save")
+            command.add_argument("--watch", action="store_true", help="reload pure starters and Gallery on save")
             command.add_argument("--inspect", action="store_true", help="show messages, models and patches in the web preview")
         else:
             command.add_argument("--release", action="store_true", help="build an Android release APK and AAB")
@@ -187,8 +210,6 @@ def main():
         parser.error("--port requires web and a port from 0 to 65535")
     if args.device and args.target == "web":
         parser.error("--device is for Android or iOS")
-    if args.watch and args.target != "web":
-        parser.error("--watch requires run web")
     if args.inspect and args.target != "web":
         parser.error("--inspect requires run web")
     if args.port is None:
