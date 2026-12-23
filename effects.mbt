@@ -57,6 +57,85 @@ pub fn[Msg] call(
 }
 
 ///|
+/// Runtime permissions with matching purpose strings in `tide.json`.
+#derive(Eq, Debug)
+pub(all) enum Permission {
+  Camera
+  Microphone
+  Location
+  Contacts
+}
+
+///|
+/// `Limited` means approximate location or a subset of contacts. `Unavailable`
+/// includes undeclared access and unsupported hosts. `Busy` means a request
+/// is already in progress. `Denied` also covers access not yet requested.
+#derive(Eq, Debug)
+pub(all) enum PermissionStatus {
+  Granted
+  Limited
+  Denied
+  Restricted
+  Unavailable
+  Busy
+}
+
+///|
+/// Check access without prompting. Pass `request=true` after a user action
+/// to ask the OS for access. The answer becomes a message in `update`.
+///
+/// ```mbt check
+/// test {
+///   let app : @tide.App[@tide.PermissionStatus, @tide.PermissionStatus] = {
+///     init: Denied,
+///     update: fn(_, status) { status },
+///     view: fn(_) { @tide.text("Photos") },
+///   }
+///   let effects : @tide.Effects[@tide.PermissionStatus, @tide.PermissionStatus] = {
+///     at_start: [@tide.permission(Camera, reply=fn(status) { status })],
+///     after: fn(_, _) { [] },
+///     listen: fn(_) { [] },
+///   }
+///   let rt = @tide.Runtime::start(app, effects~)
+///   rt.answer("permission.check", Ok("granted"))
+///   debug_inspect(
+///     rt.model(),
+///     content=(
+///       #|Granted
+///     ),
+///   )
+/// }
+/// ```
+pub fn[Msg] permission(
+  access : Permission,
+  request~ : Bool = false,
+  reply~ : (PermissionStatus) -> Msg,
+) -> Call[Msg] {
+  let name = match access {
+    Camera => "camera"
+    Microphone => "microphone"
+    Location => "location"
+    Contacts => "contacts"
+  }
+  let operation = if request {
+    "permission.request"
+  } else {
+    "permission.check"
+  }
+  call(operation, { "name": ToJson::to_json(name) }, reply=fn(answer) {
+    let status : PermissionStatus = match answer {
+      Ok(String("granted")) => Granted
+      Ok(String("limited")) => Limited
+      Ok(String("denied")) => Denied
+      Ok(String("restricted")) => Restricted
+      Ok(String("busy")) => Busy
+      _ => Unavailable
+    }
+    Some(reply(status))
+  })
+}
+
+///|
 /// A call with no answer.
 ///
 /// ```mbt check

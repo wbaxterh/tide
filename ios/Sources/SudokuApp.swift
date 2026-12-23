@@ -13,7 +13,8 @@ final class TideHost: ObservableObject {
             for key in saved.keys where key.hasPrefix("tide.") { UserDefaults.standard.removeObject(forKey: key) }
         }
         screen = TideScreen(modules: ["storage": StorageModule(), "clock": ClockModule(),
-                                      "http": HttpModule(), "app": app])
+                                      "http": HttpModule(), "app": app,
+                                      "permission": PermissionModule()])
         screen.start()
         check()
     }

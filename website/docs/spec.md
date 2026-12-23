@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**131 features:** 25 done, 22 working on Android only,
-4 in the core only, 80 open.
+**131 features:** 25 done, 23 working on Android only,
+4 in the core only, 79 open.
 
 ## States
 
@@ -132,7 +132,7 @@ What the operating system offers every app. Reached through calls.
 | P-09 | Share sheet | Share | Share text, links and files. | 0.2 P1 | open | [#49](https://github.com/wbaxterh/tide/issues/49) |
 | P-10 | Haptics and vibration | Vibration, expo-haptics | Impact, selection and notification feedback. | 0.1 P1 | open | [#50](https://github.com/wbaxterh/tide/issues/50) |
 | P-11 | Clipboard | expo-clipboard | Read and write text. | 0.2 P1 | open | [#51](https://github.com/wbaxterh/tide/issues/51) |
-| P-12 | Permissions | PermissionsAndroid | Check and request any runtime permission with one call; results as messages. | 0.2 P0 | open | [#52](https://github.com/wbaxterh/tide/issues/52) |
+| P-12 | Permissions | PermissionsAndroid | Check and request any runtime permission with one call; results as messages. | 0.2 P0 | Android | [#52](https://github.com/wbaxterh/tide/issues/52) |
 | P-13 | Back handling | BackHandler | The app can intercept system back. | 0.2 P1 | open | [#53](https://github.com/wbaxterh/tide/issues/53) |
 | P-14 | Toasts and snackbars | ToastAndroid | A brief message on both platforms. | 0.2 P2 | open | [#54](https://github.com/wbaxterh/tide/issues/54) |
 | P-15 | Device and app info | Platform, expo-device, expo-application | Platform, OS version, model, app version, locale and time zone. | 0.2 P1 | open | [#55](https://github.com/wbaxterh/tide/issues/55) |

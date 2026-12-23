@@ -19,6 +19,9 @@ export async function loadCore(source) {
 /** Browser twins of the native modules. Same names, same arguments, same answers. */
 export function browserModules(namespace = "tide") {
   return {
+    permission: {
+      call(_method, _args, reply) { reply("unavailable"); },
+    },
     http: {
       listen(method, args, emit) {
         const controller = new AbortController();

@@ -609,7 +609,7 @@
       "done_when": "Check and request any runtime permission with one call; results as messages.",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 52
     },
     {

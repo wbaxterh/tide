@@ -53,6 +53,8 @@ flowchart LR
   navigation on Android and in the iOS Simulator.
 - An app can call native code by name and get the answer back as a message.
   Sudoku uses it to keep the game across a force stop, checked on the emulator.
+- The [Contacts demo](./start#runtime-permissions) checks access at launch
+  and requests it on a tap. The model receives a typed permission result.
 - The Sudoku core builds as a native library and is driven from C on Linux.
 - 5 of 5 proof goals are discharged.
 - The protocol model covers taps, patches, calls, answers and streams. It holds

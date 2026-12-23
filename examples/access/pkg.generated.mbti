@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "wbaxterh/tide/examples/access"
+
+import {
+  "moonbitlang/core/debug",
+  "wbaxterh/tide",
+}
+
+// Values
+pub let app : @tide.App[@tide.PermissionStatus?, Msg]
+
+pub let effects : @tide.Effects[@tide.PermissionStatus?, Msg]
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) enum Msg {
+  Check
+  Request
+  Answer(@tide.PermissionStatus)
+}
+
+// Type aliases
+pub type Model = @tide.PermissionStatus?
+
+// Traits

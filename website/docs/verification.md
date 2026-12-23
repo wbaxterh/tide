@@ -41,6 +41,16 @@ The first passing native runs used different generated apps:
 checked Add and Reset, and [iOS](https://github.com/wbaxterh/tide/actions/runs/51180378456)
 read `1 of 8 glasses` after Add.
 
+## Runtime permissions (P-12)
+
+The Access example tests denial, limited and full access, a missing host
+and a malformed answer with simulated MoonBit replies. Chromium reports
+`Unavailable` without requesting browser access. `scripts/permission-check.py`
+drives the Android Contacts dialog and checks the app's accessibility tree
+and package grant. The Simulator check uses `simctl privacy` to change
+Contacts authorization and reads the renderer outline. It does not drive
+the iOS prompt. Camera, microphone and location still need device checks.
+
 ## Native project generation (T-03)
 
 `scripts/cli-check.py` changes the starter's ID, name, icon path and

@@ -33,7 +33,7 @@ size and layout direction in the browser.
 | Components | 14 | 10 | 0 | 0 | 4 |
 | Layout and style | 6 | 4 | 1 | 0 | 1 |
 | Interaction | 6 | 3 | 0 | 0 | 3 |
-| Platform APIs | 14 | 3 | 1 | 0 | 10 |
+| Platform APIs | 14 | 3 | 2 | 0 | 9 |
 | Device features | 12 | 1 | 0 | 0 | 11 |
 
 Sudoku uses text, buttons and grids only. The rest were seen through the
@@ -217,7 +217,7 @@ Most platform services use effects. A confirmation is part of the view.
 | `Share` | none |
 | `Vibration` | none |
 | `AccessibilityInfo` | none |
-| `BackHandler`, `ToastAndroid`, `PermissionsAndroid` | none |
+| `BackHandler`, `ToastAndroid`, `PermissionsAndroid` | Android: [Contacts permission](./start#runtime-permissions) checked, denied and granted on the emulator. System Back works with the stack. Toasts remain planned. |
 | `Platform` | none |
 | Native modules (Turbo Modules) | both: [calls](./architecture#reaching-the-phone) |
 

@@ -62,6 +62,11 @@ jobs:
           trap 'kill "$fixture"' EXIT
           scripts/ios-touch.sh reports
 
+      - name: Check Contacts authorization
+        run: |
+          ./tide run ios access
+          python3 scripts/permission-check.py ios
+
       - name: Create and launch a fresh Tide app
         run: python3 scripts/cli-check.py ios
 

@@ -96,7 +96,7 @@ target reading and retries, not syntax.
 
 | ID | Requirement | Target | Status |
 |---|---|---|---|
-| R18 | Every native capability React Native has: its core components and APIs, plus the device features apps add through Expo | every row on the [capabilities page](./capabilities) is done | 21 of 52 rows demonstrated on both platforms, 2 more on Android only |
+| R18 | Every native capability React Native has: its core components and APIs, plus the device features apps add through Expo | every row on the [capabilities page](./capabilities) is done | 21 of 52 rows demonstrated on both platforms, 3 more on Android only, including the Contacts permission |
 | R19 | A capability Tide lacks never blocks an app | reachable through R14 in one file per platform | true on Android for anything that is a call; native views are not built |
 
 ### Correctness
