@@ -68,7 +68,7 @@ target reading and retries, not syntax.
 |---|---|---|---|
 | R1 | Total tokens to done, against the Expo median | at most 50% | Full benchmark pending. One [finance pilot](./benchmark) with the editor used 75.2% of Expo's tokens. |
 | R2 | Dollar cost to done, against the Expo median | at most 60% *(proposed)* | not measured |
-| R3 | Simulator or device launches needed to get logic and layout right | zero | met for logic with tests and the [inspector](./preview#inspector); [live reload](./preview#live-reload) checks starter layout in both skins, native layout still needs verification |
+| R3 | Simulator or device launches needed to get logic and layout right | zero | met for logic with tests and the [inspector](./preview#inspector); [live reload](./preview#live-reload) checks both skins. [Android watch mode](./start#native-hot-reload) checks native layout after one launch. |
 | R4 | Hidden acceptance tests passed | at least the Expo arm's rate | not measured |
 | R5 | Primer size: `AGENTS.md` plus the generated interface | at most 3,000 tokens | needs a new count after the API expansion |
 | R6 | Type check of the example app | under 3 seconds | about 2 seconds |

@@ -23,14 +23,14 @@ def sources(app):
     return {p.relative_to(ROOT): p.stat().st_mtime_ns for p in files}
 
 
-def serve(name, bundle, port, *, watch, inspect):
+def serve(name, bundle, port, *, watch, inspect, native=None):
     app = ROOT / "examples" / name
     gallery = ROOT / "examples/gallery/web"
     adapter = app / "web/web.mbt"
     template = (gallery / "web.mbt").read_text()
     starter = template.replace("@gallery.", "@starter.").replace("running gallery", "running app")
     if watch and (not adapter.is_file() or adapter.read_text() != (template if name == "gallery" else starter)):
-        sys.exit("tide: --watch supports the pure starter and gallery web adapters only")
+        sys.exit("tide: --watch supports the pure starter and Gallery adapters only")
 
     with TemporaryDirectory(prefix="tide-watch-") as tmp:
         work = Path(tmp)
@@ -120,24 +120,33 @@ def serve(name, bundle, port, *, watch, inspect):
                 self.end_headers()
                 self.wfile.write(message)
 
+        def follow(publish):
+            while True:
+                try:
+                    files = sources(app)
+                    if files != previous:
+                        rebuild(files)
+                        if not error:
+                            publish()
+                        elif native:
+                            print("Watch build failed; keeping previous app.", flush=True)
+                except FileNotFoundError as exc:
+                    # Editors may unlink before renaming a replacement into place.
+                    if exc.filename == "moon":
+                        raise
+                sleep(0.05)
+
         rebuild(sources(app))
         if error:
             sys.exit(1)
+        if native:
+            return native(site / "app.wasm", follow)
         with ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, directory=str(site))) as server:
             print(f"http://127.0.0.1:{server.server_port}/  ({name}, Ctrl+C to stop)", flush=True)
             if not watch:
                 return server.serve_forever()
             Thread(target=server.serve_forever, daemon=True).start()
             try:
-                while True:
-                    try:
-                        files = sources(app)
-                        if files != previous:
-                            rebuild(files)
-                    except FileNotFoundError as exc:
-                        # Editors may unlink before renaming a replacement into place.
-                        if exc.filename == "moon":
-                            raise
-                    sleep(0.05)
+                follow(lambda: None)
             finally:
                 server.shutdown()
