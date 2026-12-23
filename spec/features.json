@@ -919,7 +919,7 @@
       "done_when": "The Android and iOS projects are produced from one manifest (name, id, icons, permissions) and are not checked in.",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 81
     },
     {

@@ -41,6 +41,7 @@ a letter. `new` refuses to overwrite an existing app.
 |---|---|
 | `app.mbt` | Model, messages, update rules and screen |
 | `app_wbtest.mbt` | Expected results after tapping controls |
+| `tide.json` and `icon.png` | Installed app identity, permissions and artwork |
 | `web/` and `native/` | Generated entry points that expose the same app to each host |
 
 Add two glasses, change `Daily water tracker` in `app.mbt` and save.
@@ -50,6 +51,55 @@ Both titles update and the count stays at two. From inside `examples/harbor`,
 
 Add `--inspect` to follow each `Add` or `Reset` message and the resulting
 count in the [inspector](./preview#inspector).
+
+## Native projects
+
+Edit `examples/harbor/tide.json` to brand the installed app. The name
+on the home screen is independent of the page title in `app.mbt`.
+
+```json
+{
+  "name": "Harbor & Coast",
+  "id": "com.example.harbor",
+  "icon": "icon.png",
+  "permissions": {
+    "internet": true,
+    "camera": "Attach a photo to your surf report."
+  }
+}
+```
+
+```sh
+./tide prebuild harbor
+```
+
+Tide compiles the MoonBit core and generates two directories in
+`_build/tide/harbor/`. `android/` contains a Gradle project with the
+Compose host and JNI sources. `ios/` contains the SwiftUI host, asset
+catalog and XcodeGen spec. On macOS, install XcodeGen first. Tide also
+creates `TideApp.xcodeproj` there. On Linux you can inspect `project.json`;
+building for the Simulator requires a Mac.
+
+Keep the manifest and icon in source control. Native `run` and `build`
+replace the selected project's generated directory. Rerun either command
+after changing app code or settings. Other apps have separate directories.
+
+Use a lowercase reverse-domain ID such as `com.example.harbor`. Each
+segment starts with a letter and contains letters and digits. Choose an
+opaque 1024 × 1024, 8-bit RGB PNG inside the app folder. The same file
+supplies the Android launcher icon and iOS app icon.
+
+| Permission | Android declaration | iOS purpose string |
+|---|---|---|
+| `internet` | `INTERNET` | None required. Set to `true` or omit. |
+| `camera` | `CAMERA` | `NSCameraUsageDescription` |
+| `microphone` | `RECORD_AUDIO` | `NSMicrophoneUsageDescription` |
+| `location` | `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | `NSLocationWhenInUseUsageDescription` |
+| `contacts` | `READ_CONTACTS` | `NSContactsUsageDescription` |
+
+Give each permission except `internet` a short explanation for the person
+using the app. Use `{}` for no requested permissions. Declarations do
+not request access at runtime. That API is tracked in [P-12](./spec).
 
 ## Android
 
@@ -100,9 +150,9 @@ one, find its UDID with `xcrun simctl list devices available` and pass
 | `./tide build android harbor --release` | `harbor-release.apk` and `harbor-release.aab` |
 | `./tide build ios harbor` | `harbor.app` for the Simulator |
 
-The CLI uses `dev.tide.appharbor` as the development identifier and
-preview storage namespace. Each app has its own saved data. Apps share
-the checkout's native build directories, so run one native build at a time.
+The default development ID is `dev.tide.appharbor`. Changing `id` also
+changes the preview storage namespace. Existing examples without a
+manifest use their default development ID and the bundled Tide icon.
 The Android release uses the debug key unless you configure the [upload
 key](./sudoku). The iOS output is a Simulator build.
 

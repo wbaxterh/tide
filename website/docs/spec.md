@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**131 features:** 25 done, 21 working on Android only,
-4 in the core only, 81 open.
+**131 features:** 25 done, 22 working on Android only,
+4 in the core only, 80 open.
 
 ## States
 
@@ -177,7 +177,7 @@ What a developer or an agent uses to build, run and ship.
 |---|---|---|---|---|---|---|
 | T-01 | SwiftUI renderer and iOS build | iOS support | Sudoku runs in the iOS Simulator and on a device from the same core. | 0.1 P0 | open | [#79](https://github.com/wbaxterh/tide/issues/79) |
 | T-02 | The tide command | Expo CLI | tide new, tide run android, tide run ios and tide build, with no hand-edited native project. | 0.2 P0 | done | [#80](https://github.com/wbaxterh/tide/issues/80) |
-| T-03 | Native projects are generated | Expo prebuild | The Android and iOS projects are produced from one manifest (name, id, icons, permissions) and are not checked in. | 0.2 P0 | open | [#81](https://github.com/wbaxterh/tide/issues/81) |
+| T-03 | Native projects are generated | Expo prebuild | The Android and iOS projects are produced from one manifest (name, id, icons, permissions) and are not checked in. | 0.2 P0 | Android | [#81](https://github.com/wbaxterh/tide/issues/81) |
 | T-04 | Hot reload | Fast Refresh | A saved change shows on the device in under two seconds with state kept. | 0.2 P0 | open | [#82](https://github.com/wbaxterh/tide/issues/82) |
 | T-05 | Web preview: the real core in Wasm, both platforms side by side | Expo web, Snack | The Wasm core runs in a browser and draws the screen in an iOS skin and an Android skin next to each other. Prior art: [Dactyl's SwiftUI renderer in Wasm](https://x.com/rough__sea/status/2091755677974983025). | 0.2 P0 | done | [#83](https://github.com/wbaxterh/tide/issues/83) |
 | T-06 | Signed release builds | EAS Build | One command produces a signed Android bundle and a signed iOS archive. | 0.1 P0 | open | [#84](https://github.com/wbaxterh/tide/issues/84) |

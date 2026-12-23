@@ -28,8 +28,9 @@ flowchart LR
 
 ## Today
 
-- The [Tide CLI](./start) creates a working app inside a checkout. It wraps
-  the existing preview, Android and Simulator builds. [Preview live reload](./preview#live-reload)
+- The [Tide CLI](./start) creates a working app inside a checkout and
+  [generates native projects](./start#native-projects) from `tide.json`.
+  [Preview live reload](./preview#live-reload)
   keeps the starter and Gallery models on save. Native hot reload is still ahead.
 - The local [inspector](./preview#inspector) shows the last 100 steps.
   Pin an earlier message to compare its model with the running app.

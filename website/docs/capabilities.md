@@ -19,6 +19,8 @@ The work list behind this page, one issue per feature, is the
 
 For the equivalent of creating and running an Expo starter, see
 [the Tide CLI](./start). It uses an existing checkout and the platform SDKs.
+[`tide prebuild`](./start#native-projects) generates per-app Android and
+iOS projects from the same manifest, including permission declarations.
 The starter supports [live reload in both browser skins](./preview#live-reload).
 The local [inspector](./preview#inspector) shows model history and bridge traffic.
 The [device profiles](./preview#device-settings) simulate orientation, text

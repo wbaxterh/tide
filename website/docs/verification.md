@@ -41,6 +41,17 @@ The first passing native runs used different generated apps:
 checked Add and Reset, and [iOS](https://github.com/wbaxterh/tide/actions/runs/51180378456)
 read `1 of 8 glasses` after Add.
 
+## Native project generation (T-03)
+
+`scripts/cli-check.py` changes the starter's ID, name, icon path and
+permissions. The gate checks both project outputs, rejects bad manifests
+and regenerates without camera access to check stale declarations disappear.
+Android CI reads the package ID on screen and inspects the APK label, icon
+and permissions. Each packaged Android ABI must contain `libtide.so`.
+The Simulator job reads the installed app's Info.plist and
+compiled asset catalog. Both jobs tap Add in the generated app. The tests
+cover declarations, not runtime authorization or distribution signing.
+
 ## Preview live reload (T-17)
 
 The gate creates a disposable starter, launches `--watch` and taps twice
