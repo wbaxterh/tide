@@ -56,6 +56,7 @@ of the collection editor are still ahead.
 | A filtered list with create, edit and delete | [Collection editor](editor_test.mbt) |
 | A network list with cached images, retry, refresh and cancellation | [Surf report](examples/reports/reports.mbt) and [image guide](website/docs/network.md#pictures-in-a-row) |
 | A scrolling list with a fixed footer | [To-do](examples/todo) |
+| Checking and requesting a runtime permission | [Contacts demo](examples/access/app.mbt) and [permission guide](website/docs/start.md#runtime-permissions) |
 | A game with timers, storage and proved placement rules | [Sudoku](examples/sudoku) |
 | Native controls, loading spinners and progress bars | [Gallery](examples/gallery) and [progress guide](website/docs/network.md#show-progress) |
 | A field that keeps its identity while rows move | [Gallery](examples/gallery/gallery.mbt) and [stable keys](website/docs/architecture.md#stable-keys) |

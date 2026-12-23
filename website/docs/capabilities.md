@@ -22,7 +22,7 @@ For the equivalent of creating and running an Expo starter, see
 [`tide prebuild`](./start#native-projects) generates per-app Android and
 iOS projects from the same manifest, including permission declarations.
 The starter supports [live reload in both browser skins](./preview#live-reload).
-[Native hot reload](./start#native-hot-reload) is verified on Android with
+[Native hot reload](./start#native-hot-reload) is verified on Android and iOS with
 the MoonBit core running on the development machine.
 The local [inspector](./preview#inspector) shows model history and bridge traffic.
 The [device profiles](./preview#device-settings) simulate orientation, text
@@ -35,7 +35,7 @@ size and layout direction in the browser.
 | Components | 14 | 10 | 0 | 0 | 4 |
 | Layout and style | 6 | 4 | 1 | 0 | 1 |
 | Interaction | 6 | 3 | 0 | 0 | 3 |
-| Platform APIs | 14 | 3 | 1 | 0 | 10 |
+| Platform APIs | 14 | 3 | 2 | 0 | 9 |
 | Device features | 12 | 1 | 0 | 0 | 11 |
 
 Sudoku uses text, buttons and grids only. The rest were seen through the
@@ -219,7 +219,7 @@ Most platform services use effects. A confirmation is part of the view.
 | `Share` | none |
 | `Vibration` | none |
 | `AccessibilityInfo` | none |
-| `BackHandler`, `ToastAndroid`, `PermissionsAndroid` | none |
+| `BackHandler`, `ToastAndroid`, `PermissionsAndroid` | Android: [Contacts permission](./start#runtime-permissions) checked, denied and granted on the emulator. System Back works with the stack. Toasts remain planned. |
 | `Platform` | none |
 | Native modules (Turbo Modules) | both: [calls](./architecture#reaching-the-phone) |
 

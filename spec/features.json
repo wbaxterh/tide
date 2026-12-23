@@ -609,7 +609,7 @@
       "done_when": "Check and request any runtime permission with one call; results as messages.",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 52
     },
     {
@@ -919,7 +919,7 @@
       "done_when": "The Android and iOS projects are produced from one manifest (name, id, icons, permissions) and are not checked in.",
       "release": "0.2",
       "priority": "P0",
-      "state": "android",
+      "state": "done",
       "issue": 81
     },
     {
@@ -929,7 +929,7 @@
       "done_when": "A saved change shows on the device in under two seconds with state kept.",
       "release": "0.2",
       "priority": "P0",
-      "state": "android",
+      "state": "done",
       "issue": 82
     },
     {

@@ -68,7 +68,7 @@ target reading and retries, not syntax.
 |---|---|---|---|
 | R1 | Total tokens to done, against the Expo median | at most 50% | Full benchmark pending. One [finance pilot](./benchmark) with the editor used 75.2% of Expo's tokens. |
 | R2 | Dollar cost to done, against the Expo median | at most 60% *(proposed)* | not measured |
-| R3 | Simulator or device launches needed to get logic and layout right | zero | met for logic with tests and the [inspector](./preview#inspector); [live reload](./preview#live-reload) checks both skins. [Android watch mode](./start#native-hot-reload) checks native layout after one launch. |
+| R3 | Simulator or device launches needed to get logic and layout right | zero | met for logic with tests and the [inspector](./preview#inspector); [live reload](./preview#live-reload) checks both skins. [Native watch mode](./start#native-hot-reload) checks Android and iOS layout after one launch. |
 | R4 | Hidden acceptance tests passed | at least the Expo arm's rate | not measured |
 | R5 | Primer size: `AGENTS.md` plus the generated interface | at most 3,000 tokens | needs a new count after the API expansion |
 | R6 | Type check of the example app | under 3 seconds | about 2 seconds |
@@ -96,7 +96,7 @@ target reading and retries, not syntax.
 
 | ID | Requirement | Target | Status |
 |---|---|---|---|
-| R18 | Every native capability React Native has: its core components and APIs, plus the device features apps add through Expo | every row on the [capabilities page](./capabilities) is done | 21 of 52 rows demonstrated on both platforms, 2 more on Android only |
+| R18 | Every native capability React Native has: its core components and APIs, plus the device features apps add through Expo | every row on the [capabilities page](./capabilities) is done | 21 of 52 rows demonstrated on both platforms, 3 more on Android only, including the Contacts permission |
 | R19 | A capability Tide lacks never blocks an app | reachable through R14 in one file per platform | true on Android for anything that is a call; native views are not built |
 
 ### Correctness

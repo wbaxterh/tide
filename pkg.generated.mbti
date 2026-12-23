@@ -55,6 +55,8 @@ pub fn ocean() -> PageStyle
 
 pub fn[Msg] page(String, Array[Node[Msg]], style? : PageStyle, back? : (String, String, Msg), trailing? : (String, String, Msg), subtitle? : String, depth? : Int32, title_key? : String) -> Node[Msg]
 
+pub fn[Msg] permission(Permission, request? : Bool, reply~ : (PermissionStatus) -> Msg) -> Call[Msg]
+
 pub fn[Model, Msg, Value : @json.ToJson + @json.FromJson] persist(String, restore~ : (Result[Value?, String]) -> Msg, save~ : (Model, Msg) -> Value?) -> Effects[Model, Msg]
 
 pub fn positive_int(String, digits? : Int32) -> Int32?
@@ -280,6 +282,24 @@ pub(all) enum Payload {
   NoPayload
   TextPayload(String)
   FlagPayload(Bool)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Permission {
+  Camera
+  Microphone
+  Location
+  Contacts
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PermissionStatus {
+  Granted
+  Limited
+  Denied
+  Restricted
+  Unavailable
+  Busy
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)

@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**131 features:** 25 done, 23 working on Android only,
-4 in the core only, 79 open.
+**131 features:** 27 done, 22 working on Android only,
+4 in the core only, 78 open.
 
 ## States
 
@@ -28,7 +28,7 @@ React Native's side.
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
 | 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 16 |
-| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 57 |
+| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 55 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
 
@@ -132,7 +132,7 @@ What the operating system offers every app. Reached through calls.
 | P-09 | Share sheet | Share | Share text, links and files. | 0.2 P1 | open | [#49](https://github.com/wbaxterh/tide/issues/49) |
 | P-10 | Haptics and vibration | Vibration, expo-haptics | Impact, selection and notification feedback. | 0.1 P1 | open | [#50](https://github.com/wbaxterh/tide/issues/50) |
 | P-11 | Clipboard | expo-clipboard | Read and write text. | 0.2 P1 | open | [#51](https://github.com/wbaxterh/tide/issues/51) |
-| P-12 | Permissions | PermissionsAndroid | Check and request any runtime permission with one call; results as messages. | 0.2 P0 | open | [#52](https://github.com/wbaxterh/tide/issues/52) |
+| P-12 | Permissions | PermissionsAndroid | Check and request any runtime permission with one call; results as messages. | 0.2 P0 | Android | [#52](https://github.com/wbaxterh/tide/issues/52) |
 | P-13 | Back handling | BackHandler | The app can intercept system back. | 0.2 P1 | open | [#53](https://github.com/wbaxterh/tide/issues/53) |
 | P-14 | Toasts and snackbars | ToastAndroid | A brief message on both platforms. | 0.2 P2 | open | [#54](https://github.com/wbaxterh/tide/issues/54) |
 | P-15 | Device and app info | Platform, expo-device, expo-application | Platform, OS version, model, app version, locale and time zone. | 0.2 P1 | open | [#55](https://github.com/wbaxterh/tide/issues/55) |
@@ -177,8 +177,8 @@ What a developer or an agent uses to build, run and ship.
 |---|---|---|---|---|---|---|
 | T-01 | SwiftUI renderer and iOS build | iOS support | Sudoku runs in the iOS Simulator and on a device from the same core. | 0.1 P0 | open | [#79](https://github.com/wbaxterh/tide/issues/79) |
 | T-02 | The tide command | Expo CLI | tide new, tide run android, tide run ios and tide build, with no hand-edited native project. | 0.2 P0 | done | [#80](https://github.com/wbaxterh/tide/issues/80) |
-| T-03 | Native projects are generated | Expo prebuild | The Android and iOS projects are produced from one manifest (name, id, icons, permissions) and are not checked in. | 0.2 P0 | Android | [#81](https://github.com/wbaxterh/tide/issues/81) |
-| T-04 | Hot reload | Fast Refresh | A saved change shows on the device in under two seconds with state kept. | 0.2 P0 | Android | [#82](https://github.com/wbaxterh/tide/issues/82) |
+| T-03 | Native projects are generated | Expo prebuild | The Android and iOS projects are produced from one manifest (name, id, icons, permissions) and are not checked in. | 0.2 P0 | done | [#81](https://github.com/wbaxterh/tide/issues/81) |
+| T-04 | Hot reload | Fast Refresh | A saved change shows on the device in under two seconds with state kept. | 0.2 P0 | done | [#82](https://github.com/wbaxterh/tide/issues/82) |
 | T-05 | Web preview: the real core in Wasm, both platforms side by side | Expo web, Snack | The Wasm core runs in a browser and draws the screen in an iOS skin and an Android skin next to each other. Prior art: [Dactyl's SwiftUI renderer in Wasm](https://x.com/rough__sea/status/2091755677974983025). | 0.2 P0 | done | [#83](https://github.com/wbaxterh/tide/issues/83) |
 | T-06 | Signed release builds | EAS Build | One command produces a signed Android bundle and a signed iOS archive. | 0.1 P0 | open | [#84](https://github.com/wbaxterh/tide/issues/84) |
 | T-07 | Android build in CI |  | Every push builds the APK and runs a scripted emulator check. | 0.1 P0 | done | [#85](https://github.com/wbaxterh/tide/issues/85) |

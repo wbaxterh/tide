@@ -75,6 +75,7 @@ private val LightPalette = TidePalette(
  */
 object TideHost {
     val app = AppModule()
+    val permissions = PermissionModule()
     private var running: TideScreen? = null
 
     fun screen(context: Context): TideScreen = running ?: TideScreen(
@@ -83,6 +84,7 @@ object TideHost {
             "http" to HttpModule(),
             "clock" to ClockModule(),
             "app" to app,
+            "permission" to permissions,
         ),
     ).also {
         running = it
@@ -109,6 +111,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        TideHost.permissions.attach(this)
         enableEdgeToEdge()
         reportLayout()
         val screen = TideHost.screen(this)

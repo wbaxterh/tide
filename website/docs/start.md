@@ -99,7 +99,34 @@ supplies the Android launcher icon and iOS app icon.
 
 Give each permission except `internet` a short explanation for the person
 using the app. Use `{}` for no requested permissions. Declarations do
-not request access at runtime. That API is tracked in [P-12](./spec).
+not request access at runtime.
+
+## Runtime permissions
+
+Run `./tide run android access` or `./tide run ios access`. The example
+checks Contacts on launch. Tap **Request access** to ask the OS, or
+**Check again** after changing the app's permissions in Settings.
+The example never reads contact data.
+
+Use [`permission`](./api#permission) in `effects.at_start` or `effects.after`.
+Add an `Answer(@tide.PermissionStatus)` message to your app and handle it
+in `update`. A check is silent. Set `request=true` in response to a tap.
+
+```moonbit
+@tide.permission(Contacts, request=true, reply=fn(status) { Answer(status) })
+```
+
+`Camera`, `Microphone`, `Location` and `Contacts` match the lowercase
+keys in `tide.json`. Internet access requires no runtime prompt.
+
+| Result | What the app can do |
+|---|---|
+| `Granted` | Proceed with the requested access. |
+| `Limited` | Use approximate location or only the contacts shared by the user. |
+| `Denied` | Access is absent. The OS may decline to show another prompt. |
+| `Restricted` | Respect a system restriction. |
+| `Busy` | Wait for the outstanding prompt to finish. |
+| `Unavailable` | Check the manifest and host. The browser returns this without prompting. |
 
 ## Android
 

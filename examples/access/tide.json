@@ -1,0 +1,8 @@
+{
+  "name": "Access",
+  "id": "dev.tide.appaccess",
+  "icon": "icon.png",
+  "permissions": {
+    "contacts": "Demonstrate the contacts permission prompt. This demo never reads your contacts."
+  }
+}
