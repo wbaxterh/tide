@@ -929,7 +929,7 @@
       "done_when": "A saved change shows on the device in under two seconds with state kept.",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 82
     },
     {

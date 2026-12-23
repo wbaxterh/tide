@@ -22,6 +22,8 @@ For the equivalent of creating and running an Expo starter, see
 [`tide prebuild`](./start#native-projects) generates per-app Android and
 iOS projects from the same manifest, including permission declarations.
 The starter supports [live reload in both browser skins](./preview#live-reload).
+[Native hot reload](./start#native-hot-reload) is verified on Android with
+the MoonBit core running on the development machine.
 The local [inspector](./preview#inspector) shows model history and bridge traffic.
 The [device profiles](./preview#device-settings) simulate orientation, text
 size and layout direction in the browser.

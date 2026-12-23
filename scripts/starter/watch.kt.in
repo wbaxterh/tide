@@ -1,0 +1,50 @@
+private val writer = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private lateinit var output: java.io.BufferedWriter
+    private var generation = 0
+
+    fun start() {
+        kotlin.concurrent.thread(isDaemon = true) {
+            try {
+                java.net.Socket("127.0.0.1", {{port}}).use { socket ->
+                    socket.tcpNoDelay = true
+                    output = socket.getOutputStream().bufferedWriter()
+                    output.write("{{token}}\n")
+                    output.flush()
+                    socket.getInputStream().bufferedReader().forEachLine { line ->
+                        val reply = JSONObject(line)
+                        main.post { receive(reply) }
+                    }
+                }
+            } catch (error: java.io.IOException) {
+                Log.w("Tide", "Watch session disconnected", error)
+            }
+        }
+    }
+
+    // exchange
+private fun exchange(request: JSONObject) {
+        val line = request.put("generation", generation).toString()
+        writer.execute {
+            try {
+                output.write(line + "\n")
+                output.flush()
+            } catch (error: java.io.IOException) {
+                Log.w("Tide", "Watch session stopped", error)
+            }
+        }
+    }
+
+    private fun receive(reply: JSONObject) {
+        if (reply.has("tree")) {
+            generation = reply.getInt("generation")
+            version = reply.getInt("version")
+            root = parseNode(reply.getJSONObject("tree"))
+            val frames = android.view.Choreographer.getInstance()
+            val saved = generation
+            frames.postFrameCallback {
+                frames.postFrameCallback {
+                    exchange(JSONObject().put("displayed", saved))
+                }
+            }
+            return
+        }

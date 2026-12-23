@@ -1,0 +1,56 @@
+private let watch = NWConnection(host: "127.0.0.1", port: {{port}}, using: .tcp)
+    private var pending = Data()
+    private var generation = 0
+
+    func start() {
+        watch.start(queue: .main)
+        watch.send(content: Data("{{token}}\n".utf8), completion: .idempotent)
+        readFrame()
+    }
+
+    private func readFrame() {
+        watch.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] data, _, done, error in
+            guard let self else { return }
+            if let data { self.pending.append(data) }
+            while let end = self.pending.firstIndex(of: 10) {
+                let line = self.pending.prefix(upTo: end)
+                self.pending.removeSubrange(...end)
+                if let reply = try? JSONSerialization.jsonObject(with: line) as? [String: Any] {
+                    self.receive(reply)
+                }
+            }
+            if !done && error == nil { self.readFrame() }
+        }
+    }
+
+    private var link: CADisplayLink?
+    private var ticks = 0
+    @objc private func displayed() {
+        ticks += 1
+        if ticks == 2 {
+            link?.invalidate()
+            link = nil
+            exchange(["displayed": generation])
+        }
+    }
+
+    // exchange
+private func exchange(_ request: [String: Any]) {
+        var fields = request
+        fields["generation"] = generation
+        guard var line = try? JSONSerialization.data(withJSONObject: fields) else { return }
+        line.append(10)
+        watch.send(content: line, completion: .idempotent)
+    }
+
+    private func receive(_ reply: [String: Any]) {
+        if let tree = reply["tree"] as? [String: Any] {
+            generation = reply["generation"] as? Int ?? 0
+            version = reply["version"] as? Int ?? 0
+            root = TideNode(tree)
+            ticks = 0
+            link?.invalidate()
+            link = CADisplayLink(target: self, selector: #selector(displayed))
+            link?.add(to: .main, forMode: .common)
+            return
+        }

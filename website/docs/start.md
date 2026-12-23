@@ -141,6 +141,33 @@ Tide uses a booted iPhone Simulator or boots an available one. To select
 one, find its UDID with `xcrun simctl list devices available` and pass
 `--device UDID`.
 
+## Native hot reload
+
+With Node 22.14 or newer and the platform tools above, start one session:
+
+```sh
+./tide run android harbor --watch
+# Or on macOS:
+./tide run ios harbor --watch
+```
+
+Tap **Add a glass** twice. In `examples/harbor/app.mbt`, change
+`of 8 glasses` to `of 8 cups` and save. Look for **2 of 8 cups** without
+reinstalling. The initial launch still builds and installs a debug app.
+
+Compose or SwiftUI draws the controls. During watch mode Node runs the
+MoonBit core as Wasm on your computer. Events and screen updates travel
+over loopback, using `adb reverse` on Android. The temporary Android host
+needs the Internet permission for this socket. Keep the terminal running.
+Ctrl+C ends the session. Run again without `--watch` to install the
+standalone app with the native core and your manifest permissions.
+
+Use the standard pure starter or Gallery. Tide restores the JSON model
+after each successful compile. A compiler error or incompatible model
+leaves the last working version active. Fix the code or restart to reset
+the model. A new screen tree can reset keyboard focus and scroll position.
+Restart after editing the manifest, assets or native host.
+
 ## Build without launching
 
 | Command | Output under `_build/tide/harbor/` |

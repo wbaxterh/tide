@@ -148,8 +148,8 @@ to discard the old state. In both cases the old app keeps running.
 
 Watch mode supports the standard pure starter and Gallery adapters.
 For apps with effects, additional local packages or custom entry points,
-use `./tide run web NAME` and restart after edits. Native hot reload is
-tracked separately as [T-04](./spec).
+use `./tide run web NAME` and restart after edits. To see the same starter
+in platform controls, try [native hot reload](./start#native-hot-reload).
 
 ## Inspector
 
