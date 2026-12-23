@@ -36,6 +36,10 @@ To see what happens when you save a form, run `./tide run web budget --inspect`.
 The [inspector](website/docs/preview.md#inspector) shows each MoonBit message,
 the resulting model, calls and screen patches.
 
+Use [device settings](website/docs/preview.md#device-settings) to compare
+small screens, rotate both phones or try larger text and right-to-left layout.
+The preview URL keeps your settings.
+
 ![Budget form, transaction ledger and dark summary on Android](website/static/img/tide-apps.png)
 
 **Early development.** Sudoku and Budget run on the Android emulator and

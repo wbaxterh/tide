@@ -30,8 +30,41 @@ closed component set makes that renderer small.
 | iOS layout measured against the Simulator | yes, see below |
 | iOS type | line heights match; glyphs do not off a Mac, where San Francisco is missing |
 | Colour and pixels compared | not yet ([T-14](./spec)) |
-| Device choice, text size, right-to-left | not yet (T-15) |
+| Device choice, text size, right-to-left | [six profiles and shared settings](#device-settings) |
 | Live reload while editing | [starter and gallery](#live-reload) (T-17) |
+
+## Device settings
+
+Run `./tide run web budget` and edit a category. Pick **iPhone SE 3**
+and **Compact 320**, set text to **125%** and switch to dark mode.
+Rotate both phones to check the draft with less vertical space.
+**Defaults** resets the settings without clearing the draft.
+
+![Budget draft on two compact screens with dark mode and 125% text](/img/preview-devices.png)
+
+Copy the URL to share the settings. It does not include the app model.
+The same options work in the [headless command](#drive-it-from-a-script-or-an-agent):
+
+```sh
+node scripts/preview-drive.mjs --app budget --ios se --android compact \
+  --text 125 --orientation landscape --locale ar-EG --dir rtl --theme dark --shots out
+```
+
+| Option | Values |
+|---|---|
+| `ios` | `iphone16` (393 × 852), `se` (375 × 667), `max` (440 × 956) |
+| `android` | `pixel8` (412 × 915), `pixel4a` (393 × 851), `compact` (320 × 640) |
+| `orientation` | `portrait`, `landscape` |
+| `text` | `85`, `100`, `125`, `150`, `200` percent |
+| `locale` | `en-US`, `en-GB`, `de-DE`, `fr-FR`, `ja-JP`, `ar-EG`, `he-IL` |
+| `dir` | `auto` follows the locale, `ltr` and `rtl` override it |
+| `theme` | `light`, `dark` |
+
+The dimensions above are portrait points or dp. The frames approximate
+safe areas, cutouts and system bars. Text scaling affects app typography;
+square grid digits still fit their cells. Locale sets the language of each
+skin and formats its clock. It does not translate strings supplied by the app.
+Use `?bare=ios&width=393` for an unframed measurement without these controls.
 
 ## How close it is
 

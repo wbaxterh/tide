@@ -74,6 +74,16 @@ markup as text, checks the 100-step limit and clears history while
 keeping the draft in both inputs. The CLI check also verifies that
 the static starter Wasm omits the model inspection export.
 
+## Preview device settings (T-15)
+
+`scripts/device-check.js` measures the display, status bar and space left
+for the app on six profiles in both orientations in Chromium. It checks
+150% type, Arabic clock digits, automatic and explicit direction, theme
+and URL changes. Resetting settings must preserve the original screen
+node, version and outline. The inspector test rotates Budget and checks
+both unsaved inputs without sending a MoonBit message. These checks test
+browser profiles, not the accuracy of a physical device's insets.
+
 ## Obligations
 
 | Claim | Method | Strength | Evidence |

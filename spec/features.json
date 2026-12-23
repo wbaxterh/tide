@@ -1039,7 +1039,7 @@
       "done_when": "Pick device models, orientation, light or dark, text size, locale and right-to-left; safe areas and system bars are drawn for each device.",
       "release": "0.2",
       "priority": "P1",
-      "state": "open",
+      "state": "done",
       "issue": 119
     },
     {

@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**131 features:** 24 done, 22 working on Android only,
-4 in the core only, 81 open.
+**131 features:** 25 done, 22 working on Android only,
+4 in the core only, 80 open.
 
 ## States
 
@@ -28,7 +28,7 @@ React Native's side.
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
 | 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 16 |
-| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 58 |
+| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 57 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
 
@@ -189,7 +189,7 @@ What a developer or an agent uses to build, run and ship.
 | T-12 | Module kit | create-expo-module | A template, a guide and a naming rule so anyone can publish a native module as a package. | 0.2 P0 | open | [#90](https://github.com/wbaxterh/tide/issues/90) |
 | T-13 | Development on macOS, Linux and Windows |  | The documented setup works on all three; iOS builds need macOS. | 0.2 P1 | open | [#91](https://github.com/wbaxterh/tide/issues/91) |
 | T-14 | Preview fidelity |  | For every component, the preview's iOS and Android skins are compared with screenshots from the real simulator and emulator, and the difference stays inside a stated pixel budget in CI. | 0.2 P0 | open | [#118](https://github.com/wbaxterh/tide/issues/118) |
-| T-15 | Preview devices and settings |  | Pick device models, orientation, light or dark, text size, locale and right-to-left; safe areas and system bars are drawn for each device. | 0.2 P1 | open | [#119](https://github.com/wbaxterh/tide/issues/119) |
+| T-15 | Preview devices and settings |  | Pick device models, orientation, light or dark, text size, locale and right-to-left; safe areas and system bars are drawn for each device. | 0.2 P1 | done | [#119](https://github.com/wbaxterh/tide/issues/119) |
 | T-16 | Device features in the preview |  | Every native module has a browser-backed twin (storage, timers, network, camera, location, clipboard, share, sign-in), so an app that uses the phone runs unchanged in the preview. | 0.2 P0 | open | [#120](https://github.com/wbaxterh/tide/issues/120) |
 | T-17 | Live reload in the preview |  | A saved change recompiles the core and redraws both skins in under one second, with the app's state kept. | 0.2 P0 | done | [#121](https://github.com/wbaxterh/tide/issues/121) |
 | T-18 | Smooth interaction in the preview |  | Scrolling, gestures and animation in the preview hold the display's frame rate on a mid-range laptop. | 0.3 P1 | open | [#122](https://github.com/wbaxterh/tide/issues/122) |
