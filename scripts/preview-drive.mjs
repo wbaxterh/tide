@@ -14,11 +14,12 @@ import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const options = { tap: "", shots: "", theme: "light", site: "", app: "sudoku", checkImages: "", checkProgress: "", checkWatch: "", checkInspector: "" };
+const options = { tap: "", shots: "", theme: "light", site: "", app: "sudoku", checkImages: "", checkProgress: "", checkWatch: "", checkInspector: "", checkDevices: "",
+  ios: "", android: "", orientation: "", text: "", locale: "", dir: "" };
 for (let i = 2; i < process.argv.length; i += 2) {
   const name = process.argv[i].replace(/^--/, "");
   if (!(name in options) || process.argv[i + 1] === undefined) {
-    console.error(`usage: node scripts/preview-drive.mjs [--tap key,key] [--shots directory] [--theme dark] [--app gallery] [--site directory] [--checkImages yes] [--checkProgress yes]`);
+    console.error(`usage: node scripts/preview-drive.mjs [--tap key,key] [--shots directory] [--theme dark] [--app gallery] [--site directory] [--ios se] [--android compact] [--orientation landscape] [--text 150] [--locale ar-EG] [--dir rtl]`);
     process.exit(2);
   }
   options[name] = process.argv[i + 1];
@@ -121,13 +122,24 @@ const page = async (expression) => {
 // Tall enough that both phones are drawn at full size, wide enough for them side by side.
 await command("Emulation.setDeviceMetricsOverride", { width: 1100, height: 1100, deviceScaleFactor: 2, mobile: false });
 const origin = options.checkWatch || options.checkInspector || `http://127.0.0.1:${server.address().port}/`;
-await command("Page.navigate", { url: `${origin}index.html?still&theme=${options.theme}` });
+const settings = new URLSearchParams({ still: "", theme: options.theme });
+const deviceKeys = ["ios", "android", "orientation", "text", "locale", "dir"];
+for (const key of deviceKeys) if (options[key]) settings.set(key, options[key]);
+await command("Page.navigate", { url: `${origin}index.html?${settings}` });
 // While the page is still loading a question to it can fail. That is not yet an error.
 await until("the preview to load", async () => {
   const reply = await ask("Runtime.evaluate", { expression: `document.body?.dataset.ready === "true"`, returnByValue: true });
   return reply.result?.result?.value === true;
 });
 
+for (const key of deviceKeys) {
+  if (options[key] && options[key] !== await page(`document.querySelector('#devices [name=${key}]')?.value`)) {
+    await fail(`unsupported --${key} ${options[key]}`);
+  }
+}
+if (options.checkDevices) {
+  console.log(await page(readFileSync(join(root, "scripts/device-check.js"), "utf8")));
+}
 if (options.checkInspector) {
   console.log(await page(readFileSync(join(root, "scripts/inspector-check.js"), "utf8")));
 }

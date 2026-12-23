@@ -1,5 +1,6 @@
 body { --panel: clamp(330px, 30vw, 480px); }
 main { margin-right: var(--panel); gap: 28px; }
+#devices { margin-right: var(--panel); }
 header { flex-wrap: wrap; }
 #inspector {
   position: fixed; right: 0; top: 62px; bottom: 0; width: var(--panel);
@@ -33,6 +34,7 @@ header { flex-wrap: wrap; }
   main { flex-wrap: wrap; }
 }
 @media (max-width: 980px) {
+  #devices { margin-right: 0; }
   main { margin: 0; padding-bottom: 46vh; }
   #inspector { width: 100%; height: 44vh; top: auto; border-top: 1px solid var(--line); }
 }

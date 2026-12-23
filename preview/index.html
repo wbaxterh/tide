@@ -13,6 +13,24 @@
     <button id="theme" type="button">Light</button>
     <button id="reset" type="button">Reset app data</button>
   </header>
+  <div id="devices" role="group" aria-label="Preview settings" hidden>
+    <label>iOS <select name="ios"></select></label>
+    <label>Android <select name="android"></select></label>
+    <label>Orientation <select name="orientation">
+      <option value="portrait">Portrait</option><option value="landscape">Landscape</option>
+    </select></label>
+    <label>Text <select name="text">
+      <option>85%</option><option selected>100%</option><option>125%</option><option>150%</option><option>200%</option>
+    </select></label>
+    <label>Locale <select name="locale">
+      <option>en-US</option><option>en-GB</option><option>de-DE</option><option>fr-FR</option>
+      <option>ja-JP</option><option>ar-EG</option><option>he-IL</option>
+    </select></label>
+    <label>Direction <select name="dir">
+      <option value="auto">Auto</option><option value="ltr">LTR</option><option value="rtl">RTL</option>
+    </select></label>
+    <button type="button" id="defaults">Defaults</button>
+  </div>
   <main>
     <figure>
       <div class="phone ios">
@@ -35,11 +53,7 @@
   </main>
   <script type="module">
     import { loadCore, browserModules, Screen, mount } from "./tide-preview.js";
-
-    const fit = () => document.documentElement.style.setProperty(
-      "--scale", Math.min(1, Math.max(0.45, (innerHeight - 150) / 931)).toFixed(3));
-    addEventListener("resize", fit);
-    fit();
+    import { configureDevices } from "./devices.js";
 
     const params = new URLSearchParams(location.search);
     const dark = () => document.body.classList.contains("dark");
@@ -49,7 +63,6 @@
       theme.textContent = on ? "Light" : "Dark";
     };
     setTheme(params.get("theme") === "dark");
-    theme.addEventListener("click", () => setTheme(!dark()));
 
     // Plays the phone: what the home button and the app switcher do to a real app.
     const away = document.getElementById("away");
@@ -71,6 +84,8 @@
       document.body.classList.add("bare");
       for (const phone of document.querySelectorAll(".phone")) phone.closest("figure").hidden = !phone.classList.contains(bare);
       if (params.get("width")) document.documentElement.style.setProperty("--device-width", `${params.get("width")}px`);
+    } else {
+      configureDevices(params, theme, setTheme, dark);
     }
 
     const modules = browserModules(namespace);

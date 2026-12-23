@@ -79,7 +79,7 @@ target reading and retries, not syntax.
 | ID | Requirement | Target | Status |
 |---|---|---|---|
 | R8 | Controls are the platform's own (SwiftUI, Jetpack Compose) | every component | Gallery and Budget run on both renderers. The collection editor still needs iOS verification. |
-| R9 | Accessibility labels, dynamic type, dark mode | on by default | The Android budget audit checks heading and validation semantics, light and dark themes. The new form still needs iOS and enlarged text checks. See [verification](./verification#accessibility-audit) for existing controls. |
+| R9 | Accessibility labels, dynamic type, dark mode | on by default | The Android budget audit checks heading and validation semantics, light and dark themes. [Preview settings](./preview#device-settings) simulate text up to 200%. Native enlarged text checks are pending. |
 | R10 | Cold start and install size | no worse than the Expo build of the same app | not measured |
 | R11 | Scrolling and input | no dropped frames on a mid-range phone | [Keyed moves](./architecture#stable-keys) tested for identity and input routing. Frame drops not measured. |
 
