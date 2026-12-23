@@ -11,6 +11,7 @@ import sys
 import time
 import uuid
 import xml.etree.ElementTree as ET
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "tide"
@@ -103,7 +104,12 @@ def android(name):
     assert seen("total").node.get("package") == f"org.example.{name}"
     tools = Path(os.environ.get("ANDROID_HOME") or os.environ["ANDROID_SDK_ROOT"]) / "build-tools"
     aapt = sorted(tools.glob("*/aapt"))[-1]
-    package = output(aapt, "dump", "badging", ROOT / f"_build/tide/{name}/{name}-debug.apk")
+    apk = ROOT / f"_build/tide/{name}/{name}-debug.apk"
+    package = output(aapt, "dump", "badging", apk)
+    with ZipFile(apk) as archive:
+        libraries = [path for path in archive.namelist() if path.startswith("lib/")]
+        abis = {path.split("/")[1] for path in libraries}
+        assert abis == {"arm64-v8a", "x86_64"} and all(f"lib/{abi}/libtide.so" in libraries for abi in abis)
     assert f"application-label:'{DISPLAY}'" in package and "application-icon-" in package
     assert "android.permission.CAMERA" in package and "android.permission.INTERNET" not in package
     gallery["tap"]("add")

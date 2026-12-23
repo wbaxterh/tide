@@ -115,7 +115,9 @@ def android(dest, config, icon):
     for pattern, replacement in (
         (r'    sourceSets\["main"\]\.assets\.srcDir.*\n', ""),
         (r'        manifestPlaceholders\["tideName"\].*\n', ""),
-        (r"        applicationId = .*", f'        applicationId = "{config["id"]}"'),
+        # AndroidX also ships 32-bit libraries. Do not advertise an ABI without libtide.
+        (r"        applicationId = .*", f'        applicationId = "{config["id"]}"\n'
+         '        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }'),
     ):
         gradle, matches = re.subn(pattern, replacement, gradle)
         if matches != 1:

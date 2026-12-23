@@ -47,7 +47,8 @@ read `1 of 8 glasses` after Add.
 permissions. The gate checks both project outputs, rejects bad manifests
 and regenerates without camera access to check stale declarations disappear.
 Android CI reads the package ID on screen and inspects the APK label, icon
-and permissions. The Simulator job reads the installed app's Info.plist and
+and permissions. Each packaged Android ABI must contain `libtide.so`.
+The Simulator job reads the installed app's Info.plist and
 compiled asset catalog. Both jobs tap Add in the generated app. The tests
 cover declarations, not runtime authorization or distribution signing.
 
