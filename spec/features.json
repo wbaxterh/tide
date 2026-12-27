@@ -1239,7 +1239,7 @@
       "done_when": "A project template with AGENTS.md, an llms.txt, and a skill that teaches an agent the whole API in one read.",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "done",
       "issue": 101
     },
     {

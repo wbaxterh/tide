@@ -81,5 +81,15 @@ if __name__ == "__main__":
         if not PUBLIC.exists() or PUBLIC.read_text(encoding="utf-8") != text:
             sys.exit("Stale llms.txt: run python3 scripts/agent_kit.py page")
         print("ok   G-03 agent reference matches moon info")
+    elif sys.argv[1:] == ["tokens"]:
+        import tiktoken
+        encoding = tiktoken.get_encoding("o200k_base")
+        counts = {path: len(encoding.encode(value)) for path, value in files().items()}
+        for path, count in counts.items():
+            print(f"{path}: {count}")
+        total = counts[Path("AGENTS.md")] + counts[SKILL]
+        print(f"R5 AGENTS.md + skill: {total}/3000 o200k_base tokens")
+        if max(total, counts[Path("llms.txt")]) > 3000:
+            sys.exit("Primer exceeds the 3000 token budget")
     else:
-        sys.exit("usage: agent_kit.py page|check")
+        sys.exit("usage: agent_kit.py page|check|tokens")

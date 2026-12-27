@@ -28,6 +28,8 @@ flowchart LR
 
 ## Today
 
+- New apps include an [agent kit](./start#agent-kit) with a short starter
+  guide and a one-file reference generated from the public interface.
 - The [Tide CLI](./start) creates a working app inside a checkout and
   [generates native projects](./start#native-projects) from `tide.json`.
   [Preview live reload](./preview#live-reload)
