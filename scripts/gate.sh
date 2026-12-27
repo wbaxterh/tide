@@ -68,6 +68,7 @@ python3 scripts/spec.py check
 # Every public function has words and an example that the tests above ran, and
 # the reference page is what the code says.
 python3 scripts/api.py check
+python3 scripts/agent_kit.py check
 
 # The browser renderer must rebuild the core's screen exactly.
 preview="$(mktemp -d)"

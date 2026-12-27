@@ -52,6 +52,25 @@ Both titles update and the count stays at two. From inside `examples/harbor`,
 Add `--inspect` to follow each `Add` or `Reset` message and the resulting
 count in the [inspector](./preview#inspector).
 
+## Agent kit
+
+Open `examples/harbor/` as the coding agent's working directory. Try:
+
+> Add an Undo button to Harbor. Disable it at zero. Test Add, Undo and Reset.
+
+`AGENTS.md` covers the starter and common controls. For a larger change,
+load `.agents/skills/tide-app/SKILL.md` in an agent that supports project
+skills. It contains the complete compact interface and a key to its notation.
+For tools that take a single text file, use `llms.txt` instead. It combines
+the instructions and reference. You only need one copy of the reference.
+
+New apps get the current version at creation. Existing apps keep their own
+instructions. After a framework upgrade, compare with the latest
+[llms.txt](https://wbaxterh.github.io/tide/agent/llms.txt) or run
+`python3 scripts/agent_kit.py page` from the checkout to regenerate
+`website/static/agent/llms.txt` for your revision. See the [API](./api) for
+tested examples and full MoonBit syntax.
+
 ## Native projects
 
 Edit `examples/harbor/tide.json` to brand the installed app. The name

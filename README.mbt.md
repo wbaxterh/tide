@@ -34,6 +34,10 @@ Set the display name, app ID, icon and permissions in
 `./tide prebuild harbor` generates both native projects under `_build/tide/harbor/`.
 Native `build` and `run` generate their target automatically.
 
+Each starter includes an [agent kit](website/docs/start.md#agent-kit).
+Start with `AGENTS.md`. For all signatures, load the `tide-app` skill or
+read [llms.txt](website/static/agent/llms.txt).
+
 To see what happens when you save a form, run `./tide run web budget --inspect`.
 The [inspector](website/docs/preview.md#inspector) shows each MoonBit message,
 the resulting model, calls and screen patches.

@@ -70,7 +70,7 @@ target reading and retries, not syntax.
 | R2 | Dollar cost to done, against the Expo median | at most 60% *(proposed)* | not measured |
 | R3 | Simulator or device launches needed to get logic and layout right | zero | met for logic with tests and the [inspector](./preview#inspector); [live reload](./preview#live-reload) checks both skins. [Native watch mode](./start#native-hot-reload) checks Android and iOS layout after one launch. |
 | R4 | Hidden acceptance tests passed | at least the Expo arm's rate | not measured |
-| R5 | Primer size: `AGENTS.md` plus the generated interface | at most 3,000 tokens | needs a new count after the API expansion |
+| R5 | Primer size: `AGENTS.md` plus the generated interface | at most 3,000 tokens | [2,861 tokens](./verification#agent-kit-g-03) including the complete generated skill, measured with `o200k_base` |
 | R6 | Type check of the example app | under 3 seconds | about 2 seconds |
 | R7 | Full gate, including proofs and the protocol model | under 60 seconds | about 43 seconds locally, with the preview build and the trace replay |
 

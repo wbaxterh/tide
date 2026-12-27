@@ -1,0 +1,24 @@
+---
+name: tide-app
+description: Build, edit and test MoonBit mobile apps with Tide. Use for Tide screens, forms, lists, navigation, themes, effects or app.mbt changes.
+---
+
+# Tide
+
+Edit app.mbt. Separate MoonBit declarations with `///|`. Use `@tide.` prefixes.
+Define pub(all) struct Model, pub(all) enum Msg and
+`pub let app : @tide.App[Model, Msg] = { init: ..., update, view }`.
+Keep state in Model, transitions in pure update and controls in view.
+Use `on_input=fn(s) { Draft(s) }` rather than passing a constructor as a function.
+Prefer page + card, Field for validation, Editor for editable collections.
+Use ocean() as a style base. Keep sibling keys unique and stable; label fields and images.
+Action triples are (key,label,message); metrics are (key,label,value).
+Use summary_page for one headline, metrics_page for peers.
+Wire effects with `effects=@starter.effects` in both native and web Runtime::start calls.
+Check permission silently before requesting on tap. Declare purposes in tide.json.
+Test with `let rt = @tide.Runtime::start(app)` then `rt.tap("add")` and `rt.read("total")`.
+From the checkout run `moon test examples/NAME` and `./tide run web NAME --inspect`.
+For a screenshot: `node scripts/preview-drive.mjs --app NAME --shots _build/shots`.
+Verify platform behavior on the target.
+
+{{api}}

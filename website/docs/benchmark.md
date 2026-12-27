@@ -8,6 +8,28 @@ The target is **half the total tokens** for the same working app, with
 comparable visual quality. The finance pilot asks a coding agent to build
 a ledger, then add a category breakdown without losing saved entries.
 
+## Agent kit: habit tracker
+
+Start with the short [app guide](./start#agent-kit) for small tasks.
+In `kit01`, loading the whole reference added about 2,700 tokens to
+the median starter run without improving the pass rate.
+
+| Prompt | First attempts passed | Median total tokens | Compared with Expo |
+|---|---:|---:|---:|
+| Tide starter (`AGENTS.md`) | 4/4 | 4,495 | 2.0% fewer |
+| Tide starter plus full skill | 4/4 | 7,203.5 | 57.1% more |
+| Tide hand-written compact primer | 4/4 | 4,445 | 3.1% fewer |
+| Expo | 4/4 | 4,586.5 | baseline |
+
+Four rounds rotated the starting order. Each answer used a fresh OpenCode
+2.5.1 session, GPT-6.3 Astra at medium effort and the same minimal agent
+without tools. The [harness](https://github.com/wbaxterh/tide/tree/main/benchmark#compare-primers)
+verified prompt and answer hashes and counted input, cache, output and
+reasoning before taking the median. All 16 answers built and passed
+creation, filtering, streak and deletion checks. This measures explicitly
+supplied prompts on one task. It does not test automatic skill selection,
+native visual quality or subscription cost.
+
 ## Declarative editor
 
 In `editor01`, the agent supplied a typed draft and field definitions

@@ -26,6 +26,18 @@ apps on Android with Compose and Expo Go. It saves a transaction, then
 looks for it after the upgrade. This smoke test does not cover every
 feature on a device.
 
+## Agent kit (G-03)
+
+`scripts/agent_kit.py check` compares the published `llms.txt` source with
+the templates and `pkg.generated.mbti` after `moon info`. `scripts/cli-check.py`
+checks all three files in a new app before running its tests and preview.
+
+With `tiktoken` 0.14.0 installed, run `python3 scripts/agent_kit.py tokens`.
+Using `o200k_base`, the app instructions cost 220 tokens and the skill
+2,641, including its metadata and the interface for 83 functions and
+34 types. The combined `llms.txt` costs 2,820. These are file counts.
+Agent defaults, tool results and generated answers add to session usage.
+
 ## Creating and running apps (T-02)
 
 `scripts/cli-check.py` creates a uniquely named starter in the checkout.
@@ -49,7 +61,8 @@ and a malformed answer with simulated MoonBit replies. Chromium reports
 drives the Android Contacts dialog and checks the app's accessibility tree
 and package grant. The Simulator check uses `simctl privacy` to change
 Contacts authorization and reads the renderer outline. It does not drive
-the iOS prompt. Camera, microphone and location still need device checks.
+the iOS prompt. The [Simulator run](https://github.com/wbaxterh/tide/actions/runs/51450967549)
+read both states. Camera, microphone and location still need device checks.
 
 ## Native project generation (T-03)
 
