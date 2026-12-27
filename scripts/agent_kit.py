@@ -7,7 +7,7 @@ import api
 
 ROOT = Path(__file__).resolve().parents[1]
 STARTER = ROOT / "scripts/starter"
-PUBLIC = ROOT / "website/static/llms.txt"
+PUBLIC = ROOT / "website/static/agent/llms.txt"
 SKILL = Path(".agents/skills/tide-app/SKILL.md")
 
 
@@ -76,6 +76,7 @@ def install(app):
 if __name__ == "__main__":
     text = files()[Path("llms.txt")]
     if sys.argv[1:] == ["page"]:
+        PUBLIC.parent.mkdir(parents=True, exist_ok=True)
         PUBLIC.write_bytes(text.encode("utf-8"))
     elif sys.argv[1:] == ["check"]:
         if not PUBLIC.exists() or PUBLIC.read_text(encoding="utf-8") != text:

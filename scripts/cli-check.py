@@ -28,7 +28,7 @@ def web(name, folder):
     skill = (folder / ".agents/skills/tide-app/SKILL.md").read_text(encoding="utf-8")
     agents = (folder / "AGENTS.md").read_text(encoding="utf-8")
     guide = (folder / "llms.txt").read_text(encoding="utf-8")
-    assert guide == (ROOT / "website/static/llms.txt").read_text(encoding="utf-8")
+    assert guide == (ROOT / "website/static/agent/llms.txt").read_text(encoding="utf-8")
     assert guide.startswith(agents) and skill.startswith("---\nname: tide-app\ndescription:")
     assert "Runtime::start(" in skill and "Editor::update(" in skill and "permission(" in skill
     assert guide.endswith(skill.split("---\n", 2)[2].lstrip())

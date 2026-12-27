@@ -66,9 +66,9 @@ the instructions and reference. You only need one copy of the reference.
 
 New apps get the current version at creation. Existing apps keep their own
 instructions. After a framework upgrade, compare with the latest
-[llms.txt](https://wbaxterh.github.io/tide/llms.txt) or run
+[llms.txt](https://wbaxterh.github.io/tide/agent/llms.txt) or run
 `python3 scripts/agent_kit.py page` from the checkout to regenerate
-`website/static/llms.txt` for your revision. See the [API](./api) for
+`website/static/agent/llms.txt` for your revision. See the [API](./api) for
 tested examples and full MoonBit syntax.
 
 ## Native projects
