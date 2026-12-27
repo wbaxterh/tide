@@ -1,0 +1,11 @@
+# Tide app
+
+Edit `app.mbt` (MoonBit, @tide imported). Separate declarations with `///|`.
+Use `pub(all) struct Model`, `pub(all) enum Msg` and
+`pub let app : @tide.App[Model, Msg] = { init: ..., update, view }`.
+`init` is a value. Pure `update(Model, Msg) -> Model`; `view(Model) -> @tide.Node[Msg]`.
+Use Int32, Array[T], `"\{n}"`, `s.trim().to_owned()`.
+Compose @tide.page("Title", [nodes]), row, column, list, text,
+button("Add", key="add", on_tap=Add), text_field(s, key="draft", on_input=fn(s) { Draft(s) }).
+Use stable keys. For more API load `tide-app` or read `llms.txt` once.
+Test behavior in `app_wbtest.mbt` with `moon test` here. Leave `_build` and generated interfaces alone.

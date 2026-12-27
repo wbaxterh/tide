@@ -46,6 +46,22 @@ and the CLI's context. A zero cost from OpenCode is recorded as unknown
 
 ## Compare primers
 
+For the generated agent kit use four rounds so each arm starts once:
+
+```powershell
+python -B benchmark/series.py generate kit01 --kit --rounds 4
+# Review all 16 answers before scoring.
+python -B benchmark/series.py score kit01
+```
+
+`starter` uses the generated app's `AGENTS.md`, `kit` adds the full
+`tide-app` skill, `compact` uses the hand-written primer and `expo` uses
+the Expo control. All four use the same minimal agent and habit task.
+This measures explicit prompt inclusion, not automatic skill discovery.
+Resume with `python -B benchmark/series.py resume kit01`.
+
+For the original three-arm comparison with the Build agent:
+
 ```powershell
 python -B benchmark/series.py generate primer01 --rounds 5 --model openai/gpt-6.3-astra
 # Review the 15 answers in benchmark/runs/primer01/{full,compact,expo}/<round>/

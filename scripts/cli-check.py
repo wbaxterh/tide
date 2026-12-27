@@ -24,6 +24,14 @@ def output(*args, cwd=ROOT):
 
 
 def web(name, folder):
+    # G-03: the published API and a freshly scaffolded app must agree.
+    skill = (folder / ".agents/skills/tide-app/SKILL.md").read_text(encoding="utf-8")
+    agents = (folder / "AGENTS.md").read_text(encoding="utf-8")
+    guide = (folder / "llms.txt").read_text(encoding="utf-8")
+    assert guide == (ROOT / "website/static/llms.txt").read_text(encoding="utf-8")
+    assert guide.startswith(agents) and skill.startswith("---\nname: tide-app\ndescription:")
+    assert "Runtime::start(" in skill and "Editor::update(" in skill and "permission(" in skill
+    assert guide.endswith(skill.split("---\n", 2)[2].lstrip())
     original = (folder / "app.mbt").read_bytes()
     for invalid in (name, "../outside", "bad-name"):
         result = subprocess.run([CLI, "new", invalid], cwd=ROOT, capture_output=True)

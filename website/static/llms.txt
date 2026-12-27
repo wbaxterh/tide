@@ -1,0 +1,154 @@
+# Tide app
+
+Edit `app.mbt` (MoonBit, @tide imported). Separate declarations with `///|`.
+Use `pub(all) struct Model`, `pub(all) enum Msg` and
+`pub let app : @tide.App[Model, Msg] = { init: ..., update, view }`.
+`init` is a value. Pure `update(Model, Msg) -> Model`; `view(Model) -> @tide.Node[Msg]`.
+Use Int32, Array[T], `"\{n}"`, `s.trim().to_owned()`.
+Compose @tide.page("Title", [nodes]), row, column, list, text,
+button("Add", key="add", on_tap=Add), text_field(s, key="draft", on_input=fn(s) { Draft(s) }).
+Use stable keys. For more API load `tide-app` or read `llms.txt` once.
+Test behavior in `app_wbtest.mbt` with `moon test` here. Leave `_build` and generated interfaces alone.
+
+# Tide
+
+Edit app.mbt. Separate MoonBit declarations with `///|`. Use `@tide.` prefixes.
+Define pub(all) struct Model, pub(all) enum Msg and
+`pub let app : @tide.App[Model, Msg] = { init: ..., update, view }`.
+Keep state in Model, transitions in pure update and controls in view.
+Use `on_input=fn(s) { Draft(s) }` rather than passing a constructor as a function.
+Prefer page + card, Field for validation, Editor for editable collections.
+Use ocean() as a style base. Keep sibling keys unique and stable; label fields and images.
+Action triples are (key,label,message); metrics are (key,label,value).
+Use summary_page for one headline, metrics_page for peers.
+Wire effects with `effects=@starter.effects` in both native and web Runtime::start calls.
+Check permission silently before requesting on tap. Declare purposes in tide.json.
+Test with `let rt = @tide.Runtime::start(app)` then `rt.tap("add")` and `rt.read("total")`.
+From the checkout run `moon test examples/NAME` and `./tide run web NAME --inspect`.
+For a screenshot: `node scripts/preview-drive.mjs --app NAME --shots _build/shots`.
+Verify platform behavior on the target.
+
+## @tide interface (notation, not source)
+M Msg; X Model; S String; B Bool; I Int32; F Double; A Array; N Node[M]; Nodes A[N].
+label~: required, label?: optional. Pass label=value. T? nullable. ! raises DispatchError.
+Type::method(Self,...) uses instance.method(...). Generics inferred. * means no public constructor.
+```text
+action(S,on_tap~:M,variant?:ActionStyle,selected?:B,disabled?:B,spoken?:S,key?:S)->N
+apply(Element,A[Patch])->Element
+badge(S,key?:S)->N
+button(S,on_tap~:M,tone?:Tone,shade?:Shade,selected?:B,disabled?:B,actions?:A[(S,M)],spoken?:S,key?:S)->N
+call(S,Json,reply~:(Result[Json,S])->M?)->Call[M]
+card(Nodes,spacing?:F,key?:S)->N
+column(Nodes,spacing?:F,theme?:Theme,key?:S)->N
+confirm(S,S,cancel~:(S,S,M),confirm~:(S,S,M))->N
+data_row(S,S,key~:S,actions?:Nodes)->N
+diff(Element,Element)->A[Patch]
+edit_page(S,Nodes,cancel~:M,save~:M,error?:S,subtitle?:S,save_label?:S,cancel_label?:S,depth?:I,style?:PageStyle)->N
+empty_state(S,S,action?:N)->N
+form_card(S,Nodes,actions~:Nodes)->N
+form_field(Field,label~:S,key~:S,on_input~:(S)->M,help?:S,placeholder?:S,disabled?:B)->N
+[M,T:FromJson] get_json(S,headers?:Map[S,S],timeout_ms?:I,key?:S,reply~:(Result[T,S])->M)->Sub[M]
+grid(Nodes,columns~:I,spacing?:F,square?:B,ruled?:B,key?:S)->N
+http(S,verb?:S,headers?:Map[S,S],body?:Bytes,timeout_ms?:I,key?:S,reply~:(Result[Bytes,S])->M)->Sub[M]
+image(S,label~:S,fit?:ImageFit,height?:I,placeholder?:S,fallback?:S,key?:S)->N
+list(Nodes,fill?:B,key?:S)->N
+listen(S,Json,on_event~:(Json)->M?)->Sub[M]
+metrics_page(S,A[(S,S,S)],back~:M,back_label?:S,subtitle?:S,depth?:I,style?:PageStyle,empty?:S)->N
+notice(S,S,tone?:Tone,key?:S)->N
+ocean()->PageStyle
+page(S,Nodes,style?:PageStyle,back?:(S,S,M),trailing?:(S,S,M),subtitle?:S,depth?:I,title_key?:S)->N
+permission(Permission,request?:B,reply~:(PermissionStatus)->M)->Call[M]
+[X,M,Value:ToJson + FromJson] persist(S,restore~:(Result[Value?,S])->M,save~:(X,M)->Value?)->Effects[X,M]
+positive_int(S,digits?:I)->I?
+progress(S,percent?:I,key?:S)->N
+remote_list(S,Remote[A[T]],load~:M,cancel~:M,row~:(T)->N,empty?:S,style?:PageStyle)->N
+row(Nodes,spacing?:F,key?:S)->N
+selector(A[(S,S,M)],selected~:S)->N
+spacer()->N
+summary_card(S,S,key~:S,label_key?:S,footer?:Nodes)->N
+summary_page(S,(S,S,S),A[(S,S,S)],back~:M,back_label?:S,trailing?:(S,S,M),subtitle?:S,depth?:I,style?:PageStyle)->N
+tell(S,Json)->Call[M]
+text(S,tone?:Tone,style?:TextStyle,align?:Align,heading?:B,spoken?:S,key?:S)->N
+text_field(S,on_input~:(S)->M,label?:S,placeholder?:S,disabled?:B,spoken?:S,key?:S)->N
+toggle(S,on~:B,on_switch~:(B)->M,disabled?:B,spoken?:S,key?:S)->N
+DispatchError{NoSuchNode(A[I]);NotListening(A[I],Event);WrongPayload(Event,Payload);NotFound(S);Stale(sent~:I,current~:I);BadRequest(S);NoSuchCall(I)}
+ActionStyle{Primary;Outline;Ghost;Destructive}
+Align{Start;Center;End}
+App[X,M]{init:X;update:(X,M)->X;view:(X)->N}
+Call[M]{name:S;args:Json;reply:((Result[Json,S])->M?)?}
+Canvas{background:I;ink:I;muted:I}
+*Collection[T]{ready:B;error:S?}
+Collection::filter(Self[T],(T)->B)->A[T]
+Collection::get(Self[T],S)->T?
+Collection::items(Self[T])->A[T]
+Collection::new((T)->S,waiting?:B,valid?:(T)->B)->Self[T]
+Collection::remove(Self[T],S)->Self[T]
+Collection::restore(Self[T],Result[A[T]?,S])->Self[T]
+Collection::save(Self[T],T,S?)->Self[T]?
+Collection::snapshot(Self[T])->A[T]?
+Colors{accent:I;on_accent:I;card:I;border:I}
+EditEvent[T,D]{Loaded(Result[A[T]?,S]);Create;Edit(S);Delete(S);Change(D);Cancel;Submit}
+*Editor[T,D]{records:Collection[T];draft:D?;error:S?;changed:B}
+Editor::new((T)->S,waiting?:B,valid?:(T)->B)->Self[T,D]
+Editor::page(Self[T,D],S,(EditEvent[T,D])->M,describe~:(T)->S,fields~:(D)->A[Input[D]],visible?:(T)->B,controls?:Nodes,style?:PageStyle,empty?:S)->N
+Editor::update(Self[T,D],EditEvent[T,D],fill~:(T?)->D,parse~:(D)->Result[T,S],conflict?:S)->Self[T,D]
+Effects[X,M]{at_start:A[Call[M]];after:(X,M)->A[Call[M]];listen:(X)->A[Sub[M]]}
+Element{kind:Kind;key:S?;props:Map[S,Prop];events:A[Event];children:A[Element]}
+Element::find(Self,(Self)->B)->A[I]?
+Element::outline(Self)->S
+Event{Tap;Input;Switch;Act}
+*Field{initial:S;value:S;checked:B;error:S?}
+Field::check(Self)->Self
+Field::dirty(Self)->B
+Field::edit(Self,S)->Self
+Field::new(S,validate~:(S)->S?)->Self
+Field::required(S,S)->Self
+Field::reset(Self)->Self
+Handler[M]{Fire(M);WithText((S)->M);WithFlag((B)->M);Choose(A[(S,M)])}
+ImageFit{Cover;Contain;Stretch}
+Input[D]{InputText(S,S,S,(S)->D);Choices(S,A[(S,S)],S,(S)->D)}
+Kind{Column;Row;List;Grid;Text;Button;TextField;Toggle;Image;Spacer;Progress}
+N{kind:Kind;key:S?;props:A[(S,Prop)];handlers:A[(Event,Handler[M])];children:Nodes}
+Node::lower(Self[M])->Element
+PageStyle{theme:Theme;light:Canvas;dark:Canvas;inset:F;gap:F;type_scale:F}
+Patch{Replace(path~:A[I],element~:Element);SetProp(path~:A[I],name~:S,value~:Prop);RemoveProp(path~:A[I],name~:S);SetEvents(path~:A[I],events~:A[Event]);Insert(path~:A[I],index~:I,element~:Element);Remove(path~:A[I],index~:I);Reorder(path~:A[I],order~:A[I])}
+Payload{NoPayload;TextPayload(S);FlagPayload(B)}
+Permission{Camera;Microphone;Location;Contacts}
+PermissionStatus{Granted;Limited;Denied;Restricted;Unavailable;Busy}
+Prop{Str(S);Num(F);Flag(B)}
+Remote[T]{Idle;Loading;Failed(S);Ready(T)}
+Request{id:I;name:S;args:Json;wants_reply:B}
+impl ToJson for Request
+*Runtime[X,M]{app:App[X,M];mut model:X;mut node:N;mut element:Element;mut version:I;effects:Effects[X,M]?;waiting:Map[I,(S,(Result[Json,S])->M?)];outbox:A[Request];listeners:Map[I,(S,S,(Json)->M?)];opened:A[Request];closed:A[I];mut next_call:I}
+Runtime::act(Self[X,M],S,S)->Unit!
+Runtime::answer(Self[X,M],S,Result[Json,S])->Unit!
+Runtime::dispatch(Self[X,M],A[I],Event,version~:I,payload?:Payload)->A[Patch]!
+Runtime::element(Self[X,M])->Element
+Runtime::first_frame(Self[X,M])->S
+Runtime::handle(Self[X,M],S)->S
+Runtime::listening(Self[X,M])->A[S]
+Runtime::model(Self[X,M])->X
+Runtime::prop_of(Self[X,M],S,S)->S!
+Runtime::read(Self[X,M],S)->S!
+Runtime::resolve(Self[X,M],I,Result[Json,S])->A[Patch]!
+Runtime::send(Self[X,M],M)->A[Patch]
+Runtime::signal(Self[X,M],S,Json)->Unit!
+Runtime::signalled(Self[X,M],I,Json)->A[Patch]
+Runtime::start(App[X,M],effects?:Effects[X,M])->Self[X,M]
+Runtime::switch(Self[X,M],S,B)->Unit!
+Runtime::take_calls(Self[X,M])->A[Request]
+Runtime::take_listens(Self[X,M])->(A[Request],A[I])
+Runtime::tap(Self[X,M],S)->Unit!
+Runtime::tone_of(Self[X,M],S)->S!
+Runtime::type_text(Self[X,M],S,S)->Unit!
+Runtime::version(Self[X,M])->I
+Shade{Flat;Tint;Mid;Fill}
+*Stack[R]{top:R;depth:I}
+Stack::new(R)->Self[R]
+Stack::pop(Self[R])->Self[R]
+Stack::push(Self[R],R)->Self[R]
+Sub[M]{name:S;args:Json;on_event:(Json)->M?}
+TextStyle{Body;Title;Section;Caption;Metric}
+Theme{light:Colors;dark:Colors;radius:F}
+Tone{Plain;Strong;Muted;Accent;Danger}
+```

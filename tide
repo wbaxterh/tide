@@ -37,6 +37,8 @@ def create(name):
         app = Path(tmp) / name
         app.mkdir()
         starter = ROOT / "scripts/starter"
+        from agent_kit import install
+        install(app)
         prebuild.write_json(app / "tide.json", prebuild.defaults(name))
         shutil.copyfile(starter / "icon.png", app / "icon.png")
         for source in (starter / "app.mbt.in", starter / "app_wbtest.mbt.in"):
