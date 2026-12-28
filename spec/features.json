@@ -259,7 +259,7 @@
       "done_when": "Model-owned fields track edits, validation and reset. A labeled native field shows help or an accessible error. A form demonstrates rejected submission, correction and reset on both platforms.",
       "release": "0.2",
       "priority": "P1",
-      "state": "android",
+      "state": "done",
       "issue": 126
     },
     {
@@ -269,7 +269,7 @@
       "done_when": "Theme-aware actions, badges, inline notices and form groups reuse existing controls with accessible names and work in light and dark on both platforms.",
       "release": "0.2",
       "priority": "P1",
-      "state": "android",
+      "state": "done",
       "issue": 127
     },
     {
@@ -279,7 +279,7 @@
       "done_when": "A themed page includes a title and optional back action. Summary cards, keyed data rows and empty states share spacing and typography, demonstrated on both platforms.",
       "release": "0.2",
       "priority": "P1",
-      "state": "android",
+      "state": "done",
       "issue": 128
     },
     {
@@ -309,7 +309,7 @@
       "done_when": "An app defines a palette and type scale once; tones map to it; light and dark both work.",
       "release": "0.1",
       "priority": "P0",
-      "state": "android",
+      "state": "done",
       "issue": 22
     },
     {
@@ -459,7 +459,7 @@
       "done_when": "Push and pop with native transitions, system back and swipe back, titles and bar buttons.",
       "release": "0.2",
       "priority": "P0",
-      "state": "android",
+      "state": "done",
       "issue": 37
     },
     {
@@ -879,7 +879,7 @@
       "done_when": "Restore a typed value at startup, save only on chosen updates, handle missing and malformed data and verify a restart on each platform.",
       "release": "0.2",
       "priority": "P1",
-      "state": "android",
+      "state": "done",
       "issue": 129
     },
     {
@@ -1249,7 +1249,7 @@
       "done_when": "Tide is on the MoonBit registry with semantic versions and a changelog.",
       "release": "0.2",
       "priority": "P0",
-      "state": "open",
+      "state": "core",
       "issue": 102
     },
     {

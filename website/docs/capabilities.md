@@ -18,7 +18,7 @@ The work list behind this page, one issue per feature, is the
 [functional spec](./spec).
 
 For the equivalent of creating and running an Expo starter, see
-[the Tide CLI](./start). It uses an existing checkout and the platform SDKs.
+[the Tide CLI](./start). Install the SDK from Mooncakes or use a checkout.
 Each new app includes [agent instructions and an API skill](./start#agent-kit).
 [`tide prebuild`](./start#native-projects) generates per-app Android and
 iOS projects from the same manifest, including permission declarations.
@@ -31,13 +31,18 @@ size and layout direction in the browser.
 
 ## Summary
 
-| Area | React Native items | Both | Android only | Core only | Not yet |
+| Area | Rows | Both | Android only | Core only | Not yet |
 |---|---|---|---|---|---|
-| Components | 14 | 10 | 0 | 0 | 4 |
-| Layout and style | 6 | 4 | 1 | 0 | 1 |
-| Interaction | 6 | 3 | 0 | 0 | 3 |
-| Platform APIs | 14 | 3 | 2 | 0 | 9 |
+| Components | 16 | 13 | 0 | 0 | 3 |
+| Layout and style | 6 | 5 | 0 | 0 | 1 |
+| Interaction | 9 | 5 | 1 | 0 | 3 |
+| Platform APIs | 14 | 5 | 1 | 0 | 8 |
 | Device features | 12 | 1 | 0 | 0 | 11 |
+| Total | 57 | 29 | 2 | 0 | 26 |
+
+Each detail row counts once, including grid and key handling. A grouped
+row counts when a listed behavior runs. For example, HTTP GET counts for
+the network row even though WebSockets are missing.
 
 Sudoku uses text, buttons and grids only. The rest were seen through the
 [gallery](./verification#the-gallery), an example that shows every component
@@ -112,7 +117,7 @@ nesting, and Tide cannot express it.
 | Semantic color and weight | `tone` | both |
 | Sizing, alignment, weight | | none |
 | Grids | `grid` | both |
-| Custom colors, fonts, borders | `column(theme=...)`, `card` | Android for colors and borders; custom fonts planned |
+| Custom colors, fonts, borders | `column(theme=...)`, `card` | both for colors and borders in Budget; custom fonts planned |
 | Dark mode, dynamic type | renderer follows the system | both, checked by each platform's audit |
 
 ### Cards and forms
@@ -212,7 +217,7 @@ Most platform services use effects. A confirmation is part of the view.
 | `fetch`, `WebSocket` | [HTTP](./network) GET flow tested on Android, iOS Simulator and in the browser. WebSockets remain planned. |
 | Timers | both: `clock.every`. `clock.after` is built on both and not yet seen running |
 | `AppState` (foreground, background) | both: `app.state` |
-| `Alert`, `ActionSheetIOS` | Android: two-button `confirm`; choice sheets planned |
+| `Alert`, `ActionSheetIOS` | both: two-button `confirm` in Budget; choice sheets planned |
 | `Appearance` (light or dark) | none |
 | `Dimensions`, `PixelRatio` | none |
 | `Keyboard` | none |

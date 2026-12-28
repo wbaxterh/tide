@@ -26,6 +26,16 @@ apps on Android with Compose and Expo Go. It saves a transaction, then
 looks for it after the upgrade. This smoke test does not cover every
 feature on a device.
 
+## Independent SDK (G-04)
+
+`python3 scripts/package-check.py` packages the working tree and resolves
+that zip through an isolated local MoonBit index. A separate module creates
+Harbor, runs its test, taps Add twice in the browser and generates both
+native projects. The Android and iOS jobs build the packaged starter with
+their platform SDKs. The isolated index tests packaging, not public
+availability. Verify a release with the [independent project](./start#independent-project)
+commands in a fresh directory.
+
 ## Agent kit (G-03)
 
 `scripts/agent_kit.py check` compares the published `llms.txt` source with
@@ -350,6 +360,13 @@ a force stop both rows returned. After deleting BusPass and restarting,
 only Lunch remained and the balance was -725. iOS has not run this check.
 
 ### Budget form
+
+The [Android run](https://github.com/wbaxterh/tide/actions/runs/52180233923)
+and [Simulator run](https://github.com/wbaxterh/tide/actions/runs/52180233885)
+cover C-21 validation, D-23 restoration and N-01 navigation. The Simulator
+test `testBudgetThemesAndEmptyHistory` also checks the empty history, badge,
+notice and form actions in light Ocean and dark Plum (C-22, C-23, L-02).
+It reads accessibility elements, not pixel colors.
 
 The `C-22/C-23` core test in `tide_test.mbt` switches between `edit_page`
 and `summary_page`, checks Cancel, Save, Back and a header action, and

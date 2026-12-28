@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**131 features:** 28 done, 22 working on Android only,
-4 in the core only, 77 open.
+**131 features:** 34 done, 16 working on Android only,
+5 in the core only, 76 open.
 
 ## States
 
@@ -27,8 +27,8 @@ React Native's side.
 
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
-| 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 16 |
-| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 54 |
+| 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 15 |
+| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 49 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
 
@@ -69,9 +69,9 @@ What an app can put on screen. Each is drawn with the platform's own control.
 | C-18 | Native view | native components (Fabric) | A node whose drawing is handed to Kotlin or Swift, with props in and events out. One file per platform. | 0.2 P0 | open | [#18](https://github.com/wbaxterh/tide/issues/18) |
 | C-19 | Web view | react-native-webview | Loads a URL or HTML, reports navigation, exchanges messages with the page. | 0.3 P2 | open | [#19](https://github.com/wbaxterh/tide/issues/19) |
 | C-20 | Canvas | react-native-skia | Custom drawing from a list of shapes, for charts and games. | 0.3 P2 | open | [#20](https://github.com/wbaxterh/tide/issues/20) |
-| C-21 | Reusable form fields and validation | Formik with TextInput | Model-owned fields track edits, validation and reset. A labeled native field shows help or an accessible error. A form demonstrates rejected submission, correction and reset on both platforms. | 0.2 P1 | Android | [#126](https://github.com/wbaxterh/tide/issues/126) |
-| C-22 | Reusable actions, status and form layouts | Button variants, badges, inline alerts and form groups | Theme-aware actions, badges, inline notices and form groups reuse existing controls with accessible names and work in light and dark on both platforms. | 0.2 P1 | Android | [#127](https://github.com/wbaxterh/tide/issues/127) |
-| C-23 | Page and data display patterns | Screen headers, empty states, summary cards and list rows | A themed page includes a title and optional back action. Summary cards, keyed data rows and empty states share spacing and typography, demonstrated on both platforms. | 0.2 P1 | Android | [#128](https://github.com/wbaxterh/tide/issues/128) |
+| C-21 | Reusable form fields and validation | Formik with TextInput | Model-owned fields track edits, validation and reset. A labeled native field shows help or an accessible error. A form demonstrates rejected submission, correction and reset on both platforms. | 0.2 P1 | done | [#126](https://github.com/wbaxterh/tide/issues/126) |
+| C-22 | Reusable actions, status and form layouts | Button variants, badges, inline alerts and form groups | Theme-aware actions, badges, inline notices and form groups reuse existing controls with accessible names and work in light and dark on both platforms. | 0.2 P1 | done | [#127](https://github.com/wbaxterh/tide/issues/127) |
+| C-23 | Page and data display patterns | Screen headers, empty states, summary cards and list rows | A themed page includes a title and optional back action. Summary cards, keyed data rows and empty states share spacing and typography, demonstrated on both platforms. | 0.2 P1 | done | [#128](https://github.com/wbaxterh/tide/issues/128) |
 | C-24 | Declarative collection editor | Formik with a filtered list and create/edit screens | Declare labeled text and choice fields over a typed draft. Open, validate, correct, cancel, save and delete through model updates. Preserve hidden rows and write only accepted changes. Exercise the screens on both platforms. | 0.2 P1 | Android | [#131](https://github.com/wbaxterh/tide/issues/131) |
 
 ## Layout and style
@@ -81,7 +81,7 @@ How a screen is arranged and themed.
 | ID | Feature | React Native | Done when | Release | State | Issue |
 |---|---|---|---|---|---|---|
 | L-01 | Flex layout | Flexbox | Alignment, distribution, weights, wrapping, padding, minimum and maximum sizes, aspect ratio. | 0.1 P0 | Android | [#21](https://github.com/wbaxterh/tide/issues/21) |
-| L-02 | Themes and tones | StyleSheet, useColorScheme | An app defines a palette and type scale once; tones map to it; light and dark both work. | 0.1 P0 | Android | [#22](https://github.com/wbaxterh/tide/issues/22) |
+| L-02 | Themes and tones | StyleSheet, useColorScheme | An app defines a palette and type scale once; tones map to it; light and dark both work. | 0.1 P0 | done | [#22](https://github.com/wbaxterh/tide/issues/22) |
 | L-03 | Custom fonts | expo-font | Bundled font files usable by name. | 0.2 P1 | open | [#23](https://github.com/wbaxterh/tide/issues/23) |
 | L-04 | Surface styling | style props | Background, border, corner radius, shadow or elevation, opacity. | 0.2 P1 | Android | [#24](https://github.com/wbaxterh/tide/issues/24) |
 | L-05 | Transforms | transform | Rotate, scale and translate a node. | 0.3 P2 | open | [#25](https://github.com/wbaxterh/tide/issues/25) |
@@ -110,7 +110,7 @@ Moving between screens.
 
 | ID | Feature | React Native | Done when | Release | State | Issue |
 |---|---|---|---|---|---|---|
-| N-01 | Stack navigation | React Navigation stack | Push and pop with native transitions, system back and swipe back, titles and bar buttons. | 0.2 P0 | Android | [#37](https://github.com/wbaxterh/tide/issues/37) |
+| N-01 | Stack navigation | React Navigation stack | Push and pop with native transitions, system back and swipe back, titles and bar buttons. | 0.2 P0 | done | [#37](https://github.com/wbaxterh/tide/issues/37) |
 | N-02 | Tabs and drawers | React Navigation tabs | Bottom tabs with badges; a side drawer. | 0.2 P1 | open | [#38](https://github.com/wbaxterh/tide/issues/38) |
 | N-03 | Deep links | Linking | URLs and universal links open the right screen, cold or warm. | 0.2 P1 | open | [#39](https://github.com/wbaxterh/tide/issues/39) |
 | N-04 | State restoration | none built in | After the system kills the app, it reopens on the same screen with the same state. | 0.3 P2 | open | [#40](https://github.com/wbaxterh/tide/issues/40) |
@@ -166,7 +166,7 @@ Hardware and system features. One native module per platform each.
 | D-20 | NFC | react-native-nfc-manager | Read and write NDEF tags. | 0.3 P2 | open | [#76](https://github.com/wbaxterh/tide/issues/76) |
 | D-21 | Store review and updates | expo-store-review | Ask for a rating; detect that a newer store version exists. | 0.3 P2 | open | [#77](https://github.com/wbaxterh/tide/issues/77) |
 | D-22 | Speech | expo-speech | Text to speech and speech recognition. | 0.3 P2 | open | [#78](https://github.com/wbaxterh/tide/issues/78) |
-| D-23 | Model persistence helpers | AsyncStorage with JSON serialization | Restore a typed value at startup, save only on chosen updates, handle missing and malformed data and verify a restart on each platform. | 0.2 P1 | Android | [#129](https://github.com/wbaxterh/tide/issues/129) |
+| D-23 | Model persistence helpers | AsyncStorage with JSON serialization | Restore a typed value at startup, save only on chosen updates, handle missing and malformed data and verify a restart on each platform. | 0.2 P1 | done | [#129](https://github.com/wbaxterh/tide/issues/129) |
 | D-24 | Typed keyed collections | Immutable array updates and AsyncStorage | Insert, look up, rename, remove and filter typed records without mutating prior models. Reject conflicting keys and stale edits. Restore ordered JSON arrays without overwriting invalid data and check restart on both platforms. | 0.2 P1 | Android | [#130](https://github.com/wbaxterh/tide/issues/130) |
 
 ## Tooling
@@ -224,7 +224,7 @@ What makes this a project others can depend on.
 | G-01 | Getting started in ten minutes | Expo docs | A new user goes from nothing to an app on an emulator by following one page. | 0.2 P0 | open | [#99](https://github.com/wbaxterh/tide/issues/99) |
 | G-02 | API reference | reactnative.dev | Every public function is documented with a tested example, generated from the code. | 0.2 P0 | done | [#100](https://github.com/wbaxterh/tide/issues/100) |
 | G-03 | Agent kit |  | A project template with AGENTS.md, an llms.txt, and a skill that teaches an agent the whole API in one read. | 0.2 P0 | done | [#101](https://github.com/wbaxterh/tide/issues/101) |
-| G-04 | Published package and versioning | npm, semver | Tide is on the MoonBit registry with semantic versions and a changelog. | 0.2 P0 | open | [#102](https://github.com/wbaxterh/tide/issues/102) |
+| G-04 | Published package and versioning | npm, semver | Tide is on the MoonBit registry with semantic versions and a changelog. | 0.2 P0 | core only | [#102](https://github.com/wbaxterh/tide/issues/102) |
 | G-05 | Contribution and governance |  | CONTRIBUTING, code of conduct, security policy, issue and PR templates, and a written decision process. | 0.2 P0 | open | [#103](https://github.com/wbaxterh/tide/issues/103) |
 | G-06 | Stability promise |  | 1.0 freezes the app API and the bridge protocol; changes after that follow a deprecation policy. | 1.0 P0 | open | [#104](https://github.com/wbaxterh/tide/issues/104) |
 | G-07 | Example apps |  | Three apps beyond Sudoku: a list with network data, a form-heavy app, and one that uses the camera. | 0.3 P1 | Android | [#105](https://github.com/wbaxterh/tide/issues/105) |

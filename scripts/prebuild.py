@@ -10,8 +10,9 @@ import sys
 from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 
-ROOT = Path(__file__).resolve().parents[1]
-STARTER = ROOT / "scripts/starter"
+SDK = Path(__file__).resolve().parents[1]
+ROOT = SDK.parents[2] if SDK.parts[-3:] == (".mooncakes", "wbaxterh", "tide") else SDK
+STARTER = SDK / "scripts/starter"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 PERMISSIONS = {
     "internet": (["INTERNET"], None),
@@ -81,7 +82,7 @@ def write_json(path, value):
 
 
 def android(dest, config, icon):
-    host = ROOT / "android"
+    host = SDK / "android"
     for file in ("build.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat"):
         shutil.copy2(host / file, dest / file)
     shutil.copytree(host / "gradle", dest / "gradle")
@@ -133,7 +134,7 @@ tasks.named("preBuild").configure { dependsOn(compileTide) }
 
 def ios(dest, config, icon):
     for folder in ("Sources", "Core"):
-        shutil.copytree(ROOT / "ios" / folder, dest / folder)
+        shutil.copytree(SDK / "ios" / folder, dest / folder)
     shutil.copytree(ROOT / "assets/images", dest / "images")
     catalog = dest / "Assets.xcassets"
     icons = catalog / "AppIcon.appiconset"

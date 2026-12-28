@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create, build and run MoonBit apps from a Tide checkout."""
+"""Create, build and run apps from Mooncakes or a Tide checkout."""
 import argparse
 import json
 import os
@@ -10,10 +10,11 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-ROOT = Path(__file__).resolve().parent
-APPS = ROOT / "examples"
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 import prebuild
+from prebuild import ROOT, SDK
+
+APPS = ROOT / "examples"
 
 
 def run(*args, **kwargs):
@@ -27,6 +28,17 @@ def require(*tools):
 
 
 def create(name):
+    module = "wbaxterh/tide"
+    if SDK != ROOT:
+        match = re.search(r'^name\s*=\s*"([\w.-]+/[\w.-]+)"', (ROOT / "moon.mod").read_text(), re.M)
+        if not match:
+            sys.exit('tide: expected name = "owner/app" in moon.mod')
+        module = match[1]
+        APPS.mkdir(exist_ok=True)
+        (ROOT / "assets/images").mkdir(parents=True, exist_ok=True)
+        (ROOT / "assets/images/.gitkeep").touch()
+        if not (ROOT / ".gitignore").exists():
+            (ROOT / ".gitignore").write_text("_build/\n.mooncakes/\n")
     dest = APPS / name
     if dest.exists() or dest.is_symlink():
         raise SystemExit(f"tide: examples/{name} already exists")
@@ -36,7 +48,7 @@ def create(name):
     with TemporaryDirectory(dir=build) as tmp:
         app = Path(tmp) / name
         app.mkdir()
-        starter = ROOT / "scripts/starter"
+        starter = SDK / "scripts/starter"
         from agent_kit import install
         install(app)
         prebuild.write_json(app / "tide.json", prebuild.defaults(name))
@@ -45,16 +57,20 @@ def create(name):
             code = source.read_text(encoding="utf-8").replace("{{title}}", name.capitalize())
             (app / source.stem).write_text(code, encoding="utf-8")
         # Share the gallery's tested foreign-library adapters, including export names.
-        gallery = APPS / "gallery"
+        gallery = SDK / "examples/gallery"
         (app / "moon.pkg").write_text('import {\n  "wbaxterh/tide",\n}\n', encoding="utf-8")
         for host in ("native", "web"):
             (app / host).mkdir()
             for file in ("moon.pkg", f"{host}.mbt"):
                 code = (gallery / host / file).read_text(encoding="utf-8")
-                code = code.replace('examples/gallery"', f'examples/{name}" @starter')
+                code = code.replace('wbaxterh/tide/examples/gallery"', f'{module}/examples/{name}" @starter')
                 code = code.replace("@gallery.", "@starter.").replace("running gallery", "running app")
                 (app / host / file).write_text(code, encoding="utf-8")
         app.rename(dest)
+    if SDK != ROOT and not (ROOT / "tide").exists():
+        with (ROOT / "tide").open("x") as launcher:
+            launcher.write('#!/bin/sh\nexec python3 "$(dirname "$0")/.mooncakes/wbaxterh/tide/tide" "$@"\n')
+        (ROOT / "tide").chmod(0o755)
     print(f"Created examples/{name}/app.mbt\n  moon test examples/{name}\n  ./tide run web {name}")
 
 
@@ -98,7 +114,7 @@ def build_or_run(args, name):
             from preview_watch import serve
             return serve(name, bundle, args.port, watch=args.watch, inspect=args.inspect)
         site = out / "web"
-        run("bash", "scripts/preview-build.sh", site, name)
+        run("bash", SDK / "scripts/preview-build.sh", site, name, ROOT)
         index = site / "index.html"
         html = index.read_text(encoding="utf-8")
         index.write_text(html.replace('"tide-preview"', json.dumps(bundle)), encoding="utf-8")
