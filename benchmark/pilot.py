@@ -180,7 +180,7 @@ def build_expo(folder, finance=False):
     source = folder / FILES["expo"]
     if finance:
         shutil.copy(HERE / "finance/storage.d.ts", folder)
-    run("node", HERE / "node_modules/typescript/bin/tsc", "--noEmit", "--strict",
+    run("node", HERE / "node_modules/typescript/bin/tsc", "--ignoreConfig", "--noEmit", "--strict",
         "--skipLibCheck", "--module", "esnext", "--moduleResolution", "bundler",
         "--target", "es2022", "--jsx", "react-jsx", source)
     return source
