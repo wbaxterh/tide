@@ -1,0 +1,8 @@
+import {
+  "wbaxterh/tide",
+  "moonbitlang/core/encoding/utf8",
+}
+
+pkgtype(kind: "foreign_library")
+
+supported_targets = "native"

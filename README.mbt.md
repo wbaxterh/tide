@@ -63,8 +63,8 @@ The preview URL keeps your settings.
 ![Budget form, transaction ledger and dark summary on Android](website/static/img/tide-apps.png)
 
 **Early development.** Sudoku and Budget run on the Android emulator and
-iOS Simulator. Physical phones, signed store releases and iOS verification
-of the collection editor are still ahead.
+iOS Simulator. The collection editor has been tested on both platforms.
+Physical phones and signed store releases are still ahead.
 
 On a Mac, follow [From a Mac to TestFlight](website/docs/ios.md) to run
 Sudoku on an iPhone and prepare a signed archive from this checkout.

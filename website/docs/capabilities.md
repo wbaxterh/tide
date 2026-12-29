@@ -123,8 +123,9 @@ nesting, and Tide cannot express it.
 ### Cards and forms
 
 For a list with add, edit and delete actions, start with the
-[collection editor](./editor). For a standalone form, compose the
-controls below.
+[collection editor](./editor). The Android finance app and iOS Notes example
+[test filtered edits across restarts](./verification#declarative-editor).
+For a standalone form, compose the controls below.
 
 Use `page("Monthly budget", content)` for a screen with a heading.
 It defaults to `ocean()`. Override `PageStyle` to change the canvas,

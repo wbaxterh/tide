@@ -84,6 +84,7 @@ flowchart LR
 - `Stack` holds typed routes in the model. Budget uses it to move from
   the editor to recent saves and into one saved entry.
 - [Editor](./editor) shares a typed draft between a list and its form.
+  Notes on iOS and the Android finance app test edits to filtered lists across restarts.
   The [finance pilot](./benchmark) tracks generation cost and correctness.
 - `Collection` keeps ordered records in the model and supports lookup,
   filtering, inserts, renames and deletes with JSON array snapshots.

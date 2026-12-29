@@ -289,7 +289,7 @@
       "done_when": "Declare labeled text and choice fields over a typed draft. Open, validate, correct, cancel, save and delete through model updates. Preserve hidden rows and write only accepted changes. Exercise the screens on both platforms.",
       "release": "0.2",
       "priority": "P1",
-      "state": "android",
+      "state": "done",
       "issue": 131
     },
     {
@@ -889,7 +889,7 @@
       "done_when": "Insert, look up, rename, remove and filter typed records without mutating prior models. Reject conflicting keys and stale edits. Restore ordered JSON arrays without overwriting invalid data and check restart on both platforms.",
       "release": "0.2",
       "priority": "P1",
-      "state": "android",
+      "state": "done",
       "issue": 130
     },
     {
