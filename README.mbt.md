@@ -7,6 +7,21 @@ model. Tide turns a pure `view` into Jetpack Compose and SwiftUI controls.
 You can run the same app logic in a test, tap a button by key and read the
 result without launching a simulator.
 
+**Goal: build the same working app with half the total tokens of Expo, at
+comparable visual quality.** In one matched finance editor trial, Tide used
+**24.8% fewer total tokens** and **66.9% fewer output tokens**. Both apps
+passed all 14 scenarios on the first attempt.
+
+| Agent task | Tide tokens | Expo tokens | Total saved |
+|---|---:|---:|---:|
+| Build a ledger and add a category breakdown | 9,257 | 12,309 | **24.8%** |
+| Evolve a finance app through ten changes | 129,656 | 147,435 | **12.1%** |
+
+These are separate single-model pilots. Totals include input, cache,
+output and reasoning. The 50% target and visual parity across store builds
+remain unverified. [See the screenshots and results](https://wbaxterh.github.io/tide/benchmark)
+or [run the benchmark](benchmark/README.md).
+
 [Try Sudoku](https://wbaxterh.github.io/tide/preview/) ·
 [Read the docs](https://wbaxterh.github.io/tide/) ·
 [Browse the API](website/docs/api.md) ·
@@ -82,21 +97,12 @@ Sudoku on an iPhone and prepare a signed archive from this checkout.
 | Native controls, loading spinners and progress bars | [Gallery](examples/gallery) and [progress guide](website/docs/network.md#show-progress) |
 | A field that keeps its identity while rows move | [Gallery](examples/gallery/gallery.mbt) and [stable keys](website/docs/architecture.md#stable-keys) |
 
-## Why
-
-Can a coding agent build the same app with half the tokens it uses for
-Expo? Tide makes four choices to test that idea:
+## How Tide keeps prompts small
 
 - a whole app is three pure pieces, so there is one way to write it
 - a screen can be tested as a few lines of text, with no simulator
 - typed messages catch mismatches at compile time
 - the component set is small and closed, so the manual fits in a short prompt
-
-The [benchmark](benchmark/README.md) counts input, cache, output and reasoning.
-In one matched finance trial using the declarative editor, both apps passed
-14/14 scenarios. Tide used 9,257 tokens versus Expo's 12,309, a 24.8%
-reduction. That falls short of the 50% target. The full multi-model
-benchmark is pending.
 
 ## How it works
 
@@ -162,6 +168,9 @@ The full list, and what is not verified, is on the
 [verification page](https://wbaxterh.github.io/tide/verification).
 
 ## Working on it
+
+Read the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md).
+[Report security issues privately](SECURITY.md).
 
 Tool versions are pinned in `toolchain.lock`. The gate needs MoonBit, Z3 on
 `PATH`, and Node for Quint.
