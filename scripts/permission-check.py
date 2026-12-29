@@ -29,8 +29,10 @@ def android():
 
 
 def ios():
+    device = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tide"))["simulator"](None)
+
     def sim(command, *args):
-        return subprocess.check_output(["xcrun", "simctl", command, "booted", *args], text=True).strip()
+        return subprocess.check_output(["xcrun", "simctl", command, device, *args], text=True).strip()
 
     outline = Path(sim("get_app_container", BUNDLE, "data")) / "Documents/tide-outline.txt"
     for decision, expected in [("revoke", "Not allowed"), ("grant", "Allowed")]:
