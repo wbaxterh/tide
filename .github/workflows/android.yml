@@ -73,6 +73,9 @@ jobs:
             adb shell wm size 880x2160
             python3 scripts/android-check.py
             scripts/fidelity-check.sh
+            # Start instrumentation with a clean install on this disposable emulator.
+            # The Gradle test runner can use a different debug signer.
+            adb uninstall com.hubersoftware.sudoku
             scripts/android-audit.sh
             python3 scripts/android-check.py android/app/build/outputs/apk/release/app-release.apk
             # The same shell with the gallery of every component as its core.
