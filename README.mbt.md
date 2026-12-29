@@ -187,6 +187,10 @@ For docs and benchmark tooling, use Node 22.14 or newer. Run `npm ci` and
 `npm audit` in `website/` and `benchmark/` separately. Each lockfile
 includes security fixes for transitive dependencies.
 
+[CodeQL](.github/workflows/codeql.yml) checks the native hosts, JavaScript,
+Python and GitHub Actions. The Swift scan runs `scripts/ios-build.sh` to
+generate the Xcode project before compilation. CodeQL does not scan MoonBit.
+
 ## Credits
 
 The app shape comes from the Elm architecture. The tree, patch and event

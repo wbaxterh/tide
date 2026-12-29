@@ -38,6 +38,12 @@ explains who decides API changes and what to include in a PR. The gate
 checks that each PR updates the tested README. Report vulnerabilities
 through [GitHub's private form](https://github.com/wbaxterh/tide/security/advisories/new).
 
+The [CodeQL workflow](https://github.com/wbaxterh/tide/actions/workflows/codeql.yml)
+has six jobs. Check each language result: a green setup run can still
+exclude Swift if automatic project discovery fails. The Swift job uses
+the same generated Simulator build as iOS CI. It scans the app target,
+not the UI test bundle or the MoonBit source.
+
 ## Brand artwork (G-10)
 
 The [moon and wave](./brand) was inspected on paper and dark backgrounds
