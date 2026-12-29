@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 cli = runpy.run_path(str(ROOT / "scripts/cli-check.py"))
 output = cli["output"]
 target = sys.argv[1]
+device = cli["ios_device"]() if target == "ios" else None
 name = "refresh" + uuid.uuid4().hex[:8]
 app = ROOT / "examples" / name
 bundle = "dev.tide.app" + name
@@ -33,9 +34,9 @@ def check():
         gallery["tap"]("add")
         assert gallery["Seen"]("total").text == "1 of 8 glasses"
     else:
-        container = output("xcrun", "simctl", "get_app_container", "booted", bundle, "data").strip()
+        container = output("xcrun", "simctl", "get_app_container", device, bundle, "data").strip()
         outline = Path(container) / "Documents/tide-outline.txt"
-        output("xcrun", "simctl", "launch", "--terminate-running-process", "booted", bundle,
+        output("xcrun", "simctl", "launch", "--terminate-running-process", device, bundle,
                "-tide.layout", "YES", "-tide.tap", "add")
         wait_for("Native frame 0")
         expect(outline, "1 of 8 glasses")
@@ -77,7 +78,10 @@ signal.signal(signal.SIGALRM, expired)
 signal.alarm(600)
 output(ROOT / "tide", "new", name)
 try:
-    with subprocess.Popen([ROOT / "tide", "run", target, name, "--watch"], cwd=ROOT,
+    command = [ROOT / "tide", "run", target, name, "--watch"]
+    if device:
+        command.extend(["--device", device])
+    with subprocess.Popen(command, cwd=ROOT,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as process:
         try:
             check()

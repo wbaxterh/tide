@@ -362,7 +362,15 @@ when the editor signals an accepted mutation. These are tests, not proofs.
 The Android 15 `editor01` app rejected a blank form, accepted a corrected
 entry and showed the expected totals in both themes. The `--crud` check
 renamed a filtered record and verified both the rename and deletion after
-separate restarts. The editor has not run in the iOS Simulator.
+separate restarts.
+
+On an iPhone 16 Simulator running iOS 18.5, `NotesUITests` rejected a blank
+name and a duplicate hidden by the Work filter. It corrected the draft,
+canceled a change of name and folder, then renamed the visible note.
+The test uses the field and record-specific button labels in the accessibility
+tree. Apple's accessibility audit passed on the two-note list. This was not
+a live VoiceOver session. Run `scripts/ios-build.sh notes` followed by
+`scripts/ios-touch.sh notes` to repeat it.
 
 ### Keyed collections
 
@@ -375,7 +383,12 @@ write. These are executable examples and runtime tests, not proofs.
 On the Android 15 emulator, `benchmark/finance/device.py tide collections`
 with `--crud` renamed Bus to BusPass while Lunch was filtered out. After
 a force stop both rows returned. After deleting BusPass and restarting,
-only Lunch remained and the balance was -725. iOS has not run this check.
+only Lunch remained and the balance was -725.
+
+After a relaunch, the iOS Notes test switched from Work only to All notes
+and read both names in their original order, including the renamed note.
+It deleted the renamed note and relaunched again. The deleted note stayed
+gone and the hidden note retained its Home folder.
 
 ### Budget form
 

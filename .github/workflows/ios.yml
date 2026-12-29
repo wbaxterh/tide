@@ -54,6 +54,11 @@ jobs:
           scripts/ios-build.sh budget
           scripts/ios-touch.sh budget
 
+      - name: Edit filtered notes and restore after rename and deletion
+        run: |
+          scripts/ios-build.sh notes
+          scripts/ios-touch.sh notes
+
       - name: Check network loading, retry and cancellation
         run: |
           scripts/ios-build.sh reports

@@ -133,15 +133,20 @@ def android(name):
     assert seen("total").text == "0 of 8 glasses"
 
 
-def ios(name):
+def ios_device():
+    # simctl's 'booted' can select a different phone from the Tide CLI.
+    return runpy.run_path(str(CLI))["simulator"](None)
+
+
+def ios(name, device):
     bundle = f"org.example.{name}"
-    installed = Path(output("xcrun", "simctl", "get_app_container", "booted", bundle, "app").strip())
+    installed = Path(output("xcrun", "simctl", "get_app_container", device, bundle, "app").strip())
     info = plistlib.loads((installed / "Info.plist").read_bytes())
     assert info["CFBundleDisplayName"] == DISPLAY and info["CFBundleIdentifier"] == bundle
     assert info["NSCameraUsageDescription"] == PURPOSE and (installed / "Assets.car").exists()
-    container = output("xcrun", "simctl", "get_app_container", "booted", bundle, "data").strip()
+    container = output("xcrun", "simctl", "get_app_container", device, bundle, "data").strip()
     outline = Path(container) / "Documents/tide-outline.txt"
-    output("xcrun", "simctl", "launch", "--terminate-running-process", "booted", bundle,
+    output("xcrun", "simctl", "launch", "--terminate-running-process", device, bundle,
            "-tide.layout", "YES", "-tide.tap", "add")
     for _ in range(40):
         if outline.exists():
@@ -162,8 +167,13 @@ def main(target):
             prebuild(name, folder, customize(name, folder))
         else:
             customize(name, folder)
-            subprocess.run([CLI, "run", target, name], cwd=ROOT, check=True)
-            {"ios": ios, "android": android}[target](name)
+            if target == "ios":
+                device = ios_device()
+                subprocess.run([CLI, "run", target, name, "--device", device], cwd=ROOT, check=True)
+                ios(name, device)
+            else:
+                subprocess.run([CLI, "run", target, name], cwd=ROOT, check=True)
+                android(name)
         print(f"ok   T-02 generated, built and drove {name} on {target}")
     finally:
         shutil.rmtree(folder)
