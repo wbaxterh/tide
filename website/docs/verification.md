@@ -36,6 +36,14 @@ their platform SDKs. The isolated index tests packaging, not public
 availability. Verify a release with the [independent project](./start#independent-project)
 commands in a fresh directory.
 
+On December 28, 2026, `moon add wbaxterh/tide@0.1.0` downloaded the
+[published SDK](https://mooncakes.io/docs/wbaxterh/tide). Its SHA-256
+matched the clean release archive. Harbor passed its MoonBit test, showed
+`2 of 8 glasses` after two browser taps and generated both native projects.
+The [Android build](https://github.com/wbaxterh/tide/actions/runs/52388589898)
+and [Simulator build](https://github.com/wbaxterh/tide/actions/runs/52388589931)
+used the isolated archive test above.
+
 ## Agent kit (G-03)
 
 `scripts/agent_kit.py check` compares the published `llms.txt` source with

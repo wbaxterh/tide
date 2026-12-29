@@ -1,4 +1,5 @@
 # Ship the SDK and its tested Gallery adapters.
+*.log
 /AGENTS.md
 /CLAUDE.md
 /README.md

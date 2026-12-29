@@ -1249,7 +1249,7 @@
       "done_when": "Tide is on the MoonBit registry with semantic versions and a changelog.",
       "release": "0.2",
       "priority": "P0",
-      "state": "core",
+      "state": "done",
       "issue": 102
     },
     {
