@@ -9,14 +9,14 @@ from tempfile import TemporaryDirectory
 from threading import Condition, Thread
 from time import monotonic, sleep
 
-ROOT = Path(__file__).resolve().parents[1]
+from prebuild import ROOT, SDK
 
 
 def sources(app):
     # A small module on the local filesystem avoids scanning the entire checkout
     # across the Windows/WSL boundary on every incremental build.
     files = [ROOT / "moon.mod"]
-    for folder in (ROOT, app):
+    for folder in ((ROOT, app) if ROOT == SDK else (app,)):
         files.append(folder / "moon.pkg")
         files.extend(p for p in folder.glob("*.mbt") if not p.name.endswith("_test.mbt")
                      and not p.name.endswith("_wbtest.mbt"))
@@ -25,22 +25,26 @@ def sources(app):
 
 def serve(name, bundle, port, *, watch, inspect, native=None):
     app = ROOT / "examples" / name
-    gallery = ROOT / "examples/gallery/web"
+    gallery = SDK / "examples/gallery/web"
     adapter = app / "web/web.mbt"
     template = (gallery / "web.mbt").read_text()
     starter = template.replace("@gallery.", "@starter.").replace("running gallery", "running app")
-    if watch and (not adapter.is_file() or adapter.read_text() != (template if name == "gallery" else starter)):
+    if watch and (not adapter.is_file() or adapter.read_text() != (template if app == gallery.parent else starter)):
         sys.exit("tide: --watch supports the pure starter and Gallery adapters only")
 
     with TemporaryDirectory(prefix="tide-watch-") as tmp:
         work = Path(tmp)
+        if SDK != ROOT:
+            (work / ".mooncakes").symlink_to(ROOT / ".mooncakes", target_is_directory=True)
         target = app.relative_to(ROOT) / "web"
         web = work / target
         web.mkdir(parents=True)
         if watch:
-            pkg = (gallery / "moon.pkg").read_text().replace(
-                'examples/gallery"', f'examples/{name}" @starter,\n  "moonbitlang/core/json"')
-            code = (ROOT / "scripts/starter/watch.mbt.in").read_text()
+            pkg = (adapter.parent / "moon.pkg").read_text()
+            if app == gallery.parent:
+                pkg = pkg.replace('examples/gallery"', 'examples/gallery" @starter')
+            pkg = pkg.replace("import {", 'import {\n  "moonbitlang/core/json",', 1)
+            code = (SDK / "scripts/starter/watch.mbt.in").read_text()
         else:
             # Preserve effects and nested packages such as Sudoku's rules.
             for child in app.iterdir():
@@ -52,7 +56,7 @@ def serve(name, bundle, port, *, watch, inspect, native=None):
             if "@tide.Runtime::start(" not in code:
                 sys.exit("tide: --inspect needs a standard web adapter")
             pkg = pkg.replace("import {", 'import {\n  "moonbitlang/core/debug",', 1)
-            hooks = (ROOT / "scripts/starter/inspect.mbt.in").read_text()
+            hooks = (SDK / "scripts/starter/inspect.mbt.in").read_text()
             code = hooks.replace("{{runtime}}", "runtime.val" if watch else "runtime") + "\n" + code.replace(
                 "@tide.Runtime::start(", "observed(")
         (web / "moon.pkg").write_text(pkg)
@@ -60,16 +64,16 @@ def serve(name, bundle, port, *, watch, inspect, native=None):
         site = work / "_build/site"
         site.mkdir(parents=True)
         for file in ("tide-preview.js", "tide-preview.css", "devices.js"):
-            shutil.copyfile(ROOT / "preview" / file, site / file)
-        shutil.copytree(ROOT / "preview/fonts", site / "fonts")
+            shutil.copyfile(SDK / "preview" / file, site / file)
+        shutil.copytree(SDK / "preview/fonts", site / "fonts")
         shutil.copytree(ROOT / "assets/images", site / "images")
-        html = (ROOT / "preview/index.html").read_text().replace('"tide-preview"', f'"{bundle}"')
+        html = (SDK / "preview/index.html").read_text().replace('"tide-preview"', f'"{bundle}"')
         if watch:
-            shutil.copyfile(ROOT / "preview/watch.js", site / "watch.js")
+            shutil.copyfile(SDK / "preview/watch.js", site / "watch.js")
             html = html.replace("</body>", '<script type="module" src="watch.js"></script></body>')
         if inspect:
             for file in ("inspector.js", "inspector.css"):
-                shutil.copyfile(ROOT / "preview" / file, site / file)
+                shutil.copyfile(SDK / "preview" / file, site / file)
             html = html.replace("</head>", '<link rel="stylesheet" href="inspector.css"></head>')
             html = html.replace("window.tide = screen;", 'window.tide = screen; (await import("./inspector.js")).attach(screen);')
         (site / "index.html").write_text(html)

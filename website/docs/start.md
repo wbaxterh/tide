@@ -11,8 +11,37 @@ At eight glasses the button switches off. Reset starts a new day.
 ## Install the tools
 
 Use Bash with Git, Python 3.9 or newer and `curl`. On Windows use Ubuntu
-under WSL2. The CLI runs from a Tide checkout. It uses the project's
-MoonBit version and native hosts.
+under WSL2. Install the MoonBit toolchain used by Tide 0.1.0:
+
+```sh
+curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "1.0.0-rc1+3c0520448"
+export PATH="$HOME/.moon/bin:$PATH"
+```
+
+## Independent project
+
+Start in an empty parent directory. The [Mooncakes package](https://mooncakes.io/docs/wbaxterh/tide)
+includes the CLI and both native renderers.
+
+```sh
+mkdir harbor && cd harbor
+echo 'name = "local/harbor"' > moon.mod
+moon add wbaxterh/tide@0.1.0
+python3 .mooncakes/wbaxterh/tide/tide new harbor
+moon test examples/harbor
+./tide run web harbor --watch
+```
+
+Commit `moon.mod`, `tide`, `.gitignore`, `assets/` and `examples/`.
+After cloning your app run `moon check` to restore `.mooncakes/`.
+Keep images in `assets/images/`. Use `./tide new second` to add another
+app. The launcher uses the installed dependency, so the CLI, core and
+renderers upgrade together. Review the [changelog](https://github.com/wbaxterh/tide/blob/main/CHANGELOG.md)
+before changing versions. During 0.x a minor version can break compatibility.
+
+## Framework checkout
+
+Use this path instead if you want the example apps or framework tests.
 
 ```sh
 git clone https://github.com/wbaxterh/tide.git
@@ -22,7 +51,7 @@ curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$version"
 export PATH="$HOME/.moon/bin:$PATH"
 ```
 
-## Create, test and preview
+Create the same starter in the checkout:
 
 ```sh
 ./tide new harbor

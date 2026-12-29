@@ -14,7 +14,21 @@ result without launching a simulator.
 
 ## Create an app
 
-From a clone with Python 3, Bash and the pinned MoonBit toolchain:
+With Python 3, Bash and MoonBit `1.0.0-rc1+3c0520448`, start a separate
+project using the [Mooncakes SDK](https://mooncakes.io/docs/wbaxterh/tide):
+
+```sh
+mkdir harbor && cd harbor
+echo 'name = "local/harbor"' > moon.mod
+moon add wbaxterh/tide@0.1.0
+python3 .mooncakes/wbaxterh/tide/tide new harbor
+moon test examples/harbor
+./tide run web harbor --watch
+```
+
+The dependency includes the CLI, core and native renderers. See the
+[changelog](https://github.com/wbaxterh/tide/blob/main/CHANGELOG.md).
+From a framework checkout instead:
 
 ```sh
 ./tide new harbor

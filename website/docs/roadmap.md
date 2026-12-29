@@ -4,7 +4,7 @@ title: Roadmap
 description: Milestones and what is true today.
 ---
 
-Last updated 2026-12-22.
+Last updated 2026-12-28.
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,8 @@ flowchart LR
 
 - New apps include an [agent kit](./start#agent-kit) with a short starter
   guide and a one-file reference generated from the public interface.
-- The [Tide CLI](./start) creates a working app inside a checkout and
+- The [Tide CLI](./start#independent-project) creates a working app from
+  the Mooncakes SDK or a checkout and
   [generates native projects](./start#native-projects) from `tide.json`.
   [Preview live reload](./preview#live-reload)
   keeps the starter and Gallery models on save. [Native hot reload](./start#native-hot-reload)

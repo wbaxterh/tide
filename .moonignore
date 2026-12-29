@@ -1,0 +1,22 @@
+# Ship the SDK and its tested Gallery adapters.
+/AGENTS.md
+/CLAUDE.md
+/README.md
+/benchmark/
+/cmd/
+/spec/
+/website/
+/examples/*
+!/examples/gallery/
+/android/app/src/androidTest/
+/ios/UITests/
+/ios/project.yml
+/scripts/*
+!/scripts/starter/
+!/scripts/api.py
+!/scripts/agent_kit.py
+!/scripts/prebuild.py
+!/scripts/preview-build.sh
+!/scripts/preview_watch.py
+!/scripts/native_watch.py
+!/scripts/native-watch.mjs
