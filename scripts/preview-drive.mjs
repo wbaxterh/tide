@@ -18,7 +18,7 @@ const options = { tap: "", shots: "", theme: "light", site: "", app: "sudoku", c
   ios: "", android: "", orientation: "", text: "", locale: "", dir: "" };
 for (let i = 2; i < process.argv.length; i += 2) {
   const name = process.argv[i].replace(/^--/, "");
-  if (!(name in options) || process.argv[i + 1] === undefined) {
+  if (!Object.hasOwn(options, name) || process.argv[i + 1] === undefined) {
     console.error(`usage: node scripts/preview-drive.mjs [--tap key,key] [--shots directory] [--theme dark] [--app gallery] [--site directory] [--ios se] [--android compact] [--orientation landscape] [--text 150] [--locale ar-EG] [--dir rtl]`);
     process.exit(2);
   }
@@ -100,11 +100,13 @@ const waiting = new Map();
 let sent = 0;
 socket.addEventListener("message", (event) => {
   const message = JSON.parse(event.data);
-  waiting.get(message.id)?.(message);
+  if (!Number.isSafeInteger(message.id) || !waiting.has(message.id)) return;
+  const pending = waiting.get(message.id);
   waiting.delete(message.id);
+  pending.resolve(message);
 });
 const ask = (method, params = {}) => new Promise((done) => {
-  waiting.set(++sent, done);
+  waiting.set(++sent, { resolve: done });
   socket.send(JSON.stringify({ id: sent, method, params }));
 });
 const command = async (method, params) => {
@@ -206,11 +208,23 @@ if (options.checkProgress) {
   }
   await command("Emulation.setEmulatedMedia", { features: [] });
 }
+// Send CLI text as DevTools argument values, separate from the function source.
 for (const step of options.tap.split(",").filter(Boolean)) {
   const typed = step.indexOf("=");
-  const act = typed < 0 ? `tide.tap(${JSON.stringify(step)})` : `tide.type(${JSON.stringify(step.slice(0, typed))}, ${JSON.stringify(step.slice(typed + 1))})`;
-  // A tap is answered at once. Calls it sets off are answered a moment later.
-  await page(`(async () => { ${act}; await new Promise((settled) => setTimeout(settled)); })()`);
+  const values = typed < 0 ? [step] : [step.slice(0, typed), step.slice(typed + 1)];
+  const { result } = await command("Runtime.evaluate", { expression: "tide" });
+  const { exceptionDetails } = await command("Runtime.callFunctionOn", {
+    objectId: result.objectId,
+    functionDeclaration: `async function(key, text) {
+      if (text === undefined) this.tap(key);
+      else this.type(key, text);
+      await new Promise((settled) => setTimeout(settled));
+    }`,
+    arguments: values.map(value => ({ value })),
+    awaitPromise: true,
+  });
+  await command("Runtime.releaseObject", { objectId: result.objectId });
+  if (exceptionDetails) await fail(exceptionDetails.exception?.description ?? exceptionDetails.text);
 }
 const refused = await page(`tide.log.filter((entry) => entry.reply.error).map((entry) => JSON.stringify(entry))`);
 console.log(await page(`tide.outline()`));
