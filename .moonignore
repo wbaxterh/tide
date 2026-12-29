@@ -11,6 +11,9 @@
 !/examples/gallery/
 /android/app/src/androidTest/
 /ios/UITests/
+/ios/Generated/
+/ios/build/
+/ios/Sudoku.xcodeproj/
 /ios/project.yml
 /scripts/*
 !/scripts/starter/
