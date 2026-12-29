@@ -84,6 +84,7 @@ def prebuild(name, folder, config):
     settings = json.loads(spec.read_text())["targets"]["TideApp"]["settings"]["base"]
     assert settings["PRODUCT_BUNDLE_IDENTIFIER"] == config["id"]
     assert settings["INFOPLIST_KEY_NSCameraUsageDescription"] == PURPOSE
+    assert "TIDE_NO_PERMISSIONS" not in spec.read_text()
     assert settings["INFOPLIST_KEY_CFBundleDisplayName"] == DISPLAY
     assert config["id"] in (out / "android/app/build.gradle.kts").read_text()
     manifest = ET.parse(main / "AndroidManifest.xml")
@@ -102,6 +103,12 @@ def prebuild(name, folder, config):
     output(CLI, "prebuild", name)
     assert not ET.parse(main / "AndroidManifest.xml").findall("uses-permission")
     assert "NSCameraUsageDescription" not in spec.read_text()
+    assert "TIDE_NO_PERMISSIONS" in spec.read_text()
+    privacy = plistlib.loads((out / "ios/PrivacyInfo.xcprivacy").read_bytes())
+    assert privacy["NSPrivacyAccessedAPITypes"] == [{
+        "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+        "NSPrivacyAccessedAPITypeReasons": ["CA92.1"],
+    }]
     print("ok   T-03 generated both projects, rejected invalid manifests and removed stale permissions")
 
 

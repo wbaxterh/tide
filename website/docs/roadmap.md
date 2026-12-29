@@ -93,8 +93,9 @@ flowchart LR
 - One command drives the preview with no window: it taps by key, prints the
   screen as text and saves a picture of each skin, so an agent can check its
   work without an emulator.
-- Not yet: a physical device on either platform, the store signing keys, a
-  signed iOS archive.
+- The [iPhone and TestFlight guide](./ios) covers running Sudoku and making
+  an archive. Physical devices, team signing and store uploads still need
+  verification.
 
 | Android emulator | iOS Simulator |
 |---|---|

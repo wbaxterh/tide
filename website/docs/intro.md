@@ -21,6 +21,8 @@ The Budget example and a generated finance tracker running on Android.
 Sudoku and Budget also run in the iOS Simulator. The collection editor still needs iOS
 verification. See [what works on each platform](./capabilities).
 
+**On a Mac?** [Run Sudoku on an iPhone and prepare a TestFlight archive](./ios).
+
 ## The bet
 
 Tide aims to cut the tokens a coding agent needs to build an app in half

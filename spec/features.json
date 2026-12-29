@@ -949,7 +949,7 @@
       "done_when": "One command produces a signed Android bundle and a signed iOS archive.",
       "release": "0.1",
       "priority": "P0",
-      "state": "open",
+      "state": "core",
       "issue": 84
     },
     {
@@ -1349,7 +1349,7 @@
       "done_when": "Icon, screenshots, description, privacy answers and age rating for both stores.",
       "release": "0.1",
       "priority": "P0",
-      "state": "open",
+      "state": "core",
       "issue": 112
     },
     {

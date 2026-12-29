@@ -1,3 +1,11 @@
+#if TIDE_NO_PERMISSIONS
+// Apps without purpose strings must not link any protected API through this module.
+struct PermissionModule: TideModule {
+    func call(_ method: String, _ args: [String: Any], _ reply: @escaping (Any) -> Void) throws {
+        reply("unavailable")
+    }
+}
+#else
 import AVFoundation
 import Contacts
 import CoreLocation
@@ -84,3 +92,4 @@ final class PermissionModule: NSObject, TideModule, CLLocationManagerDelegate {
         reply?(result)
     }
 }
+#endif

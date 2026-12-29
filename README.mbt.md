@@ -66,6 +66,9 @@ The preview URL keeps your settings.
 iOS Simulator. Physical phones, signed store releases and iOS verification
 of the collection editor are still ahead.
 
+On a Mac, follow [From a Mac to TestFlight](website/docs/ios.md) to run
+Sudoku on an iPhone and prepare a signed archive from this checkout.
+
 ## Start with an example
 
 | To build | Start here |

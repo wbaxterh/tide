@@ -7,18 +7,23 @@ final class TideHost: ObservableObject {
     private var reporter: Timer?
 
     init() {
+        #if targetEnvironment(simulator)
         // `-tide.reset YES` starts from nothing, so a test always meets the same first screen.
         if UserDefaults.standard.bool(forKey: "tide.reset"), let bundle = Bundle.main.bundleIdentifier {
             let saved = UserDefaults.standard.persistentDomain(forName: bundle) ?? [:]
             for key in saved.keys where key.hasPrefix("tide.") { UserDefaults.standard.removeObject(forKey: key) }
         }
+        #endif
         screen = TideScreen(modules: ["storage": StorageModule(), "clock": ClockModule(),
                                       "http": HttpModule(), "app": app,
                                       "permission": PermissionModule()])
         screen.start()
+        #if targetEnvironment(simulator)
         check()
+        #endif
     }
 
+    #if targetEnvironment(simulator)
     /// For scripts/ios-check.sh. `-tide.layout YES` writes the screen as text and where every
     /// node was laid out to Documents once a second. `-tide.tap a,b` taps those keys after launch.
     private func check() {
@@ -39,6 +44,7 @@ final class TideHost: ObservableObject {
             try? Data(screen.outline().utf8).write(to: folder.appendingPathComponent("tide-outline.txt"), options: .atomic)
         }
     }
+    #endif
 }
 
 @main

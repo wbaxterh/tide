@@ -1,6 +1,7 @@
 """Generate disposable native hosts from an app's tide.json (T-03)."""
 import json
 import os
+import plistlib
 from pathlib import Path
 import re
 import shutil
@@ -133,6 +134,12 @@ tasks.named("preBuild").configure { dependsOn(compileTide) }
 
 
 def ios(dest, config, icon):
+    # Tide's storage module accesses only the app's own UserDefaults domain.
+    with (dest / "PrivacyInfo.xcprivacy").open("wb") as stream:
+        plistlib.dump({"NSPrivacyAccessedAPITypes": [{
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"],
+        }]}, stream)
     for folder in ("Sources", "Core"):
         shutil.copytree(SDK / "ios" / folder, dest / folder)
     shutil.copytree(ROOT / "assets/images", dest / "images")
@@ -155,16 +162,20 @@ def ios(dest, config, icon):
         "INFOPLIST_KEY_UISupportedInterfaceOrientations": "UIInterfaceOrientationPortrait",
         "TARGETED_DEVICE_FAMILY": "1", "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
     }
+    if not any(PERMISSIONS[key][1] for key in config["permissions"]):
+        settings["SWIFT_ACTIVE_COMPILATION_CONDITIONS"] = "$(inherited) TIDE_NO_PERMISSIONS"
     for key, reason in config["permissions"].items():
         usage = PERMISSIONS[key][1]
         if usage:
             settings["INFOPLIST_KEY_" + usage] = reason
     target = {"type": "application", "platform": "iOS", "deploymentTarget": "16.0",
               "sources": ["Sources", "Core", "Generated", "Assets.xcassets",
+                          {"path": "PrivacyInfo.xcprivacy", "buildPhase": "resources"},
                           {"path": "images", "type": "folder", "buildPhase": "resources"}],
               "settings": {"base": settings}}
     write_json(dest / "project.json", {"name": "TideApp", "targets": {"TideApp": target},
-               "schemes": {"TideApp": {"build": {"targets": {"TideApp": "all"}}}}})
+               "schemes": {"TideApp": {"build": {"targets": {"TideApp": "all"}},
+                                       "archive": {"config": "Release"}}}})
 
 
 def generate(app, out, config, icon, platforms):
