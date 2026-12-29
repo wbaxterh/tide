@@ -1,0 +1,62 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '23 9 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ${{ matrix.language == 'swift' && 'macos-15' || 'ubuntu-latest' }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            mode: none
+          - language: javascript-typescript
+            mode: none
+          - language: python
+            mode: none
+          - language: c-cpp
+            mode: none
+          - language: java-kotlin
+            mode: autobuild
+          - language: swift
+            mode: manual
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Install iOS build tools
+        if: matrix.language == 'swift'
+        run: |
+          version="$(sed -n 's/^moonbit=//p' toolchain.lock)"
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$version"
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+          brew install xcodegen
+
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.mode }}
+
+      # The Xcode project and MoonBit C sources exist only after generation.
+      - name: Generate and compile the SwiftUI host under CodeQL
+        if: matrix.language == 'swift'
+        run: scripts/ios-build.sh
+
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          category: /language:${{ matrix.language }}
