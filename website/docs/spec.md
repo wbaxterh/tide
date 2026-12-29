@@ -11,7 +11,7 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**131 features:** 35 done, 16 working on Android only,
+**132 features:** 36 done, 16 working on Android only,
 6 in the core only, 74 open.
 
 ## States
@@ -28,7 +28,7 @@ React Native's side.
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
 | 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 15 |
-| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 48 |
+| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 68 | 48 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
 
@@ -230,6 +230,7 @@ What makes this a project others can depend on.
 | G-07 | Example apps |  | Three apps beyond Sudoku: a list with network data, a form-heavy app, and one that uses the camera. | 0.3 P1 | Android | [#105](https://github.com/wbaxterh/tide/issues/105) |
 | G-08 | Migration guide from React Native |  | A component-by-component and API-by-API map for teams and agents porting an app. | 0.3 P1 | open | [#106](https://github.com/wbaxterh/tide/issues/106) |
 | G-09 | Upstream MoonBit mobile support |  | Android and iOS issues found here are reported upstream; the runtime's needs are tracked per MoonBit release. | 0.2 P1 | open | [#107](https://github.com/wbaxterh/tide/issues/107) |
+| G-10 | Moon and wave identity |  | The README and docs share a moon and breaking wave mark, a matching banner and a simplified favicon. Check them at small sizes on light and dark backgrounds and document the assets. | 0.2 P2 | done | [#153](https://github.com/wbaxterh/tide/issues/153) |
 
 ## Sudoku
 

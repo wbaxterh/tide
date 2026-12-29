@@ -1,39 +1,39 @@
 ---
 id: brand
 title: Brand
-description: The Tide logo and colors.
+description: Download Tide's moon and wave logo, favicon and banner.
 ---
 
-## Logo
+## Moon and wave
 
-A crescent curls into three breaking waves. The moon is a nod to MoonBit
-and Selûne. The four-point star sits inside the open curve. The waves
-follow the moon the way the screen follows a change in state.
+<img src="/tide/img/logo.svg" width="224" height="224" alt="A curling blue wave and gold crescent moon inside an indigo circle" />
 
-| Asset | File | Use |
-|---|---|---|
-| ![Mark](/img/logo.svg) | `website/static/img/logo.svg` | the mark, on light or dark |
-| ![Icon](/img/favicon.svg) | `website/static/img/favicon.svg` | app icon and favicon |
+The crescent nods to MoonBit. The curling foam and bands of blue take
+their shape from Japanese woodblock prints. The overlapping arcs at the
+edges of the banner are a traditional wave pattern called *seigaiha*.
 
-![Banner](/img/banner.svg)
+![Tide banner](/img/banner.svg)
 
-The banner is `website/static/img/banner.svg`. The wordmark is drawn as
-paths, so it looks the same on GitHub and the docs site without a font
-download. The favicon simplifies the waves for small sizes.
+## Artwork
+
+| Download | Use |
+|---|---|
+| [Logo SVG](pathname:///tide/img/logo.svg) | Docs navigation, project avatars and print. Use at 32 px or larger. |
+| [Favicon SVG](pathname:///tide/img/favicon.svg) | Small sizes. The simplified crest and crescent stay distinct at 16 px. |
+| [Banner SVG](pathname:///tide/img/banner.svg) | README and docs header. The letters are paths, so no font download is needed. |
+| [Starter icon PNG](https://github.com/wbaxterh/tide/blob/main/scripts/starter/icon.png) | Opaque 1024 × 1024 RGB artwork for new apps. Replace it with your own [app icon](./start#native-projects) before publishing. |
+
+Keep the circle intact and leave space around it. The indigo background
+is part of the mark, so the same file works on light and dark surfaces.
 
 ## Colors
 
 | Name | Hex | Use |
 |---|---|---|
-| Night | `#0B1026` | backgrounds |
-| Moonlight | `#E6E0FF` | the lit edge of the moon, text on Night |
-| Violet | `#8B6DFF` | the moon, the start of every wave |
-| Tide | `#26E1FC` | the crest of the wave |
-| Starlight | `#77F7FF` | four-point star |
-| Brand, light mode | `#5B4BDB` | links and accents on white |
-| Brand, dark mode | `#A99BFF` | links and accents on dark |
-
-## Rules
-
-- Keep the mark's proportions. Do not recolor the gradient.
-- On photos or busy backgrounds, use the icon with its Night tile.
+| Indigo | `#101E42` | Night sky and shadows |
+| Moon | `#FFDA88` | Crescent and the dot over the i |
+| Rice paper | `#FFF7DE` | Foam and lettering |
+| Offshore | `#174285` | Deep water |
+| Breaker | `#2877B6` | Wave face |
+| Sea glass | `#57C9CC` | Currents |
+| Mist | `#83DDD9` | Rim and highlights |

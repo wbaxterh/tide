@@ -26,6 +26,13 @@ apps on Android with Compose and Expo Go. It saves a transaction, then
 looks for it after the upgrade. This smoke test does not cover every
 feature on a device.
 
+## Brand artwork (G-10)
+
+The [moon and wave](./brand) was inspected on white and dark backgrounds
+at 104 and 32 px, with the favicon at 64, 32 and 16 px. The banner embeds
+the same vector paths so it also renders in the README. The starter check
+compares each generated native icon with the app's source PNG.
+
 ## iPhone archives (T-06)
 
 `scripts/ios-archive-check.py` asks Xcode for an **unsigned** Release
