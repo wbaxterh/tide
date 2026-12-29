@@ -38,6 +38,7 @@ def check(tmp, target):
     sdk = app / ".mooncakes/wbaxterh/tide"
     assert f"## {VERSION}\n" in (sdk / "CHANGELOG.md").read_text()
     assert not any((sdk / folder).exists() for folder in ("website", "benchmark", "spec"))
+    assert not list(sdk.rglob("*.log")), "Local logs do not belong in the SDK"
     run(sys.executable, sdk / "tide", "new", "harbor")
     run("moon", "test", "examples/harbor")
     run("./tide", "build", target, "harbor")

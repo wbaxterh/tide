@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**131 features:** 34 done, 16 working on Android only,
-5 in the core only, 76 open.
+**131 features:** 35 done, 16 working on Android only,
+4 in the core only, 76 open.
 
 ## States
 
@@ -28,7 +28,7 @@ React Native's side.
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
 | 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 15 |
-| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 49 |
+| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 48 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
 
@@ -224,7 +224,7 @@ What makes this a project others can depend on.
 | G-01 | Getting started in ten minutes | Expo docs | A new user goes from nothing to an app on an emulator by following one page. | 0.2 P0 | open | [#99](https://github.com/wbaxterh/tide/issues/99) |
 | G-02 | API reference | reactnative.dev | Every public function is documented with a tested example, generated from the code. | 0.2 P0 | done | [#100](https://github.com/wbaxterh/tide/issues/100) |
 | G-03 | Agent kit |  | A project template with AGENTS.md, an llms.txt, and a skill that teaches an agent the whole API in one read. | 0.2 P0 | done | [#101](https://github.com/wbaxterh/tide/issues/101) |
-| G-04 | Published package and versioning | npm, semver | Tide is on the MoonBit registry with semantic versions and a changelog. | 0.2 P0 | core only | [#102](https://github.com/wbaxterh/tide/issues/102) |
+| G-04 | Published package and versioning | npm, semver | Tide is on the MoonBit registry with semantic versions and a changelog. | 0.2 P0 | done | [#102](https://github.com/wbaxterh/tide/issues/102) |
 | G-05 | Contribution and governance |  | CONTRIBUTING, code of conduct, security policy, issue and PR templates, and a written decision process. | 0.2 P0 | open | [#103](https://github.com/wbaxterh/tide/issues/103) |
 | G-06 | Stability promise |  | 1.0 freezes the app API and the bridge protocol; changes after that follow a deprecation policy. | 1.0 P0 | open | [#104](https://github.com/wbaxterh/tide/issues/104) |
 | G-07 | Example apps |  | Three apps beyond Sudoku: a list with network data, a form-heavy app, and one that uses the camera. | 0.3 P1 | Android | [#105](https://github.com/wbaxterh/tide/issues/105) |
