@@ -8,7 +8,7 @@ sidebar_label: Overview
 description: Agent-first mobile apps in MoonBit.
 ---
 
-<h1 className="tide-masthead"><img src="/tide/img/tide-print.jpg" alt="Tide" width="1800" height="630" /></h1>
+<h1 className="tide-masthead"><span className="sr-only">Tide</span><img src="/tide/img/tide-print.jpg" alt="" width="1800" height="630" /></h1>
 
 <p className="tide-lead">Write the app in <mark>MoonBit</mark>. Render native controls with <mark>Jetpack Compose</mark> and <mark>SwiftUI</mark>. Test the same screen as text.</p>
 
