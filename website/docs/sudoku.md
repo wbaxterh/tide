@@ -107,13 +107,10 @@ Scope follows what a store puzzle app is expected to have on day one.
 
 ### Release builds
 
-```bash
-scripts/android-build.sh release
-```
-
-This makes a minified APK and a store bundle.
-CI runs the same device check on the release APK as on the debug one, so
-shrinking cannot quietly break the native bridge.
+`scripts/android-build.sh release` builds the reference host for CI. CI
+runs the same device check on the minified APK as on the debug one, so
+shrinking cannot quietly break the native bridge. For Play, use the
+generated host below to include Sudoku's icon and offline manifest.
 
 The upload key is never in the repository. Set `TIDE_KEYSTORE`,
 `TIDE_KEYSTORE_PASSWORD` and `TIDE_KEY_ALIAS` to sign for the store. Without
@@ -121,7 +118,7 @@ them the build is signed with the debug key and says so.
 
 | Build | State |
 |---|---|
-| Android release APK and bundle | built and checked in CI; store signing needs the upload key |
+| Android release APK and bundle | [Google Play build](#google-play) requires an upload key |
 | iOS Simulator build | built and checked in CI |
 | iOS signed archive | [Release command](./ios#make-a-signed-archive) available in the checkout; team signing and validation pending |
 
@@ -139,11 +136,57 @@ them the build is signed with the debug key and says so.
 
 | Item | State |
 |---|---|
-| Icon and screenshots for each device size | 1024 px RGB icon in `examples/sudoku/icon.png` for generated projects; store screenshots pending |
+| Icon and screenshots for each device size | Play icon, feature graphic and four Android phone screenshots prepared. Apple screenshots pending. |
 | Listing text, category, age rating | draft below; age questionnaire pending |
-| Privacy policy page and the stores' data forms | not started |
+| Privacy policy page and the stores' data forms | [Privacy policy](https://wbaxterh.github.io/tide/sudoku-privacy.html) and offline notice prepared. Console declarations pending. |
 | TestFlight and Play internal testing before release | not started |
 | Staged rollout on Google Play | not started |
+
+## Google Play
+
+Start from the [Android setup](./start#android) in a framework checkout.
+Install Android SDK platform 36 or the newer platform required by the
+host. Put `apksigner`, `zipalign` and `readelf` on `PATH`. Download
+[Google's bundletool](https://github.com/google/bundletool/releases)
+and verify the JAR against its published SHA-256.
+
+Use the upload key registered for this app. Keep its encrypted backup and
+password outside the repository. For a first release, enroll in Play App
+Signing and let Google generate the app signing key. Your upload key
+authenticates submissions and is distinct from Google's distribution key.
+
+```bash
+export BUNDLETOOL="$HOME/.local/share/tide/bundletool-1.18.3.jar"
+export TIDE_KEYSTORE="$HOME/.local/share/tide/sudoku-play/upload.p12"
+export TIDE_KEY_ALIAS=sudoku-upload
+export TIDE_PLAY_CODE=1
+read -rsp "Upload keystore password: " TIDE_KEYSTORE_PASSWORD
+export TIDE_KEYSTORE_PASSWORD
+python3 scripts/sudoku-play.py
+unset TIDE_KEYSTORE_PASSWORD
+```
+
+The output is `_build/play/sudoku-1.0.0-1/`. Upload only the `.aab` to
+**Testing → Internal testing**. The `.apk` is for local installation.
+Keep `mapping.txt` with the build for crash reports. Increment
+`TIDE_PLAY_CODE` for each subsequent upload. Never upload a debug build.
+
+### Play Console handoff
+
+1. Create **Sudoku by Huber Software**, English (US), Game → Puzzle.
+   Confirm the developer identity, price, countries and public support
+   email. Confirm `com.hubersoftware.sudoku` before the first upload.
+2. Use the [English listing](https://github.com/wbaxterh/tide/tree/main/examples/sudoku/play/en-US),
+   512 px icon, 1024 × 500 feature graphic and phone screenshots.
+   Open the privacy URL in a private window before submitting.
+3. For this offline build, the proposed declarations are no ads, no
+   login requirement, no personal data collected or shared, and no
+   account creation. Review them against the final build. Complete the
+   target audience and IARC questionnaires in the console.
+4. Share the internal test link, install from Play on a physical device,
+   test a full game and restart, and review the pre-launch report.
+   Complete any closed testing required by the account before requesting
+   production access.
 
 ### App Store listing draft
 

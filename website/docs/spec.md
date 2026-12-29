@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**132 features:** 39 done, 14 working on Android only,
-6 in the core only, 73 open.
+**132 features:** 39 done, 15 working on Android only,
+5 in the core only, 73 open.
 
 ## States
 
@@ -180,7 +180,7 @@ What a developer or an agent uses to build, run and ship.
 | T-03 | Native projects are generated | Expo prebuild | The Android and iOS projects are produced from one manifest (name, id, icons, permissions) and are not checked in. | 0.2 P0 | done | [#81](https://github.com/wbaxterh/tide/issues/81) |
 | T-04 | Hot reload | Fast Refresh | A saved change shows on the device in under two seconds with state kept. | 0.2 P0 | done | [#82](https://github.com/wbaxterh/tide/issues/82) |
 | T-05 | Web preview: the real core in Wasm, both platforms side by side | Expo web, Snack | The Wasm core runs in a browser and draws the screen in an iOS skin and an Android skin next to each other. Prior art: [Dactyl's SwiftUI renderer in Wasm](https://x.com/rough__sea/status/2091755677974983025). | 0.2 P0 | done | [#83](https://github.com/wbaxterh/tide/issues/83) |
-| T-06 | Signed release builds | EAS Build | One command produces a signed Android bundle and a signed iOS archive. | 0.1 P0 | core only | [#84](https://github.com/wbaxterh/tide/issues/84) |
+| T-06 | Signed release builds | EAS Build | One command produces a signed Android bundle and a signed iOS archive. | 0.1 P0 | Android | [#84](https://github.com/wbaxterh/tide/issues/84) |
 | T-07 | Android build in CI |  | Every push builds the APK and runs a scripted emulator check. | 0.1 P0 | done | [#85](https://github.com/wbaxterh/tide/issues/85) |
 | T-08 | Device UI tests | Detox, Maestro | The same key-based test script drives the core, the emulator and the simulator. | 0.2 P1 | open | [#86](https://github.com/wbaxterh/tide/issues/86) |
 | T-09 | Inspector | React DevTools | A live log of messages, calls and patches, with the model at each step. | 0.2 P1 | done | [#87](https://github.com/wbaxterh/tide/issues/87) |

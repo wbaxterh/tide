@@ -68,6 +68,7 @@ pub(all) struct Model {
   in_front : Bool
   records : Array[Record]
   counted : Bool
+  showing_privacy : Bool
 }
 
 #derive(@debug.Debug)
@@ -80,6 +81,7 @@ pub(all) enum Msg {
   NotesSwitched(Bool)
   DifficultyTapped(Difficulty)
   NewGameTapped
+  PrivacyChanged(Bool)
   Restored(String)
   RecordsRestored(String)
   Ticked

@@ -51,6 +51,22 @@ at 128 and 40 px, with the favicon at 64, 32 and 16 px. The README and
 docs use the same textured print of the vector artwork. The starter check
 compares each generated native icon with the app's source PNG.
 
+## Android upload builds (T-06)
+
+The [Play build](./sudoku#google-play) produced Sudoku 1.0.0 (1) for
+`com.hubersoftware.sudoku` with target API 36 and minimum API 28.
+`apksigner` and `jarsigner` verified the release APK and AAB. Both used
+the same non-debug upload certificate. Google's bundletool 1.18.3 validated
+the bundle and reported `PAGE_ALIGNMENT_16K`. The native libraries for
+ARM64 and x86-64 passed the ELF alignment check. The merged manifest has
+no internet permission. These are local checks, not Play Console approval.
+
+Bundletool generated locally debug-signed splits from the signed AAB for
+an Android 16 x86-64 emulator. Easy, Medium, Hard, Notes, dark mode and
+returning from Privacy worked at 1080 × 2340. At 1080 × 1920 and 400 dpi
+the keypad required scrolling. Play delivery and physical ARM64 testing
+remain pending.
+
 ## iPhone archives (T-06)
 
 `scripts/ios-archive-check.py` asks Xcode for an **unsigned** Release

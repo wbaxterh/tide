@@ -1,5 +1,11 @@
 .DS_Store
 _build/
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.aab
+*.apks
 target/
 target
 .mooncakes/

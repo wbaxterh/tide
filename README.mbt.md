@@ -83,6 +83,8 @@ Physical phones and signed store releases are still ahead.
 
 On a Mac, follow [From a Mac to TestFlight](website/docs/ios.md) to run
 Sudoku on an iPhone and prepare a signed archive from this checkout.
+For Google Play, use the [Sudoku upload build](website/docs/sudoku.md#google-play).
+It requires a private upload key and checks the final bundle before export.
 
 ## Start with an example
 

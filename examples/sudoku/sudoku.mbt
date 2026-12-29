@@ -77,6 +77,7 @@ pub(all) struct Model {
   records : Array[Record]
   /// True once this game's win is in `records`, so it counts once.
   counted : Bool
+  showing_privacy : Bool
 }
 
 ///|
@@ -91,6 +92,7 @@ pub(all) enum Msg {
   NotesSwitched(Bool)
   DifficultyTapped(Difficulty)
   NewGameTapped
+  PrivacyChanged(Bool)
   /// A saved game came back from the phone's storage.
   Restored(String)
   /// The saved records came back from the phone's storage.
@@ -121,6 +123,7 @@ pub fn new_game(
     in_front: true,
     records,
     counted: false,
+    showing_privacy: false,
   }
 }
 
@@ -149,6 +152,7 @@ fn count_win(model : Model) -> Model {
 ///|
 fn step(model : Model, msg : Msg) -> Model {
   match msg {
+    PrivacyChanged(showing_privacy) => { ..model, showing_privacy, }
     CellTapped(index) => { ..model, selected: Some(index), }
     DigitTapped(digit) => write(model, digit)
     EraseTapped => write(model, 0)
@@ -413,6 +417,29 @@ fn level(model : Model, difficulty : Difficulty) -> @tide.Node[Msg] {
 
 ///|
 pub fn view(model : Model) -> @tide.Node[Msg] {
+  if model.showing_privacy {
+    return @tide.column(spacing=16, [
+      @tide.text(
+        "Privacy policy",
+        tone=Strong,
+        heading=true,
+        key="privacy-title",
+      ),
+      @tide.text("Sudoku by Huber Software"),
+      @tide.text(
+        "Play offline without an account. We do not collect, sell or share personal information. There are no ads, analytics or tracking.",
+      ),
+      @tide.text(
+        "Your device saves the current puzzle, notes, time, wins and best times. A new game replaces the puzzle. Clear app data or delete the app to remove local saves. Device backups may be managed by your operating system.",
+      ),
+      @tide.text("Privacy questions: contact Wes Huber at weshuber.com."),
+      @tide.button(
+        "Back to game",
+        on_tap=PrivacyChanged(false),
+        key="privacy-back",
+      ),
+    ])
+  }
   let boxes = Array::makei(9, fn(b) {
     @tide.grid(
       Array::makei(9, fn(i) {
@@ -448,7 +475,10 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
     )
   })
   @tide.column(spacing=12, [
-    @tide.text("Sudoku", tone=Strong, heading=true),
+    @tide.row([
+      @tide.text("Sudoku", tone=Strong, heading=true),
+      @tide.button("Privacy", on_tap=PrivacyChanged(true), key="privacy"),
+    ]),
     @tide.row(spacing=8, [
       level(model, Easy),
       level(model, Medium),
@@ -610,6 +640,7 @@ pub let effects : @tide.Effects[Model, Msg] = {
     match msg {
       Restored(_)
       | RecordsRestored(_)
+      | PrivacyChanged(_)
       | CellTapped(_)
       | NotesSwitched(_)
       | AppMoved(in_front=true) => []
@@ -639,7 +670,7 @@ pub let effects : @tide.Effects[Model, Msg] = {
         Some(AppMoved(in_front=state is String("active")))
       }),
     ]
-    if model.in_front && !is_solved(model) {
+    if model.in_front && !model.showing_privacy && !is_solved(model) {
       subs.push(
         @tide.listen("clock.every", { "ms": 1000 }, on_event=fn(_) {
           Some(Ticked)
