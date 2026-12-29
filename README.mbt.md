@@ -167,6 +167,9 @@ example in `examples/todo`.
 The full list, and what is not verified, is on the
 [verification page](https://wbaxterh.github.io/tide/verification).
 
+The Android accessibility tests use Guava 33.8.0-android to read the
+audit results. That dependency is scoped to the instrumentation tests.
+
 ## Working on it
 
 Read the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md).
