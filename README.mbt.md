@@ -183,6 +183,10 @@ scripts/gate.sh
 `scripts/gate.sh` is the same check CI runs. Rules for coding agents are in
 `AGENTS.md`.
 
+The [CI workflows](.github/workflows) pin actions to full commit IDs.
+When upgrading an action, update the version comment beside the pin so
+reviewers can match it to the upstream release.
+
 For docs and benchmark tooling, use Node 22.14 or newer. Run `npm ci` and
 `npm audit` in `website/` and `benchmark/` separately. Each lockfile
 includes security fixes for transitive dependencies.
