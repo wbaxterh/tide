@@ -58,6 +58,8 @@ Edit `examples/harbor/app.mbt` and save. Both browser skins update with
 the current count. Run `./tide run android harbor` with an
 emulator connected, or `./tide run ios harbor` on a Mac. See the
 [setup and build guide](website/docs/start.md) for prerequisites and output paths.
+The current Compose libraries require Android SDK 37.1 to compile. The
+emulator checks still run on Android 15 (API 35).
 With Node 22.14 or newer, try `./tide run android harbor --watch` for
 [hot reload in native controls](website/docs/start.md#native-hot-reload).
 
