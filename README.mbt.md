@@ -1,4 +1,4 @@
-![Tide](website/static/img/banner.svg)
+![Tide](website/static/img/tide-print.jpg)
 
 # Tide
 

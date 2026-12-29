@@ -28,9 +28,9 @@ feature on a device.
 
 ## Brand artwork (G-10)
 
-The [moon and wave](./brand) was inspected on white and dark backgrounds
-at 104 and 32 px, with the favicon at 64, 32 and 16 px. The banner embeds
-the same vector paths so it also renders in the README. The starter check
+The [moon and wave](./brand) was inspected on paper and dark backgrounds
+at 128 and 40 px, with the favicon at 64, 32 and 16 px. The README and
+docs use the same textured print of the vector artwork. The starter check
 compares each generated native icon with the app's source PNG.
 
 ## iPhone archives (T-06)

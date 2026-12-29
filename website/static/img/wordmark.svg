@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 220" role="img" aria-label="Tide">
+  <title>Tide</title>
+  <g fill="#102c3b" fill-rule="evenodd">
+    <path d="M0 4H151L144 62H107V216H39L45 174V62H0Z"/>
+    <path d="M165 4H231L225 44V216H159L165 175Z"/>
+    <path d="M247 4H314C371 4 394 27 394 79V142C394 194 369 216 316 216H241L247 175ZM308 51V169H315Q333 169 333 146V74Q333 51 315 51Z"/>
+    <path d="M410 4H540L533 56H471V84H527L520 134H471V164H540L533 216H404L410 175Z"/>
+  </g>
+</svg>
