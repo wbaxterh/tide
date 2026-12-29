@@ -6,7 +6,7 @@
 # For the to-do list: a list that fills, scrolled with the rest of the screen staying put.
 # Run scripts/ios-build.sh with the same name first. A picture of the app's first
 # screen is saved in ios/build/check.
-# Usage: scripts/ios-touch.sh [sudoku|gallery|todo|budget|reports]
+# Usage: scripts/ios-touch.sh [sudoku|gallery|todo|budget|reports|notes]
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -16,7 +16,8 @@ case "${1:-sudoku}" in
   todo) suite=TodoUITests ;;
   budget) suite=BudgetUITests ;;
   reports) suite=ReportsUITests ;;
-  *) echo "usage: scripts/ios-touch.sh [sudoku|gallery|todo|budget|reports]" >&2; exit 2 ;;
+  notes) suite=NotesUITests ;;
+  *) echo "usage: scripts/ios-touch.sh [sudoku|gallery|todo|budget|reports|notes]" >&2; exit 2 ;;
 esac
 
 device="$(xcrun simctl list devices available | grep -E "^ +iPhone [0-9]+ \(" | tail -1 | grep -oE "[0-9A-F-]{36}")"

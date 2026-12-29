@@ -11,7 +11,7 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**131 features:** 35 done, 16 working on Android only,
+**131 features:** 37 done, 14 working on Android only,
 6 in the core only, 74 open.
 
 ## States
@@ -28,7 +28,7 @@ React Native's side.
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
 | 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 15 |
-| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 48 |
+| 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 67 | 46 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
 
@@ -72,7 +72,7 @@ What an app can put on screen. Each is drawn with the platform's own control.
 | C-21 | Reusable form fields and validation | Formik with TextInput | Model-owned fields track edits, validation and reset. A labeled native field shows help or an accessible error. A form demonstrates rejected submission, correction and reset on both platforms. | 0.2 P1 | done | [#126](https://github.com/wbaxterh/tide/issues/126) |
 | C-22 | Reusable actions, status and form layouts | Button variants, badges, inline alerts and form groups | Theme-aware actions, badges, inline notices and form groups reuse existing controls with accessible names and work in light and dark on both platforms. | 0.2 P1 | done | [#127](https://github.com/wbaxterh/tide/issues/127) |
 | C-23 | Page and data display patterns | Screen headers, empty states, summary cards and list rows | A themed page includes a title and optional back action. Summary cards, keyed data rows and empty states share spacing and typography, demonstrated on both platforms. | 0.2 P1 | done | [#128](https://github.com/wbaxterh/tide/issues/128) |
-| C-24 | Declarative collection editor | Formik with a filtered list and create/edit screens | Declare labeled text and choice fields over a typed draft. Open, validate, correct, cancel, save and delete through model updates. Preserve hidden rows and write only accepted changes. Exercise the screens on both platforms. | 0.2 P1 | Android | [#131](https://github.com/wbaxterh/tide/issues/131) |
+| C-24 | Declarative collection editor | Formik with a filtered list and create/edit screens | Declare labeled text and choice fields over a typed draft. Open, validate, correct, cancel, save and delete through model updates. Preserve hidden rows and write only accepted changes. Exercise the screens on both platforms. | 0.2 P1 | done | [#131](https://github.com/wbaxterh/tide/issues/131) |
 
 ## Layout and style
 
@@ -167,7 +167,7 @@ Hardware and system features. One native module per platform each.
 | D-21 | Store review and updates | expo-store-review | Ask for a rating; detect that a newer store version exists. | 0.3 P2 | open | [#77](https://github.com/wbaxterh/tide/issues/77) |
 | D-22 | Speech | expo-speech | Text to speech and speech recognition. | 0.3 P2 | open | [#78](https://github.com/wbaxterh/tide/issues/78) |
 | D-23 | Model persistence helpers | AsyncStorage with JSON serialization | Restore a typed value at startup, save only on chosen updates, handle missing and malformed data and verify a restart on each platform. | 0.2 P1 | done | [#129](https://github.com/wbaxterh/tide/issues/129) |
-| D-24 | Typed keyed collections | Immutable array updates and AsyncStorage | Insert, look up, rename, remove and filter typed records without mutating prior models. Reject conflicting keys and stale edits. Restore ordered JSON arrays without overwriting invalid data and check restart on both platforms. | 0.2 P1 | Android | [#130](https://github.com/wbaxterh/tide/issues/130) |
+| D-24 | Typed keyed collections | Immutable array updates and AsyncStorage | Insert, look up, rename, remove and filter typed records without mutating prior models. Reject conflicting keys and stale edits. Restore ordered JSON arrays without overwriting invalid data and check restart on both platforms. | 0.2 P1 | done | [#130](https://github.com/wbaxterh/tide/issues/130) |
 
 ## Tooling
 
