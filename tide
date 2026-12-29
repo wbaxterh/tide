@@ -167,6 +167,11 @@ def native(args, app_dir, config, icon, out, session=None):
         if sys.platform != "darwin":
             raise SystemExit("tide: iOS requires macOS, Xcode and XcodeGen")
         require("xcodegen", "xcodebuild")
+        if args.release:
+            from ios_archive import archive, signing
+            options = signing()
+            prebuild.generate(app_dir, out, config, icon, ("ios",))
+            return archive(out, name, config, **options)
         if launch:
             device = simulator(args.device)
         prebuild.generate(app_dir, out, config, icon, ("ios",))
@@ -207,7 +212,7 @@ def main():
             command.add_argument("--watch", action="store_true", help="reload pure starters and Gallery on save")
             command.add_argument("--inspect", action="store_true", help="show messages, models and patches in the web preview")
         else:
-            command.add_argument("--release", action="store_true", help="build an Android release APK and AAB")
+            command.add_argument("--release", action="store_true", help="build an Android APK and AAB or signed iOS archive")
     parser.set_defaults(device=None, port=None, release=False, watch=False, inspect=False)
     args = parser.parse_args()
     name = args.name
@@ -222,8 +227,8 @@ def main():
     host = "web" if args.target == "web" else "native"
     if not (APPS / name / host / "moon.pkg").is_file():
         parser.error(f"missing examples/{name}/{host}/moon.pkg for {args.target}")
-    if args.release and args.target != "android":
-        parser.error("--release is for Android builds")
+    if args.release and args.target == "web":
+        parser.error("--release is for Android and iOS builds")
     if args.port is not None and (args.target != "web" or not 0 <= args.port <= 65535):
         parser.error("--port requires web and a port from 0 to 65535")
     if args.device and args.target == "web":

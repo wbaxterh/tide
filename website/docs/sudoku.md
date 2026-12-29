@@ -9,8 +9,10 @@ An original Sudoku app is Tide's proving ground. It is the app spec for the
 ships to both stores.
 
 :::note[State]
-Sudoku runs on the Android emulator and iOS Simulator. Follow the
-[setup guide](./start) and use `sudoku` as the app name to run it.
+Sudoku runs on the Android emulator and iOS Simulator. Use the
+[framework checkout](./start#framework-checkout) and `./tide run ios sudoku`
+or `./tide run android sudoku`. Follow the [Mac and TestFlight guide](./ios)
+for a physical phone and signing.
 :::
 
 ## What is built
@@ -121,7 +123,7 @@ them the build is signed with the debug key and says so.
 |---|---|
 | Android release APK and bundle | built and checked in CI; store signing needs the upload key |
 | iOS Simulator build | built and checked in CI |
-| iOS signed archive | not started: needs a Mac and the developer account |
+| iOS signed archive | [Release command](./ios#make-a-signed-archive) available in the checkout; team signing and validation pending |
 
 ### Platform
 
@@ -137,8 +139,23 @@ them the build is signed with the debug key and says so.
 
 | Item | State |
 |---|---|
-| Icon and screenshots for each device size | not started |
-| Listing text, category, age rating | not started |
+| Icon and screenshots for each device size | 1024 px RGB icon in `examples/sudoku/icon.png` for generated projects; store screenshots pending |
+| Listing text, category, age rating | draft below; age questionnaire pending |
 | Privacy policy page and the stores' data forms | not started |
 | TestFlight and Play internal testing before release | not started |
 | Staged rollout on Google Play | not started |
+
+### App Store listing draft
+
+**Sudoku by Huber Software** · Games / Puzzle
+
+**Subtitle:** Offline puzzles, three levels
+
+Play a quick puzzle on Easy or take your time on Hard. Every board has
+one solution. Tap a square to highlight its row, column and box, then
+pencil in candidates with Notes. When you place a number, Sudoku clears
+matching notes from nearby squares and flags any conflicts.
+
+Leave a puzzle halfway through and pick up where you stopped. The timer
+pauses in the background. Beat your best time on each difficulty or play
+at your own pace. No account or internet connection required.

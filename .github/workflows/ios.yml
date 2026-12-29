@@ -73,6 +73,9 @@ jobs:
       - name: Build an independent app from the SDK archive
         run: python3 scripts/package-check.py ios
 
+      - name: Check the unsigned Sudoku iPhone archive
+        run: python3 scripts/ios-archive-check.py
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22

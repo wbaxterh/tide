@@ -26,6 +26,16 @@ apps on Android with Compose and Expo Go. It saves a transaction, then
 looks for it after the upgrade. This smoke test does not cover every
 feature on a device.
 
+## iPhone archives (T-06)
+
+`scripts/ios-archive-check.py` asks Xcode for an **unsigned** Release
+archive of Sudoku targeting `iphoneos`. It checks the app ID, display name,
+version, build, compiled icon and UserDefaults privacy reason. The gate also
+checks that removing permission declarations disables the protected API
+module. Only [the signed command](./ios#make-a-signed-archive) checks the
+code signature and team. CI has no Apple signing identity. A physical
+iPhone run, Organizer validation and TestFlight installation remain manual.
+
 ## Independent SDK (G-04)
 
 `python3 scripts/package-check.py` packages the working tree and resolves

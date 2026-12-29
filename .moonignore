@@ -17,6 +17,7 @@
 !/scripts/api.py
 !/scripts/agent_kit.py
 !/scripts/prebuild.py
+!/scripts/ios_archive.py
 !/scripts/preview-build.sh
 !/scripts/preview_watch.py
 !/scripts/native_watch.py

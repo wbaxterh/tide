@@ -205,6 +205,9 @@ command. The Android host builds ARM64 and x86-64 libraries.
 
 ## iOS Simulator
 
+For a physical iPhone or a signed archive, follow
+[From a Mac to TestFlight](./ios). Those steps use the framework checkout.
+
 On macOS install Xcode, an iPhone Simulator runtime and XcodeGen
 (`brew install xcodegen`). Open Xcode once to finish setup.
 
@@ -256,7 +259,8 @@ The default development ID is `dev.tide.appharbor`. Changing `id` also
 changes the preview storage namespace. Existing examples without a
 manifest use their default development ID and the bundled Tide icon.
 The Android release uses the debug key unless you configure the [upload
-key](./sudoku). The iOS output is a Simulator build.
+key](./sudoku). The iOS output above is a Simulator build. The framework
+checkout also supports [signed iOS archives](./ios#make-a-signed-archive).
 
 For a larger example, try `./tide run web budget` or follow the
 [collection editor tutorial](./editor).
