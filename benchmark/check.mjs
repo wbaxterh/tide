@@ -1,10 +1,32 @@
 // V-01. Only the driver knows which framework is running.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadCore, Screen } from "../preview/tide-preview.js";
 import React, { act } from "react";
 import { create } from "react-test-renderer";
-import ts from "typescript";
+
+// TS 7 ships a native compiler instead of transpileModule. pilot.py performs
+// the strict type check first. Emit each answer once for all its scenarios.
+const compiled = new Map();
+function transpile(file) {
+  if (compiled.has(file)) return compiled.get(file);
+  const out = mkdtempSync(join(tmpdir(), "tide-expo-"));
+  try {
+    const tsc = fileURLToPath(new URL("./node_modules/typescript/bin/tsc", import.meta.url));
+    execFileSync(process.execPath, [tsc, "--ignoreConfig", "--noCheck",
+      "--module", "commonjs", "--jsx", "react-jsx", "--target", "es2022",
+      "--outDir", out, file]);
+    const code = readFileSync(join(out, "App.js"), "utf8");
+    compiled.set(file, code);
+    return code;
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+}
 
 async function tide(file, store) {
   const storage = {
@@ -45,11 +67,7 @@ async function expo(file, store) {
     Pressable: "Pressable", useColorScheme: () => "light",
     TextInput: "TextInput", StyleSheet: { create: styles => styles },
   };
-  const { outputText } = ts.transpileModule(readFileSync(file, "utf8"), {
-    fileName: "App.tsx",
-    compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-  });
+  const outputText = transpile(file);
   const exports = {};
   const modules = new Map([
     ["react", React], ["react-native", native],

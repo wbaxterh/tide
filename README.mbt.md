@@ -184,7 +184,8 @@ scripts/gate.sh
 `AGENTS.md`.
 
 For docs and benchmark tooling, use Node 22.14 or newer. Run `npm ci` and
-`npm audit` in `website/` and `benchmark/` separately. Each lockfile
+`npm audit` in `website/` and `benchmark/` separately. The benchmark uses
+its local TypeScript 7 compiler to check Expo answers. Each lockfile
 includes security fixes for transitive dependencies.
 
 ## Credits
