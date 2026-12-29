@@ -183,6 +183,10 @@ scripts/gate.sh
 `scripts/gate.sh` is the same check CI runs. Rules for coding agents are in
 `AGENTS.md`.
 
+For docs and benchmark tooling, use Node 22.14 or newer. Run `npm ci` and
+`npm audit` in `website/` and `benchmark/` separately. Each lockfile
+includes security fixes for transitive dependencies.
+
 ## Credits
 
 The app shape comes from the Elm architecture. The tree, patch and event

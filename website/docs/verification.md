@@ -10,6 +10,11 @@ evidence, and never report a check stronger than it is.
 
 The core checks run in `scripts/gate.sh`, locally and in CI.
 
+The headless preview driver (T-20) passes tap keys and typed text to
+Chrome as DevTools argument values. `scripts/preview-drive-check.sh`
+checks the screen after three taps, both screenshots and rejection of
+an unknown key. It does not check native controls.
+
 The separate `benchmark/series.py` pilot tests generated habit trackers for
 creation, filtering, streaks and deletion. It drives Tide through Wasm and
 React through stand-in native controls. It measures first attempts only.

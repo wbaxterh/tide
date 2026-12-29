@@ -49,6 +49,14 @@
   text-transform: uppercase;
 }
 
+.tide-masthead .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .markdown h1.tide-masthead img {
   display: block;
   width: 100%;
