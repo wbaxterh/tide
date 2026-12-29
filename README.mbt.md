@@ -63,6 +63,8 @@ With Node 22.14 or newer, try `./tide run android harbor --watch` for
 
 Set the display name, app ID, icon and permissions in
 [`examples/harbor/tide.json`](website/docs/start.md#native-projects).
+The Android host uses the Android Gradle plugin's built-in Kotlin support.
+Keep Kotlin and the Compose compiler on the same version (2.5.0).
 `./tide prebuild harbor` generates both native projects under `_build/tide/harbor/`.
 Native `build` and `run` generate their target automatically.
 
