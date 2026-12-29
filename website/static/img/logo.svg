@@ -1,31 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Tide">
-  <defs>
-    <linearGradient id="moon" x1=".35" y1="0" x2=".65" y2="1">
-      <stop stop-color="#f8f5ff"/>
-      <stop offset=".38" stop-color="#c6afff"/>
-      <stop offset=".72" stop-color="#8655ff"/>
-      <stop offset="1" stop-color="#4724c2"/>
-    </linearGradient>
-    <linearGradient id="surf" x1=".08" y1=".85" x2=".82" y2=".18">
-      <stop stop-color="#6938ed"/>
-      <stop offset=".46" stop-color="#317bff"/>
-      <stop offset=".8" stop-color="#26e1fc"/>
-      <stop offset="1" stop-color="#bcffff"/>
-    </linearGradient>
-    <linearGradient id="deep" x1="0" y1=".7" x2="1" y2=".3">
-      <stop stop-color="#7849fa"/>
-      <stop offset=".55" stop-color="#384bef"/>
-      <stop offset="1" stop-color="#09d5f8"/>
-    </linearGradient>
-  </defs>
-  <g id="tide-mark">
-    <path fill="url(#moon)" d="M146 15C63 45 56 146 138 164C115 195 75 201 41 189C-13 107 47 8 146 15Z"/>
-    <path fill="#efe7ff" opacity=".55" d="M146 15C48 15 4 110 41 189C-13 107 47 8 146 15Z"/>
-    <path fill="#3816a8" opacity=".32" d="M41 189Q76 203 138 164C93 168 51 149 34 100Q19 147 41 189Z"/>
-    <path fill="url(#surf)" d="M28 175C73 211 120 164 145 126C173 84 215 77 239 113C196 93 181 135 155 173C122 221 62 222 28 175Z"/>
-    <path fill="#e2ffff" opacity=".72" d="M28 175C73 211 120 164 145 126C173 84 215 77 239 113C208 80 172 97 149 130C120 172 71 215 28 175Z"/>
-    <path fill="url(#deep)" d="M52 205C111 234 151 193 178 154C196 129 213 119 237 127C216 131 209 149 195 175C166 232 103 249 52 205Z"/>
-    <path fill="url(#surf)" d="M110 240C171 238 199 195 211 165Q220 145 238 140C229 207 175 251 110 240Z"/>
-    <path fill="#77f7ff" d="M168 24C171 49 177 55 201 58C177 62 171 67 168 92C164 67 159 62 134 58C159 55 164 49 168 24Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 300" role="img" aria-label="Tide">
+  <title>Tide: Breaker against a red moon</title>
+  <g fill="#102c3b">
+    <circle fill="#cc3625" cx="214" cy="110" r="94"/>
+    <!-- Paper left in the block: the lip curls in front of the moon. -->
+    <path fill="#f5ecd6" stroke="#102c3b" stroke-width="3" stroke-linejoin="round" d="
+      M13 205C40 171 35 104 86 69Q75 71 68 80Q70 63 95 57
+      Q89 54 82 57Q90 44 118 45Q110 41 103 42Q123 31 149 44
+      Q169 47 176 63Q168 56 160 59Q177 67 179 80
+      Q198 75 207 91Q202 88 196 90Q211 95 210 109
+      Q226 110 227 129Q222 122 216 124Q231 137 218 155
+      Q219 144 210 143Q210 164 193 169Q201 157 192 151
+      Q183 145 177 160Q161 150 171 136Q157 134 157 150
+      Q143 150 145 137Q120 177 159 215C195 249 250 254 303 205
+      C275 266 201 298 127 279Q54 263 13 205Z"/>
+    <path d="M12 205C57 157 39 79 118 66Q107 71 106 79Q130 63 153 75
+      Q139 74 134 83Q155 76 174 95Q164 92 157 96Q184 99 193 126
+      Q178 111 159 119Q118 136 144 193Q185 271 304 204
+      C274 269 196 299 123 279Q52 260 12 205Z"/>
+    <!-- Carved channels follow the long outside curve. -->
+    <g fill="#f5ecd6">
+      <path d="M15 209C61 175 44 88 115 66C54 90 61 178 22 215Z"/>
+      <path d="M36 228C73 198 58 104 132 77C71 109 84 193 42 233Z"/>
+      <path d="M53 243C104 191 72 112 156 86C94 110 91 213 65 248Z"/>
+      <path d="M85 260C108 211 92 104 165 99C95 116 116 216 100 264Z"/>
+      <path d="M123 271C138 216 96 139 158 115C121 138 134 180 152 212Q162 235 201 247Q162 241 142 218Q160 249 213 259Q176 258 152 249L188 270Q153 259 143 245L155 274Z"/>
+      <path d="M152 205Q208 279 297 212Q222 258 152 205Z"/>
+    </g>
+    <path d="M53 241Q83 204 91 158Q88 201 58 245ZM88 261Q112 218 104 166Q113 231 92 263ZM127 277Q137 239 126 201Q142 254 135 279Z"/>
+    <!-- A second, lower swell interrupts the parallel cuts. -->
+    <path fill="#f5ecd6" stroke="#102c3b" stroke-width="3" stroke-linejoin="round" d="
+      M12 205Q26 207 45 183Q39 185 34 191Q38 175 59 172Q54 169 49 171
+      Q61 160 77 166Q86 161 98 173Q92 171 90 175Q109 178 110 195
+      Q105 188 100 191Q111 202 101 210Q99 200 91 203Q80 207 85 221
+      Q71 216 75 202Q56 208 58 245Q28 228 12 205Z"/>
+    <path d="M13 205Q29 209 52 184Q47 192 53 191Q66 176 86 185
+      Q63 187 65 211Q53 221 60 247Q35 233 13 205Z"/>
+    <path fill="#f5ecd6" d="M26 220Q41 218 54 200Q47 219 33 226ZM41 232Q52 226 55 217L49 238Z"/>
+    <path d="M93 60Q108 47 133 55Q116 54 93 60ZM148 61Q161 63 165 73Q159 66 148 61ZM181 91Q192 87 197 101Q190 93 181 91ZM196 110Q210 113 207 132Q203 116 196 110ZM128 59Q139 51 149 58Q140 55 128 59Z"/>
+    <g fill="#f5ecd6">
+      <path d="M97 91Q78 112 72 142Q82 111 97 91ZM105 137Q114 101 143 94Q116 105 105 137ZM144 129Q159 111 180 118Q158 106 144 129Z"/>
+      <path d="M167 275Q227 275 281 232Q232 276 167 275Z"/>
+      <circle cx="75" cy="114" r="2.3"/><circle cx="83" cy="105" r="1.4"/>
+      <circle cx="97" cy="124" r="3"/><circle cx="103" cy="110" r="1.6"/>
+      <circle cx="124" cy="124" r="2.3"/><circle cx="87" cy="147" r="2"/>
+      <circle cx="119" cy="151" r="1.7"/><circle cx="64" cy="146" r="1.6"/>
+      <circle cx="127" cy="174" r="2.3"/><circle cx="138" cy="203" r="1.6"/>
+      <circle cx="193" cy="181" r="3.6"/><circle cx="210" cy="171" r="2.5"/>
+      <circle cx="229" cy="162" r="4"/><circle cx="236" cy="148" r="1.8"/>
+      <circle cx="184" cy="173" r="1.6"/><circle cx="217" cy="189" r="1.8"/>
+    </g>
+    <circle cx="58" cy="71" r="4"/><circle cx="71" cy="50" r="2.5"/>
+    <circle cx="92" cy="34" r="3.5"/><circle cx="46" cy="95" r="2.5"/>
+    <circle cx="172" cy="176" r="3"/><circle cx="189" cy="202" r="2.5"/>
   </g>
 </svg>

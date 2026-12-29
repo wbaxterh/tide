@@ -2,15 +2,15 @@
 id: intro
 title: Tide
 slug: /
+hide_title: true
+image: /img/tide-print.jpg
 sidebar_label: Overview
 description: Agent-first mobile apps in MoonBit.
 ---
 
-![Tide](/img/banner.svg)
+<h1 className="tide-masthead"><img src="/tide/img/tide-print.jpg" alt="Tide" width="1800" height="630" /></h1>
 
-Write the app once in [MoonBit](https://www.moonbitlang.com). Tide draws
-its screens with Jetpack Compose on Android and SwiftUI on iOS. A test can
-drive the same app by tapping controls and reading the screen as text.
+<p className="tide-lead">Write the app in <mark>MoonBit</mark>. Render native controls with <mark>Jetpack Compose</mark> and <mark>SwiftUI</mark>. Test the same screen as text.</p>
 
 [Create an app](./start) · [Try Sudoku in the browser](pathname:///tide/preview/) ·
 [Build a collection editor](./editor) · [Fetch a list](./network) · [Browse the API](./api)

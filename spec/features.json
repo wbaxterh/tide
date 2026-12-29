@@ -1303,6 +1303,16 @@
       "issue": 107
     },
     {
+      "id": "G-10",
+      "title": "Moon and wave identity",
+      "react_native": "none",
+      "done_when": "The README and docs share a moon and breaking wave mark, a matching banner and a simplified favicon. Check them at small sizes on light and dark backgrounds and document the assets.",
+      "release": "0.2",
+      "priority": "P2",
+      "state": "done",
+      "issue": 153
+    },
+    {
       "id": "S-01",
       "title": "Board as a real grid with box borders",
       "react_native": "none",

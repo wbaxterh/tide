@@ -38,7 +38,7 @@ const config = {
       /** @type {import('@pokedocs/preset').PokedocsPresetOptions} */
       ({
         branding: {
-          brandColor: { light: '#5B4BDB', dark: '#A99BFF' },
+          brandColor: { light: '#A82E20', dark: '#FF806B' },
           logo: 'img/logo.svg',
           favicon: 'img/favicon.svg',
           colorMode: 'dark',
@@ -67,6 +67,7 @@ const config = {
         logo: {
           alt: 'Tide logo',
           src: 'img/logo.svg',
+          srcDark: 'img/logo-night.svg',
         },
         items: [
           {

@@ -5,10 +5,70 @@
 
 :root {
   --ifm-code-font-size: 95%;
+  --ifm-background-color: #faf6eb;
+  --ifm-background-surface-color: #f5ecd6;
+  --ifm-font-color-base: #102c3b;
+  --ifm-navbar-background-color: var(--ifm-background-color);
+  --ifm-navbar-shadow: none;
+  --ifm-heading-color: var(--ifm-font-color-base);
+  --ifm-menu-color: var(--ifm-font-color-base);
+  --ifm-global-radius: 2px;
+  --ifm-code-border-radius: 2px;
+  --tide-rule: #d7cdb9;
 }
 
-/* Brand page: keep the mark and icon at a readable size. */
-img[alt='Mark'],
-img[alt='Icon'] {
-  width: 96px;
+[data-theme='dark'] {
+  --ifm-background-color: #0c1b23;
+  --ifm-background-surface-color: #142933;
+  --ifm-font-color-base: #f5ecd6;
+  --tide-rule: #34454b;
+}
+
+.navbar {
+  border-bottom: 1px solid var(--tide-rule);
+}
+
+.navbar__title {
+  background: url('../../static/img/wordmark.svg') no-repeat center / contain;
+  width: 64px;
+  height: 28px;
+  color: transparent;
+}
+
+[data-theme='dark'] .navbar__title {
+  filter: brightness(0) invert(95%) sepia(12%);
+}
+
+.navbar__link, .breadcrumbs, .table-of-contents, .tide-lead {
+  font-family: var(--ifm-font-family-monospace);
+}
+
+.navbar__link {
+  font-size: .85rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.markdown h1.tide-masthead img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tide-lead {
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.8;
+}
+
+.tide-lead mark {
+  color: #fff9ec;
+  background: #a82e20;
+  padding: .04em .22em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+[data-theme='dark'] .tide-lead mark {
+  background: #ff806b;
+  color: #0c1b23;
 }
