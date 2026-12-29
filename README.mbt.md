@@ -22,6 +22,9 @@ output and reasoning. The 50% target and visual parity across store builds
 remain unverified. [See the screenshots and results](https://wbaxterh.github.io/tide/benchmark)
 or [run the benchmark](benchmark/README.md).
 
+The current [benchmark manifest](benchmark/package.json) pins Expo 58.1.5.
+Use the versions recorded with each trial to reproduce historical results.
+
 [Try Sudoku](https://wbaxterh.github.io/tide/preview/) ·
 [Read the docs](https://wbaxterh.github.io/tide/) ·
 [Browse the API](website/docs/api.md) ·

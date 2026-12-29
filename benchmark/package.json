@@ -4,9 +4,9 @@
   "dependencies": {
     "@types/react": "19.3.4",
     "expo": "58.1.5",
-    "react": "19.3.1",
-    "react-native": "0.89.1",
-    "react-test-renderer": "19.3.1",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-test-renderer": "19.3.0",
     "typescript": "6.0.3"
   },
   "overrides": {
