@@ -26,6 +26,13 @@ apps on Android with Compose and Expo Go. It saves a transaction, then
 looks for it after the upgrade. This smoke test does not cover every
 feature on a device.
 
+## Contribution and governance (G-05)
+
+The [contribution guide](https://github.com/wbaxterh/tide/blob/main/CONTRIBUTING.md)
+explains who decides API changes and what to include in a PR. The gate
+checks that each PR updates the tested README. Report vulnerabilities
+through [GitHub's private form](https://github.com/wbaxterh/tide/security/advisories/new).
+
 ## Brand artwork (G-10)
 
 The [moon and wave](./brand) was inspected on paper and dark backgrounds
