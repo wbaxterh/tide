@@ -423,6 +423,7 @@ struct TideNodeView: View {
         case "muted": color = palette.muted
         case "accent": color = palette.accent
         case "danger": color = palette.dangerText
+        case "success": color = Color(hex: scheme == .dark ? 0x77EDAC : 0x00663D)
         default: color = palette.label
         }
         let align: Alignment
@@ -455,6 +456,9 @@ struct TideNodeView: View {
         case "danger":
             background = palette.dangerBackground
             foreground = palette.danger
+        case "success":
+            background = Color(hex: 0x00663D)
+            foreground = .white
         case "strong":
             foreground = palette.label
         case "muted":
@@ -462,7 +466,7 @@ struct TideNodeView: View {
         default:
             break
         }
-        if tone != "accent" && tone != "danger" {
+        if tone != "accent" && tone != "danger" && tone != "success" {
             switch shade {
             // The accent is too close to the two deeper shades to be read on them.
             case "fill":
@@ -485,8 +489,8 @@ struct TideNodeView: View {
                 // In a grid the text is sized to its cell. Elsewhere it follows Dynamic Type, and
                 // wraps onto as many lines as it needs: with a limit, the largest sizes cut it off.
                 .font(cell == nil
-                    ? .body.weight(tone == "strong" ? .bold : .regular)
-                    : .system(size: size, weight: tone == "strong" ? .bold : .regular))
+                    ? .body.weight(tone == "strong" || tone == "success" ? .bold : .regular)
+                    : .system(size: size, weight: tone == "strong" || tone == "success" ? .bold : .regular))
                 .lineLimit(cell == nil ? nil : 1)
                 .multilineTextAlignment(.center)
                 .foregroundColor(foreground)
@@ -505,7 +509,9 @@ struct TideNodeView: View {
         let shade = node.text("shade")
         let notes = tone == "muted"
         var background = palette.background
-        if shade == "fill" {
+        if tone == "success" {
+            background = Color(hex: 0x00663D)
+        } else if shade == "fill" {
             background = palette.fill
         } else if tone == "danger" {
             background = palette.dangerBackground
@@ -517,6 +523,7 @@ struct TideNodeView: View {
         let foreground: Color
         switch tone {
         case "danger": foreground = palette.dangerText
+        case "success": foreground = .white
         case "accent": foreground = palette.accent
         case "muted": foreground = palette.muted
         default: foreground = palette.label
@@ -526,7 +533,7 @@ struct TideNodeView: View {
             Text(node.text("text"))
                 .font(notes
                     ? .system(size: size, weight: .medium, design: .monospaced)
-                    : .system(size: size, weight: tone == "strong" ? .bold : .regular))
+                    : .system(size: size, weight: tone == "strong" || tone == "success" ? .bold : .regular))
                 .multilineTextAlignment(.center)
                 .foregroundColor(foreground)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

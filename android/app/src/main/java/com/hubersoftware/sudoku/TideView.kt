@@ -45,6 +45,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -323,6 +324,7 @@ private fun Draw(node: TideNode, path: List<Int>, screen: TideScreen, modifier: 
                     "muted" -> MaterialTheme.colorScheme.onSurfaceVariant
                     "accent" -> MaterialTheme.colorScheme.primary
                     "danger" -> MaterialTheme.colorScheme.error
+                    "success" -> if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF77EDAC) else Color(0xFF00663D)
                     else -> MaterialTheme.colorScheme.onSurface
                 },
                 style = if (scale == 1f) style else style.copy(
@@ -421,6 +423,7 @@ private fun TideButton(node: TideNode, modifier: Modifier, onAct: (String) -> Un
     val (container: Color, content: Color) = when {
         variant == "outline" || variant == "ghost" -> Color.Transparent to scheme.primary
         tone == "accent" -> scheme.primary to scheme.onPrimary
+        tone == "success" -> Color(0xFF00663D) to Color.White
         tone == "danger" -> scheme.errorContainer to scheme.onErrorContainer
         shade == "fill" -> LocalTidePalette.current.fill to scheme.onSurface
         shade == "mid" -> LocalTidePalette.current.mid to scheme.onSurface
@@ -452,7 +455,7 @@ private fun TideButton(node: TideNode, modifier: Modifier, onAct: (String) -> Un
             softWrap = !inGrid,
             textAlign = TextAlign.Center,
             fontSize = size,
-            fontWeight = if (tone == "strong") FontWeight.Bold else FontWeight.Normal,
+            fontWeight = if (tone == "strong" || tone == "success") FontWeight.Bold else FontWeight.Normal,
         )
     }
 }
@@ -465,6 +468,7 @@ private fun TideCell(node: TideNode, modifier: Modifier, onAct: (String) -> Unit
     val tone = node.text("tone")
     val cell = LocalCell.current
     val background = when {
+        tone == "success" -> Color(0xFF00663D)
         node.text("shade") == "fill" -> palette.fill
         tone == "danger" -> scheme.errorContainer
         node.text("shade") == "mid" -> palette.mid
@@ -485,6 +489,7 @@ private fun TideCell(node: TideNode, modifier: Modifier, onAct: (String) -> Unit
             Modifier.silentIfSpoken(node).alpha(if (off) 0.38f else 1f),
             color = when (tone) {
                 "danger" -> scheme.error
+                "success" -> Color.White
                 "accent" -> scheme.primary
                 "muted" -> scheme.onSurfaceVariant
                 else -> scheme.onSurface
@@ -492,7 +497,7 @@ private fun TideCell(node: TideNode, modifier: Modifier, onAct: (String) -> Unit
             fontSize = size,
             lineHeight = size * (if (notes) 1.2f else 1f),
             fontFamily = if (notes) FontFamily.Monospace else null,
-            fontWeight = if (tone == "strong") FontWeight.Bold else if (notes) FontWeight.Medium else FontWeight.Normal,
+            fontWeight = if (tone == "strong" || tone == "success") FontWeight.Bold else if (notes) FontWeight.Medium else FontWeight.Normal,
             softWrap = false,
         )
     }

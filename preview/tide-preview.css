@@ -314,6 +314,9 @@ figcaption { color: var(--dim); font-size: 12px; letter-spacing: 0.08em; text-tr
 .t-cell.shade-mid { background: var(--mid); }
 .t-cell.tone-danger { background: var(--danger-bg); color: var(--danger-text); }
 .t-cell.shade-fill { background: var(--fill); }
+.t-text.tone-success { color: #00663d; }
+.dark .t-text.tone-success { color: #77edac; }
+.t-cell.tone-success, .phone .app .t-button.tone-success { background: #00663d; color: white; font-weight: 700; }
 
 /* A button outside a grid takes a shade too, unless its tone already colors it. The gallery showed these missing. */
 .t-button.shade-tint:not(.tone-accent):not(.tone-danger) { background: var(--tint); }

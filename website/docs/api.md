@@ -2885,6 +2885,7 @@ pub(all) enum Tone {
   Muted
   Accent
   Danger
+  Success
 }
 ```
 

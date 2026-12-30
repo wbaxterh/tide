@@ -1006,6 +1006,7 @@ fn with_tone(
     Muted => "muted"
     Accent => "accent"
     Danger => "danger"
+    Success => "success"
   }
   props.push(("tone", Str(name)))
   props

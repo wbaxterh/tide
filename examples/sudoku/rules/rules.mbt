@@ -1,4 +1,28 @@
 ///|
+/// S-08: starting from a blank or correct square, a rejected move cannot
+/// change the square, and any nonempty result agrees with the answer.
+pub fn checked_digit(
+  previous : Int32,
+  proposed : Int32,
+  answer : Int32,
+) -> Int32 where {
+  proof_require: previous == 0 || previous == answer,
+  proof_ensure: result => result == 0 || result == answer,
+  proof_ensure: result => {
+    proposed == 0 || proposed == answer || result == previous
+  },
+  proof_ensure: result => {
+    (proposed != 0 && proposed != answer) || result == proposed
+  },
+} {
+  if proposed == 0 || proposed == answer {
+    proposed
+  } else {
+    previous
+  }
+}
+
+///|
 /// Column of the first cell in `row` that holds `digit`.
 pub fn find_in_row(
   board : FixedArray[Int32],

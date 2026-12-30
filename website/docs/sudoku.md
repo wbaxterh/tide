@@ -30,7 +30,7 @@ for a physical phone and signing.
 ```mermaid
 flowchart LR
   tap["Cell tapped"] --> select["selected = cell"]
-  digit["Digit tapped"] --> write["write digit unless the cell is a given"]
+  digit["Digit tapped"] --> write["check answer or pencil a note on an editable square"]
   erase["Erase tapped"] --> write
   undo["Undo tapped"] --> restore["restore the last snapshot"]
   restore --> view
@@ -40,9 +40,14 @@ flowchart LR
   deal --> view
 ```
 
-Cells carry a tone so each renderer can style them: `Strong` for givens,
-`Accent` for the selected cell, `Danger` for a digit that clashes, `Muted`
-for a cell that only holds notes.
+The generator keeps the completed board before it removes clues. On every
+difficulty, a correct digit flashes bold on green (`Success`) with a
+“✓ Correct!” message, then settles into the player's `Accent` color.
+The last move shows the win record instead. A wrong guess appears briefly
+in red (`Danger`) with an explanation, then disappears. It never changes
+the board, notes, remaining counts or undo history. Use Notes to try
+possibilities without checking them. Opening an older save keeps correct
+entries and clears wrong ones.
 
 ## A generated puzzle
 
@@ -139,7 +144,7 @@ them the build is signed with the debug key and says so.
 | Icon and screenshots for each device size | Play icon, feature graphic and four Android phone screenshots prepared. Apple screenshots pending. |
 | Listing text, category, age rating | draft below; age questionnaire pending |
 | Privacy policy page and the stores' data forms | [Privacy policy](https://wbaxterh.github.io/tide/sudoku-privacy.html) and offline notice prepared. Console declarations pending. |
-| TestFlight and Play internal testing before release | not started |
+| TestFlight and Play internal testing before release | Play build 1 available internally. TestFlight pending. |
 | Staged rollout on Google Play | not started |
 
 ## Google Play

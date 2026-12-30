@@ -201,7 +201,9 @@ browser profiles, not the accuracy of a physical device's insets.
 
 | Claim | Method | Strength | Evidence |
 |---|---|---|---|
-| A digit that `can_place` accepts appears nowhere in its row, column or box | `moon prove` with Z3 | **proved** | `examples/sudoku/rules`, 5 goals |
+| A digit that `can_place` accepts appears nowhere in its row, column or box | `moon prove` with Z3 | **proved** | `examples/sudoku/rules`, 6 goals in the package |
+| Starting from a blank or correct square, `checked_digit` leaves it unchanged on a wrong guess and accepts the answer or an erase | `moon prove` with Z3 | **proved** | S-08, relative to the supplied answer |
+| All nine candidates on each open square agree with the solver for seed 2 at all three levels. A seed 1 save from the first Play build keeps correct progress. | `moon test` | **tested** | `examples/sudoku/sudoku_test.mbt` |
 | Sudoku array reads stay inside the 81 cells | `moon prove` | **proved** | same package |
 | Patches rebuild the next tree | 2,000 random tree pairs per run | **tested** | `tide_test.mbt` |
 | Reversing 1,000 keyed rows emits one reorder and no replacements | Compare the complete patch and rebuilt tree | **tested** | `tide_test.mbt` |

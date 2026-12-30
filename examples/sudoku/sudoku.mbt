@@ -63,6 +63,9 @@ pub(all) struct Model {
   seed : Int32
   difficulty : Difficulty
   puzzle : Array[Int32]
+  solution : Array[Int32]
+  /// Only for display. A rejected digit never enters cells or history.
+  feedback : Feedback?
   cells : Array[Int32]
   /// One bitmask per cell: bit `d` set means digit `d` is pencilled in.
   notes : Array[Int32]
@@ -78,6 +81,15 @@ pub(all) struct Model {
   /// True once this game's win is in `records`, so it counts once.
   counted : Bool
   showing_privacy : Bool
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) struct Feedback {
+  index : Int32
+  digit : Int32
+  correct : Bool
+  ticks : Int32
 }
 
 ///|
@@ -109,11 +121,13 @@ pub fn new_game(
   difficulty~ : Difficulty = Easy,
   records~ : Array[Record] = no_records(),
 ) -> Model {
-  let puzzle = generate(seed, clues=difficulty.clues())
+  let (puzzle, solution) = deal(seed, difficulty.clues())
   {
     seed,
     difficulty,
     puzzle,
+    solution,
+    feedback: None,
     cells: puzzle.copy(),
     notes: Array::make(81, 0),
     selected: None,
@@ -151,6 +165,13 @@ fn count_win(model : Model) -> Model {
 
 ///|
 fn step(model : Model, msg : Msg) -> Model {
+  if model.feedback is Some(f) && !f.correct && msg is EraseTapped {
+    return { ..model, feedback: None, }
+  }
+  let model = match msg {
+    Ticked | Restored(_) | RecordsRestored(_) => model
+    _ => { ..model, feedback: None, }
+  }
   match msg {
     PrivacyChanged(showing_privacy) => { ..model, showing_privacy, }
     CellTapped(index) => { ..model, selected: Some(index), }
@@ -167,7 +188,18 @@ fn step(model : Model, msg : Msg) -> Model {
         difficulty=model.difficulty,
         records=model.records,
       )
-    Ticked => { ..model, seconds: model.seconds + 1, }
+    Ticked => {
+      let feedback = match model.feedback {
+        Some(f) if f.ticks > 1 => Some({ ..f, ticks: f.ticks - 1, })
+        _ => None
+      }
+      let seconds = if is_solved(model) {
+        model.seconds
+      } else {
+        model.seconds + 1
+      }
+      { ..model, seconds, feedback, }
+    }
     AppMoved(in_front~) => { ..model, in_front, }
     Restored(text) =>
       match restore(text) {
@@ -209,6 +241,14 @@ fn write(model : Model, digit : Int32) -> Model {
     Some(index) if model.puzzle[index] == 0 => index
     _ => return model
   }
+  if !model.noting &&
+    @rules.checked_digit(model.cells[index], digit, model.solution[index]) !=
+    digit {
+    return {
+      ..model,
+      feedback: Some({ index, digit, correct: false, ticks: 2, }),
+    }
+  }
   let cells = model.cells.copy()
   let notes = model.notes.copy()
   if model.noting && digit != 0 {
@@ -229,7 +269,12 @@ fn write(model : Model, digit : Int32) -> Model {
     return model
   }
   let before = Snapshot::{ cells: model.cells, notes: model.notes, }
-  { ..model, cells, notes, history: [..model.history, before], }
+  let feedback = if !model.noting && digit != 0 {
+    Some(Feedback::{ index, digit, correct: true, ticks: 2, })
+  } else {
+    None
+  }
+  { ..model, cells, notes, feedback, history: [..model.history, before], }
 }
 
 ///|
@@ -319,7 +364,13 @@ fn cell(model : Model, index : Int32) -> @tide.Node[Msg] {
   } else {
     ""
   }
-  let tone : @tide.Tone = if conflicts(model.cells, index) {
+  let tone : @tide.Tone = if model.feedback is Some(f) && f.index == index {
+    if f.correct {
+      Success
+    } else {
+      Danger
+    }
+  } else if conflicts(model.cells, index) {
     Danger
   } else if model.puzzle[index] != 0 {
     Strong
@@ -334,9 +385,11 @@ fn cell(model : Model, index : Int32) -> @tide.Node[Msg] {
     label,
     on_tap=CellTapped(index),
     tone~,
-    shade=shade(model, index),
+    shade=if tone == Danger { Flat } else { shade(model, index) },
     selected=model.selected == Some(index),
-    actions=if model.puzzle[index] == 0 && (digit != 0 || pencilled) {
+    actions=if model.feedback is Some(f) && !f.correct && f.index == index {
+      []
+    } else if model.puzzle[index] == 0 && (digit != 0 || pencilled) {
       [("Erase", CellErased(index))]
     } else {
       []
@@ -361,6 +414,8 @@ fn spoken(model : Model, index : Int32) -> String {
     }
     if conflicts(model.cells, index) {
       out.write_string(", clashes")
+    } else if model.feedback is Some(f) && f.index == index && !f.correct {
+      out.write_string(", incorrect")
     }
   } else if model.notes[index] != 0 {
     out.write_string("notes")
@@ -416,6 +471,25 @@ fn level(model : Model, difficulty : Difficulty) -> @tide.Node[Msg] {
 }
 
 ///|
+fn feedback_text(model : Model, f : Feedback) -> String {
+  if f.correct {
+    return "✓ Correct!"
+  }
+  for other in peers(f.index) {
+    if model.cells[other] == f.digit {
+      if other / 9 == f.index / 9 {
+        return "Row \{other / 9 + 1} already has a \{f.digit}"
+      }
+      if other % 9 == f.index % 9 {
+        return "Column \{other % 9 + 1} already has a \{f.digit}"
+      }
+      return "This box already has a \{f.digit}"
+    }
+  }
+  "\{f.digit} doesn't fit the solution"
+}
+
+///|
 pub fn view(model : Model) -> @tide.Node[Msg] {
   if model.showing_privacy {
     return @tide.column(spacing=16, [
@@ -440,10 +514,19 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
       ),
     ])
   }
+  // Preview a rejected attempt just in the grid, never in the counters or save.
+  let display = match model.feedback {
+    Some(f) if !f.correct => {
+      let cells = model.cells.copy()
+      cells[f.index] = f.digit
+      { ..model, cells, }
+    }
+    _ => model
+  }
   let boxes = Array::makei(9, fn(b) {
     @tide.grid(
       Array::makei(9, fn(i) {
-        cell(model, (b / 3 * 3 + i / 3) * 9 + b % 3 * 3 + i % 3)
+        cell(display, (b / 3 * 3 + i / 3) * 9 + b % 3 * 3 + i % 3)
       }),
       columns=3,
       spacing=1,
@@ -488,7 +571,15 @@ pub fn view(model : Model) -> @tide.Node[Msg] {
       @tide.text(status(model), key="status"),
       @tide.text(clock_text(model.seconds), tone=Muted, align=End, key="clock"),
     ]),
-    @tide.text(record_text(model), tone=Muted, key="record"),
+    match model.feedback {
+      Some(f) if !is_solved(model) =>
+        @tide.text(
+          feedback_text(model, f),
+          tone=if f.correct { Success } else { Danger },
+          key="record",
+        )
+      _ => @tide.text(record_text(model), tone=Muted, key="record")
+    },
     @tide.grid(boxes, columns=3, spacing=2, ruled=true, key="board"),
     @tide.row(spacing=8, [
       @tide.button(
@@ -558,6 +649,8 @@ pub fn restore(text : String) -> Model? {
     if fresh.puzzle[index] != 0 && cells[index] != fresh.puzzle[index] {
       return None
     }
+    // Migrate older saves without throwing away valid progress or notes.
+    cells[index] = @rules.checked_digit(0, cells[index], fresh.solution[index])
   }
   let seconds = match fields.get("seconds") {
     Some(Number(n, ..)) if n >= 0 => n.to_int()
@@ -644,7 +737,8 @@ pub let effects : @tide.Effects[Model, Msg] = {
       | CellTapped(_)
       | NotesSwitched(_)
       | AppMoved(in_front=true) => []
-      Ticked if model.seconds % 10 != 0 => []
+      DigitTapped(_) if model.feedback is Some(f) && !f.correct => []
+      Ticked if is_solved(model) || model.seconds % 10 != 0 => []
       _ => {
         let calls = [
           @tide.tell("storage.set", {
@@ -670,7 +764,9 @@ pub let effects : @tide.Effects[Model, Msg] = {
         Some(AppMoved(in_front=state is String("active")))
       }),
     ]
-    if model.in_front && !model.showing_privacy && !is_solved(model) {
+    if model.in_front &&
+      !model.showing_privacy &&
+      (!is_solved(model) || model.feedback != None) {
       subs.push(
         @tide.listen("clock.every", { "ms": 1000 }, on_event=fn(_) {
           Some(Ticked)

@@ -55,10 +55,20 @@ pub(all) enum Difficulty {
 pub fn Difficulty::clues(Self) -> Int32
 
 #derive(Eq, @debug.Debug)
+pub(all) struct Feedback {
+  index : Int32
+  digit : Int32
+  correct : Bool
+  ticks : Int32
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Model {
   seed : Int32
   difficulty : Difficulty
   puzzle : Array[Int32]
+  solution : Array[Int32]
+  feedback : Feedback?
   cells : Array[Int32]
   notes : Array[Int32]
   selected : Int32?

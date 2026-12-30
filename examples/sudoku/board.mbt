@@ -122,6 +122,13 @@ fn Rng::lines(self : Rng) -> Array[Int32] {
 ///|
 /// A puzzle with one solution. The same seed always gives the same puzzle.
 pub fn generate(seed : Int32, clues~ : Int32 = 36) -> Array[Int32] {
+  let (puzzle, _) = deal(seed, clues)
+  puzzle
+}
+
+///|
+/// Keep the completed grid before removing clues. No solving during taps.
+fn deal(seed : Int32, clues : Int32) -> (Array[Int32], Array[Int32]) {
   let rng = Rng::{ state: seed.to_int64() + 1L, }
   let digits = [1, 2, 3, 4, 5, 6, 7, 8, 9]
   rng.shuffle(digits)
@@ -134,6 +141,7 @@ pub fn generate(seed : Int32, clues~ : Int32 = 36) -> Array[Int32] {
       cells[r * 9 + c] = digits[(3 * (source % 3) + source / 3 + cols[c]) % 9]
     }
   }
+  let solution = cells.copy()
   let order = Array::makei(81, fn(i) { i })
   rng.shuffle(order)
   let mut filled = 81
@@ -149,5 +157,5 @@ pub fn generate(seed : Int32, clues~ : Int32 = 36) -> Array[Int32] {
       cells[index] = held
     }
   }
-  cells
+  (cells, solution)
 }
