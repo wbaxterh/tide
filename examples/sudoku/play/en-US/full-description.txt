@@ -1,0 +1,7 @@
+Play a quick puzzle on Easy or take your time on Hard. Every board has one solution. No account, ads or internet connection required.
+
+Choose Easy, Medium or Hard. Tap a square to highlight its row, column and box. Matching numbers light up across the board, and conflicts are marked as you play.
+
+Turn on Notes to pencil in possible answers. When you place a number, Sudoku clears matching notes from the same row, column and box. Undo a move or erase an entry whenever you need to.
+
+Leave a puzzle halfway through and pick up where you stopped. The clock pauses when the game goes into the background. Your current puzzle, wins and best times stay on your device.

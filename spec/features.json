@@ -949,7 +949,7 @@
       "done_when": "One command produces a signed Android bundle and a signed iOS archive.",
       "release": "0.1",
       "priority": "P0",
-      "state": "core",
+      "state": "android",
       "issue": 84
     },
     {

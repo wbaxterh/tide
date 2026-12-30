@@ -87,7 +87,7 @@ target reading and retries, not syntax.
 
 | ID | Requirement | Target | Status |
 |---|---|---|---|
-| R12 | Signed Android bundle and iOS archive | one command each | [CLI](./start) accepts an Android key or [Apple team](./ios#make-a-signed-archive); store signing still needs verification |
+| R12 | Signed Android bundle and iOS archive | one command each | [Android upload signature verified](./sudoku#google-play); [Apple team signing](./ios#make-a-signed-archive) pending |
 | R13 | Sudoku live on Google Play and the App Store | both | not started |
 | R14 | Calling a native API the core does not cover | one file per platform | Android and iOS hosts expose `TideModule` |
 | R20 | The core runs as a native library behind a two-function C interface | same JSON in and out on every platform | met on Linux (`scripts/native-smoke.sh`) and on Android arm64 and x86_64 (`scripts/android-build.sh`) |
@@ -123,7 +123,7 @@ The [verification page](./verification) lists the evidence for each.
 |---|---|---|---|
 | M0 | Core library | the app shape and text snapshots work | done |
 | M1 | Sudoku logic, proofs, protocol model | verification fits in the gate | done |
-| M2 | Compose renderer, Android build | R8, R12 on Android | debug build runs on the emulator; signed bundle remains |
+| M2 | Compose renderer, Android build | R8, R12 on Android | signed bundle validated and device splits tested on Android 16 |
 | M3 | SwiftUI renderer, iOS build | R8, R12 on iOS | Sudoku runs in the Simulator; signed archive pending |
 | M4 | Effects: storage, timers, network | a real app can persist and fetch | storage, timers, images and the [surf report](./network) GET flow tested on both platforms |
 | M5 | Benchmark against Expo | R1 to R4 | First attempts, feature changes and repairs, no store builds |

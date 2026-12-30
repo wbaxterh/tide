@@ -1,4 +1,18 @@
 ///|
+test "S-05 privacy is available offline and pauses play without losing a move" {
+  let rt = @tide.Runtime::start(@sudoku.app, effects=@sudoku.effects)
+  rt.tap("cell-0")
+  rt.tap("digit-3")
+  let before = rt.model()
+  rt.tap("privacy")
+  assert_eq(rt.read("privacy-title"), "Privacy policy")
+  assert_eq(rt.listening(), ["app.state"])
+  rt.tap("privacy-back")
+  assert_eq(rt.model(), before)
+  assert_eq(rt.listening(), ["app.state", "clock.every"])
+}
+
+///|
 test "the generated puzzle is stable and has one solution" {
   let puzzle = @sudoku.generate(1, clues=40)
   inspect(

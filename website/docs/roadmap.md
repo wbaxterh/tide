@@ -4,7 +4,7 @@ title: Roadmap
 description: Milestones and what is true today.
 ---
 
-Last updated 2026-12-28.
+Last updated 2026-12-29.
 
 ```mermaid
 flowchart LR
@@ -20,11 +20,11 @@ flowchart LR
 |---|---|---|
 | M0 Core library | done | view tree, diff, runtime, text snapshots |
 | M1 Sudoku logic, proofs, protocol model | done | 5 proof goals, Quint model in the gate |
-| M2 Compose renderer and Android build | done but for the upload key | Sudoku runs on the Android 15 emulator; CI builds and checks the debug and the minified release build; the store bundle needs the upload key |
+| M2 Compose renderer and Android build | upload build verified | Sudoku runs on the Android 15 emulator. The local Play build signs the APK and bundle with an upload key. |
 | M3 SwiftUI renderer and iOS build | Simulator build done | Sudoku runs in the iOS Simulator in CI; a physical device and a signed archive need a Mac |
 | M4 Effects: storage, timers, network | in progress | Sudoku saves and runs timers. [Surf report](./network) loads JSON, retries and cancels requests. |
 | M5 Benchmark against Expo | pilot | `benchmark/` compares first attempts and a sequence of changes to a finance tracker. R1 to R4 still need the full app benchmark. |
-| M6 Sudoku in both stores | | |
+| M6 Sudoku in both stores | preparing submissions | [Play internal testing](./sudoku#google-play) and [TestFlight](./ios) are next. |
 
 ## Today
 
