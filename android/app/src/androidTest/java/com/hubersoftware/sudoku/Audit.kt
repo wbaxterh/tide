@@ -105,7 +105,7 @@ abstract class Audit {
             "${exempt.size} touch targets exempt as nine across")
         for (result in found) {
             val element = result.element
-            val where = element?.let { "${it.resourceName} ${it.boundsInScreen.toShortString()}" }
+            val where = if (element == null) null else "${element.resourceName} ${element.boundsInScreen.toShortString()}"
             val check = result.sourceCheckClass.simpleName
             Log.w("TideAudit", "  ${result.type} $check: ${result.getMessage(Locale.ENGLISH)} [$where]")
         }

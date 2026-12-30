@@ -64,14 +64,16 @@ final class SudokuUITests: XCTestCase {
         // Every state a square can be in: selected, clashing, the player's own digit, notes.
         app.buttons["Row 1, column 1, empty"].tap()
         pad(app, 2).tap() // row 1 already holds a 2, so this clashes
+        XCTAssertTrue(app.buttons["Row 1, column 1, 2, clashes"].isSelected)
+        XCTAssertFalse(app.buttons["Undo"].isEnabled)
         app.buttons["Row 1, column 3, empty"].tap()
         pad(app, 5).tap()
         app.buttons["Row 1, column 5, empty"].tap()
         app.buttons["Notes off"].tap()
         pad(app, 3).tap()
         pad(app, 8).tap()
-        app.buttons["Row 1, column 1, 2, clashes"].tap()
-        XCTAssertTrue(app.buttons["Row 1, column 1, 2, clashes"].isSelected)
+        app.buttons["Row 1, column 1, empty"].tap()
+        XCTAssertTrue(app.buttons["Row 1, column 1, empty"].isSelected)
         XCTAssertTrue(app.buttons["Undo"].isEnabled, "after a move, Undo is enabled")
         findings += try tideAudit(app, "a game in play")
 
