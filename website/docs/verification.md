@@ -53,6 +53,12 @@ compares each generated native icon with the app's source PNG.
 
 ## Android upload builds (T-06)
 
+The signed APK passed a full game, timer pause and restart checks on
+Android 15 and 16 emulators. The Android 16 timer check passed on retry
+with only one emulator running. In a separate debug check at 320 dp wide,
+the preview and Android 16 agreed within 0.93 dp across 516 Sudoku layout
+measurements, including the mixed heading and Privacy button row (T-14).
+
 The [Play build](./sudoku#google-play) produced Sudoku 1.0.0 (1) for
 `com.hubersoftware.sudoku` with target API 36 and minimum API 28.
 `apksigner` and `jarsigner` verified the release APK and AAB. Both used
