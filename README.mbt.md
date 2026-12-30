@@ -168,6 +168,10 @@ example in `examples/todo`.
 
 ## What is checked
 
+On a running Android emulator, `scripts/android-audit.sh` uses UI Automator
+2.4.1 to drive the accessibility checks. Build Sudoku first with
+`scripts/android-build.sh`.
+
 | Claim | How | Strength |
 |---|---|---|
 | Sudoku placement rules are sound | `moon prove` with Z3 | proved |

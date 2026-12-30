@@ -65,7 +65,7 @@ dependencies {
     // The accessibility audit: scripts/android-audit.sh.
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
     androidTestImplementation("com.google.android.apps.common.testing.accessibility.framework:accessibility-test-framework:4.1.1")
     androidTestImplementation("com.google.guava:guava:33.8.0-android") // the framework returns Guava collections
 }
