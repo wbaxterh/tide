@@ -27,6 +27,7 @@ class AccessibilityAudit : Audit() {
         // Every state a square can be in: selected, clashing, the player's own digit, notes.
         tap("cell-0")
         tap("digit-2") // row 1 already holds a 2, so this clashes
+        assertTrue("a rejected digit adds no undo step", !device.findObject(By.res("undo")).isEnabled)
         tap("cell-2")
         tap("digit-5")
         tap("cell-4")
@@ -34,6 +35,7 @@ class AccessibilityAudit : Audit() {
         tap("digit-3")
         tap("digit-8")
         tap("cell-0")
+        assertTrue("rejected 2 was never placed", says("cell-0") == "Row 1, column 1, empty")
         assertTrue("a tapped square is selected", device.findObject(By.res("cell-0")).isChecked)
         assertTrue("and only that one", !device.findObject(By.res("cell-2")).isChecked)
         assertTrue("after a move, Undo is enabled", device.findObject(By.res("undo")).isEnabled)

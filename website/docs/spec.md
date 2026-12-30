@@ -11,8 +11,8 @@ over React Native. Each row is one GitHub issue. Work happens by closing
 them. The [capabilities page](./capabilities) is the same ground seen from
 React Native's side.
 
-**132 features:** 39 done, 15 working on Android only,
-5 in the core only, 73 open.
+**134 features:** 39 done, 16 working on Android only,
+5 in the core only, 74 open.
 
 ## States
 
@@ -27,7 +27,7 @@ React Native's side.
 
 | Release | Name | Means | Features | Left |
 |---|---|---|---|---|
-| 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 31 | 15 |
+| 0.1 | Sudoku ships | One real app in both stores, built only from this framework. | 33 | 17 |
 | 0.2 | Real apps | Navigation, lists, network, forms, the tide command and hot reload: enough for a typical app. | 68 | 45 |
 | 0.3 | Device parity | Every device feature React Native apps commonly use. | 30 | 30 |
 | 1.0 | Stable | The app API and the bridge protocol are frozen. | 3 | 3 |
@@ -244,4 +244,6 @@ The first app in both stores.
 | S-04 | Screen reader support |  | Every cell announces its position, value and state. | 0.1 P0 | done | [#111](https://github.com/wbaxterh/tide/issues/111) |
 | S-05 | Store assets and listings |  | Icon, screenshots, description, privacy answers and age rating for both stores. | 0.1 P0 | core only | [#112](https://github.com/wbaxterh/tide/issues/112) |
 | S-06 | Release to both stores |  | Sudoku by Huber Software is live on the App Store and Google Play after a staged rollout. | 0.1 P0 | open | [#113](https://github.com/wbaxterh/tide/issues/113) |
+| S-07 | First-move coaching and a calmer Sudoku board |  | Offer optional, repeatable coaching on the live board. Explain a forced digit without filling it, keep normal play immediate, distinguish Notes mode, and protect unfinished games from accidental replacement. Verify both platforms. | 0.1 P1 | open | [#152](https://github.com/wbaxterh/tide/issues/152) |
+| S-08 | Check every answer and celebrate correct moves |  | Reject wrong answers without consuming notes, progress or undo. Show why a move failed and briefly highlight correct entries in bold green with a text cue. Preserve correct progress from older saves. Verify both platforms. | 0.1 P0 | Android | [#169](https://github.com/wbaxterh/tide/issues/169) |
 

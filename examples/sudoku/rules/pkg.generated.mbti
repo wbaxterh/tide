@@ -4,6 +4,8 @@ package "wbaxterh/tide/examples/sudoku/rules"
 // Values
 pub fn can_place(FixedArray[Int32], Int32, Int32, Int32, Int32, Int32) -> Bool
 
+pub fn checked_digit(Int32, Int32, Int32) -> Int32
+
 pub fn find_in_box(FixedArray[Int32], Int32, Int32, Int32) -> Int32?
 
 pub fn find_in_col(FixedArray[Int32], Int32, Int32) -> Int32?

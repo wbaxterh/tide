@@ -88,7 +88,7 @@ target reading and retries, not syntax.
 | ID | Requirement | Target | Status |
 |---|---|---|---|
 | R12 | Signed Android bundle and iOS archive | one command each | [Android upload signature verified](./sudoku#google-play); [Apple team signing](./ios#make-a-signed-archive) pending |
-| R13 | Sudoku live on Google Play and the App Store | both | not started |
+| R13 | Sudoku live on Google Play and the App Store | both | Play internal testing started. Public releases pending. |
 | R14 | Calling a native API the core does not cover | one file per platform | Android and iOS hosts expose `TideModule` |
 | R20 | The core runs as a native library behind a two-function C interface | same JSON in and out on every platform | met on Linux (`scripts/native-smoke.sh`) and on Android arm64 and x86_64 (`scripts/android-build.sh`) |
 

@@ -1,8 +1,86 @@
 ///|
+test "S-08 Galaxy Easy: a plausible 8 and a clashing 9 cannot take progress" {
+  let rt = @tide.Runtime::start(@sudoku.app, effects=@sudoku.effects)
+  rt.tap("cell-10")
+  rt.tap("notes")
+  rt.tap("digit-8")
+  rt.tap("notes")
+  let before = rt.model()
+  rt.take_calls() |> ignore
+  rt.tap("digit-8")
+  assert_eq(rt.read("record"), "8 doesn't fit the solution")
+  assert_eq(rt.tone_of("cell-10"), "danger")
+  assert_eq(rt.model().cells, before.cells)
+  assert_eq(rt.model().notes, before.notes)
+  assert_eq(rt.model().history, before.history)
+  assert_eq(rt.take_calls().length(), 0)
+  rt.tap("cell-0")
+  rt.tap("digit-9")
+  assert_eq(rt.read("record"), "Row 1 already has a 9")
+  assert_eq(rt.read("status"), "41 to go")
+  rt.signal("clock.every", Json::null())
+  rt.signal("clock.every", Json::null())
+  assert_eq(rt.read("cell-0"), "")
+  rt.tap("digit-7")
+  assert_eq(rt.read("record"), "✓ Correct!")
+  assert_eq(rt.tone_of("cell-0"), "success")
+  rt.tap("digit-9")
+  assert_eq(rt.model().cells[0], 7)
+  rt.tap("undo")
+  assert_eq(rt.model().cells, before.cells)
+  assert_eq(rt.model().notes, before.notes)
+}
+
+///|
+test "S-08 restore keeps correct progress and removes only wrong answers from 1.0.0" {
+  let old = @sudoku.new_game(1)
+  let cells = old.cells.copy()
+  cells[0] = 9
+  cells[2] = 5
+  cells[10] = 8
+  cells[11] = 7
+  cells[19] = 6
+  let fixed = @sudoku.restore(@sudoku.save({ ..old, cells, seconds: 149, })).unwrap()
+  assert_eq(fixed.seconds, 149)
+  let expected = old.cells.copy()
+  expected[2] = 5
+  assert_eq(fixed.cells, expected)
+  assert_eq(fixed.feedback, None)
+}
+
+///|
+test "S-08 every candidate on every open square agrees with the solver across levels" {
+  for level in [@sudoku.Easy, Medium, Hard] {
+    let game = @sudoku.new_game(2, difficulty=level)
+    let solved = @sudoku.solve(game.puzzle).unwrap()
+    assert_eq(game.solution, solved)
+    for index in 0..<81 {
+      if game.cells[index] == 0 {
+        let selected = @sudoku.update(game, CellTapped(index))
+        for digit in 1..<10 {
+          let next = @sudoku.update(selected, DigitTapped(digit))
+          assert_eq(
+            next.cells[index],
+            if digit == solved[index] {
+              digit
+            } else {
+              0
+            },
+          )
+        }
+      }
+    }
+  }
+}
+
+///|
 test "S-05 privacy is available offline and pauses play without losing a move" {
   let rt = @tide.Runtime::start(@sudoku.app, effects=@sudoku.effects)
   rt.tap("cell-0")
-  rt.tap("digit-3")
+  rt.tap("digit-7")
+  rt.signal("clock.every", Json::null())
+  rt.signal("clock.every", Json::null())
+  assert_eq(rt.model().cells[0], 7)
   let before = rt.model()
   rt.tap("privacy")
   assert_eq(rt.read("privacy-title"), "Privacy policy")
@@ -211,7 +289,8 @@ test "a saved game restores, tampered saves are refused" {
   let rt = @tide.Runtime::start(@sudoku.app)
   rt.tap("level-Hard")
   rt.tap("cell-0")
-  rt.tap("digit-7")
+  rt.tap("digit-2")
+  assert_eq(rt.model().cells[0], 2)
   let played = rt.model()
   let restored = @sudoku.restore(@sudoku.save(played)).unwrap()
   assert_eq(restored.cells, played.cells)
@@ -244,7 +323,7 @@ test "the game loads from storage at launch and saves after each move" {
   let empty = rt.model().cells.search(0).unwrap()
   rt.tap("cell-\{empty}")
   assert_eq(rt.take_calls().length(), 0)
-  rt.tap("digit-1")
+  rt.tap("digit-\{rt.model().solution[empty]}")
   let calls = rt.take_calls()
   assert_eq(calls.map(fn(call) { call.name }), ["storage.set"])
   assert_true(calls[0].wants_reply == false)
@@ -359,7 +438,7 @@ test "time reads as minutes and seconds" {
 
 ///|
 test "the pad counts what is left of each digit and dims a finished one" {
-  let rt = @tide.Runtime::start(@sudoku.app)
+  let rt = @tide.Runtime::start(@sudoku.app, effects=@sudoku.effects)
   // Seed 1 on Easy starts with six 2s on the board.
   assert_eq(rt.read("left-2"), "3")
   assert_eq(rt.tone_of("digit-2"), "plain")
@@ -368,7 +447,10 @@ test "the pad counts what is left of each digit and dims a finished one" {
   rt.tap("cell-\{index}")
   rt.tap("digit-\{digit}")
   assert_eq(rt.read("left-\{digit}"), (before - 1).to_string())
-  // A player's own digit is accent, so it is told from a given by more than weight.
+  assert_eq(rt.tone_of("cell-\{index}"), "success")
+  rt.signal("clock.every", Json::null())
+  rt.signal("clock.every", Json::null())
+  // A player's own digit is accent after the success flash.
   assert_eq(rt.tone_of("cell-\{index}"), "accent")
 }
 
@@ -431,6 +513,11 @@ test "a win is counted once at its level, with the best time, and saved" {
   play_out(rt)
   assert_eq(rt.read("status"), "Solved")
   assert_eq(rt.read("record"), "Easy: 1 won, best 1:15")
+  rt.signal("clock.every", Json::null())
+  rt.signal("clock.every", Json::null())
+  assert_eq(rt.model().feedback, None)
+  assert_eq(rt.listening(), ["app.state"])
+  assert_eq(rt.read("clock"), "1:15")
   let saved = rt
     .take_calls()
     .filter(fn(call) { call.args.stringify().contains("\"key\":\"records\"") })

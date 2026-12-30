@@ -53,6 +53,13 @@ compares each generated native icon with the app's source PNG.
 
 ## Android upload builds (T-06)
 
+On an Android 16 emulator, upgrading the signed APK from build 1 to 2
+kept the correct 5 from the Galaxy A16 puzzle and removed four wrong
+entries. Replaying the opening moves rejected the 8 and 9, flashed green
+for the 7 and restored only the 7 after restart. A full game also passed.
+These S-08 checks used local APKs. The Play update and native iOS feedback
+still need verification.
+
 The signed APK passed a full game, timer pause and restart checks on
 Android 15 and 16 emulators. The Android 16 timer check passed on retry
 with only one emulator running. In a separate debug check at 320 dp wide,
@@ -201,7 +208,9 @@ browser profiles, not the accuracy of a physical device's insets.
 
 | Claim | Method | Strength | Evidence |
 |---|---|---|---|
-| A digit that `can_place` accepts appears nowhere in its row, column or box | `moon prove` with Z3 | **proved** | `examples/sudoku/rules`, 5 goals |
+| A digit that `can_place` accepts appears nowhere in its row, column or box | `moon prove` with Z3 | **proved** | `examples/sudoku/rules`, 6 goals in the package |
+| Starting from a blank or correct square, `checked_digit` leaves it unchanged on a wrong guess and accepts the answer or an erase | `moon prove` with Z3 | **proved** | S-08, relative to the supplied answer |
+| All nine candidates on each open square agree with the solver for seed 2 at all three levels. A seed 1 save from the first Play build keeps correct progress. | `moon test` | **tested** | `examples/sudoku/sudoku_test.mbt` |
 | Sudoku array reads stay inside the 81 cells | `moon prove` | **proved** | same package |
 | Patches rebuild the next tree | 2,000 random tree pairs per run | **tested** | `tide_test.mbt` |
 | Reversing 1,000 keyed rows emits one reorder and no replacements | Compare the complete patch and rebuilt tree | **tested** | `tide_test.mbt` |

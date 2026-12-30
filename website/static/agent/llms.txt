@@ -150,5 +150,5 @@ Stack::push(Self[R],R)->Self[R]
 Sub[M]{name:S;args:Json;on_event:(Json)->M?}
 TextStyle{Body;Title;Section;Caption;Metric}
 Theme{light:Colors;dark:Colors;radius:F}
-Tone{Plain;Strong;Muted;Accent;Danger}
+Tone{Plain;Strong;Muted;Accent;Danger;Success}
 ```

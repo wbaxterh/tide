@@ -48,7 +48,7 @@ assert.equal(typeof streams.clock, "function");
 step("the clock stream closed in the background and reopened in front");
 
 // A long walk: every patch kind the Sudoku view can produce.
-const walk = ["cell-0", "digit-7", "cell-4", "digit-3", "erase", "undo", "cell-2", "digit-9", "new-game", "level-Easy", "cell-80", "digit-1"];
+const walk = ["cell-0", "digit-7", "digit-2", "cell-4", "digit-3", "erase", "undo", "cell-2", "digit-9", "new-game", "level-Easy", "cell-80", "digit-1"];
 for (const key of walk) screen.tap(key);
 assert.equal(screen.log.filter((entry) => entry.reply.error).length, 0);
 step(`${walk.length} more taps, none refused`);

@@ -1371,6 +1371,26 @@
       "priority": "P0",
       "state": "open",
       "issue": 113
+    },
+    {
+      "id": "S-07",
+      "title": "First-move coaching and a calmer Sudoku board",
+      "react_native": "none",
+      "done_when": "Offer optional, repeatable coaching on the live board. Explain a forced digit without filling it, keep normal play immediate, distinguish Notes mode, and protect unfinished games from accidental replacement. Verify both platforms.",
+      "release": "0.1",
+      "priority": "P1",
+      "state": "open",
+      "issue": 152
+    },
+    {
+      "id": "S-08",
+      "title": "Check every answer and celebrate correct moves",
+      "react_native": "none",
+      "done_when": "Reject wrong answers without consuming notes, progress or undo. Show why a move failed and briefly highlight correct entries in bold green with a text cue. Preserve correct progress from older saves. Verify both platforms.",
+      "release": "0.1",
+      "priority": "P0",
+      "state": "android",
+      "issue": 169
     }
   ]
 }
