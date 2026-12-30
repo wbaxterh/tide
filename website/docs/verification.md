@@ -53,6 +53,13 @@ compares each generated native icon with the app's source PNG.
 
 ## Android upload builds (T-06)
 
+On an Android 16 emulator, upgrading the signed APK from build 1 to 2
+kept the correct 5 from the Galaxy A16 puzzle and removed four wrong
+entries. Replaying the opening moves rejected the 8 and 9, flashed green
+for the 7 and restored only the 7 after restart. A full game also passed.
+These S-08 checks used local APKs. The Play update and native iOS feedback
+still need verification.
+
 The signed APK passed a full game, timer pause and restart checks on
 Android 15 and 16 emulators. The Android 16 timer check passed on retry
 with only one emulator running. In a separate debug check at 320 dp wide,

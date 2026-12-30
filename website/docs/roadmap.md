@@ -24,7 +24,7 @@ flowchart LR
 | M3 SwiftUI renderer and iOS build | Simulator build done | Sudoku runs in the iOS Simulator in CI; a physical device and a signed archive need a Mac |
 | M4 Effects: storage, timers, network | in progress | Sudoku saves and runs timers. [Surf report](./network) loads JSON, retries and cancels requests. |
 | M5 Benchmark against Expo | pilot | `benchmark/` compares first attempts and a sequence of changes to a finance tracker. R1 to R4 still need the full app benchmark. |
-| M6 Sudoku in both stores | preparing submissions | [Play internal testing](./sudoku#google-play) and [TestFlight](./ios) are next. |
+| M6 Sudoku in both stores | preparing submissions | [Play internal testing](./sudoku#google-play) started with build 1. Build 2 passed the local Android upgrade test. [TestFlight](./ios) is pending. |
 
 ## Today
 

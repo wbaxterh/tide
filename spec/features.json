@@ -1389,7 +1389,7 @@
       "done_when": "Reject wrong answers without consuming notes, progress or undo. Show why a move failed and briefly highlight correct entries in bold green with a text cue. Preserve correct progress from older saves. Verify both platforms.",
       "release": "0.1",
       "priority": "P0",
-      "state": "open",
+      "state": "android",
       "issue": 169
     }
   ]
