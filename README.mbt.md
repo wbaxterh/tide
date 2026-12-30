@@ -64,9 +64,8 @@ With Node 22.14 or newer, try `./tide run android harbor --watch` for
 Set the display name, app ID, icon and permissions in
 [`examples/harbor/tide.json`](website/docs/start.md#native-projects).
 The Android host uses the Android Gradle plugin's built-in Kotlin support.
-Keep Kotlin and the Compose compiler on the same version (2.5.0).
-CI removes the standalone Sudoku APK from its emulator before Gradle
-installs the accessibility test build to avoid debug signature conflicts.
+Keep Kotlin and the Compose compiler on 2.4.21 until CodeQL supports Kotlin 2.5.
+CI uses one disposable debug key per job for all emulator installs.
 `./tide prebuild harbor` generates both native projects under `_build/tide/harbor/`.
 Native `build` and `run` generate their target automatically.
 
