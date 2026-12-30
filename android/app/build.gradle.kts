@@ -24,6 +24,9 @@ android {
     // from the environment, and without it signs with the debug key so the build can be tested.
     val keystore = System.getenv("TIDE_KEYSTORE")
     signingConfigs {
+        System.getenv("TIDE_CI_DEBUG_STORE")?.let { path ->
+            getByName("debug") { storeFile = file(path) }
+        }
         if (keystore != null) {
             create("upload") {
                 storeFile = file(keystore)
