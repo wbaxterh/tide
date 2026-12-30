@@ -1,13 +1,14 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
     sourceSets["main"].assets.srcDir("../../assets")
     namespace = "com.hubersoftware.sudoku"
-    compileSdk = 35
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = providers.environmentVariable("TIDE_APP_ID").getOrElse("com.hubersoftware.sudoku")
@@ -23,6 +24,9 @@ android {
     // from the environment, and without it signs with the debug key so the build can be tested.
     val keystore = System.getenv("TIDE_KEYSTORE")
     signingConfigs {
+        System.getenv("TIDE_CI_DEBUG_STORE")?.let { path ->
+            getByName("debug") { storeFile = file(path) }
+        }
         if (keystore != null) {
             create("upload") {
                 storeFile = file(keystore)
@@ -45,9 +49,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         compose = true
     }
@@ -55,7 +56,7 @@ android {
 
 dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")

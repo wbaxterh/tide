@@ -54,10 +54,16 @@ moon test examples/harbor
 ./tide run web harbor --watch
 ```
 
+For Android builds from this checkout, use JDK 17 and the bundled Gradle
+9.9.4 wrapper. It checks the distribution against Gradle's published SHA-256.
+
 Edit `examples/harbor/app.mbt` and save. Both browser skins update with
 the current count. Run `./tide run android harbor` with an
 emulator connected, or `./tide run ios harbor` on a Mac. See the
 [setup and build guide](website/docs/start.md) for prerequisites and output paths.
+The current Compose libraries require Android SDK 37.1 to compile. The
+emulator checks still run on Android 15 (API 35).
+The Compose compiler stays on Kotlin 2.4.21 for CodeQL compatibility.
 With Node 22.14 or newer, try `./tide run android harbor --watch` for
 [hot reload in native controls](website/docs/start.md#native-hot-reload).
 

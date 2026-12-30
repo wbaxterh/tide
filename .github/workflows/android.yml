@@ -33,6 +33,15 @@ jobs:
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$version"
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
 
+      - name: Install the Compose compile SDK
+        run: "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager 'platforms;android-37.1' 'build-tools;37.0.0'"
+
+      - name: Share one disposable debug signer across Gradle invocations
+        run: |
+          store="$RUNNER_TEMP/tide-debug.keystore"
+          keytool -genkeypair -keystore "$store" -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 365 -dname "CN=Android Debug,O=Android,C=US"
+          echo "TIDE_CI_DEBUG_STORE=$store" >> "$GITHUB_ENV"
+
       - name: Build the APK
         run: |
           export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_NDK_LATEST_HOME}"

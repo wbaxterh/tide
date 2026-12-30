@@ -185,7 +185,7 @@ install the build tools, NDK and a system image:
 
 ```sh
 sdkmanager --licenses
-sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" \
+sdkmanager "platform-tools" "platforms;android-37.1" "build-tools;37.0.0" \
   "ndk;27.2.12479018" "emulator" "system-images;android-35;default;x86_64"
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
 avdmanager create avd -n harbor -k "system-images;android-35;default;x86_64" -d pixel_3
