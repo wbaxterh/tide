@@ -172,6 +172,16 @@ def check():
     if easy != "41 to go":
         raise SystemExit(f"an Easy game should start with 41 to go, not {easy!r}")
     step("first screen drawn from the core: " + easy)
+    # S-09: compare completed boards, not just their different clue counts.
+    seen = set()
+
+    def remember():
+        cells = board()[0]
+        if not solve(cells) or tuple(cells) in seen:
+            raise SystemExit("unsolvable or repeated Sudoku deal")
+        seen.add(tuple(cells))
+
+    remember()
 
     # A launcher that stalls just now can take the tap for its own dialog. Only then is Hard
     # tapped again: a tap lost with no dialog in the way would be the app's fault, and fails.
@@ -186,6 +196,7 @@ def check():
                 raise
             print("note: a stalled launcher was in the way of the tap on Hard. Tapping it again.")
     step("a tap reached the core and its patches were applied: 53 to go")
+    remember()
 
     # Android destroys and recreates the activity on a theme change. The game,
     # its streams and its modules belong to the process and must carry on.
@@ -235,6 +246,7 @@ def check():
     tap("Easy")
     wait_for(lambda text: text == "41 to go")
     wait_for(lambda text: text == "Easy: no wins yet")
+    remember()
     placed = win()
     wait_for(lambda text: text == "Solved")
     record = wait_for(lambda text: re.fullmatch(r"Easy: 1 won, best \d+:\d\d", text))
@@ -246,6 +258,8 @@ def check():
     wait_for(lambda text: text == "41 to go")
     wait_for(lambda text: text == record)
     step("the record came back from storage after a force stop and outlived the game")
+    remember()
+    step("S-09 four distinct answers across level changes, restart and New")
     print("android check passed")
 
 

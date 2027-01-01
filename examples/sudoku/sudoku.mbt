@@ -180,14 +180,8 @@ fn step(model : Model, msg : Msg) -> Model {
     CellErased(index) => write({ ..model, selected: Some(index), }, 0)
     UndoTapped => undo(model)
     NotesSwitched(noting) => { ..model, noting, }
-    DifficultyTapped(difficulty) =>
-      new_game(model.seed + 1, difficulty~, records=model.records)
-    NewGameTapped =>
-      new_game(
-        model.seed + 1,
-        difficulty=model.difficulty,
-        records=model.records,
-      )
+    DifficultyTapped(difficulty) => next_game(model, difficulty)
+    NewGameTapped => next_game(model, model.difficulty)
     Ticked => {
       let feedback = match model.feedback {
         Some(f) if f.ticks > 1 => Some({ ..f, ticks: f.ticks - 1, })
@@ -214,6 +208,19 @@ fn step(model : Model, msg : Msg) -> Model {
         None => model
       }
   }
+}
+
+///|
+/// The same solution with different clues still counts as a repeat.
+fn next_game(model : Model, difficulty : Difficulty) -> Model {
+  for seed = model.seed; seed < 2147483647; {
+    let next = new_game(seed + 1, difficulty~, records=model.records)
+    if !appeared_before(next.solution, next.seed) {
+      return next
+    }
+    continue seed + 1
+  }
+  model
 }
 
 ///|
@@ -636,6 +643,9 @@ pub fn restore(text : String) -> Model? {
   let json = @json.parse(text) catch { _ => return None }
   guard json is Object(fields) else { return None }
   guard fields.get("seed") is Some(Number(seed, ..)) else { return None }
+  guard seed >= 1 && seed <= 2147483647 && seed.to_int().to_double() == seed else {
+    return None
+  }
   let difficulty = match fields.get("difficulty") {
     Some(String("Easy")) => Easy
     Some(String("Medium")) => Medium

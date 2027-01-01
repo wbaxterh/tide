@@ -1391,6 +1391,16 @@
       "priority": "P0",
       "state": "android",
       "issue": 169
+    },
+    {
+      "id": "S-09",
+      "title": "Prevent repeat Sudoku boards",
+      "react_native": "none",
+      "done_when": "New games and difficulty changes skip previously dealt solutions, including abandoned games and games before an upgrade. Resume the current game after restart. Exercise an actual duplicate, not just a sample of different boards. Verify both platforms.",
+      "release": "0.1",
+      "priority": "P1",
+      "state": "android",
+      "issue": 171
     }
   ]
 }

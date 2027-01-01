@@ -1,4 +1,39 @@
 ///|
+test "S-09 skip a repeated solution from an abandoned earlier level after restart" {
+  let first = @sudoku.new_game(69234)
+  let duplicate = @sudoku.new_game(285169, difficulty=Hard)
+  assert_eq(first.solution, duplicate.solution)
+  assert_true(first.puzzle != duplicate.puzzle)
+  let previous = @sudoku.new_game(285168, difficulty=Hard)
+  let resumed = @sudoku.restore(@sudoku.save(previous)).unwrap()
+  assert_eq(resumed.puzzle, previous.puzzle)
+  let next = @sudoku.update(resumed, NewGameTapped)
+  assert_eq(next.seed, 285170)
+  assert_true(next.solution != first.solution)
+  assert_eq(@sudoku.restore(@sudoku.save(next)).unwrap().puzzle, next.puzzle)
+}
+
+///|
+test "S-09 new and level changes share a single deal sequence across saves" {
+  let mut game = @sudoku.new_game(1)
+  let seen = [game.solution]
+  for i in 0..<12 {
+    let resumed = @sudoku.restore(@sudoku.save(game)).unwrap()
+    game = @sudoku.update(
+      resumed,
+      match i % 4 {
+        0 => DifficultyTapped(Medium)
+        1 => DifficultyTapped(Hard)
+        2 => NewGameTapped
+        _ => DifficultyTapped(Easy)
+      },
+    )
+    assert_false(seen.contains(game.solution))
+    seen.push(game.solution)
+  }
+}
+
+///|
 test "S-08 Galaxy Easy: a plausible 8 and a clashing 9 cannot take progress" {
   let rt = @tide.Runtime::start(@sudoku.app, effects=@sudoku.effects)
   rt.tap("cell-10")

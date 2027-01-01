@@ -45,6 +45,33 @@ final class SudokuUITests: XCTestCase {
         XCTAssertLessThanOrEqual(resumed - running, 4, "the clock should stop in the background: it gained \(resumed - running)s in 8s away")
     }
 
+    func testNewDealsAfterRestartAreDifferent() {
+        let app = XCUIApplication()
+        func board() -> Set<String> {
+            let squares = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Row "))
+            let labels = Set(squares.allElementsBoundByIndex.map(\.label))
+            XCTAssertEqual(labels.count, 81)
+            return labels
+        }
+        app.launchArguments = ["-tide.reset", "YES"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["41 to go"].waitForExistence(timeout: 30))
+        let first = board()
+        app.buttons["Hard"].tap()
+        XCTAssertTrue(app.staticTexts["53 to go"].waitForExistence(timeout: 10))
+        let hard = board()
+        app.terminate()
+        app.launchArguments = []
+        app.launch()
+        XCTAssertTrue(app.staticTexts["53 to go"].waitForExistence(timeout: 30))
+        XCTAssertEqual(board(), hard)
+        app.buttons["New game"].tap()
+        XCTAssertNotEqual(board(), hard)
+        app.buttons["Easy"].tap()
+        XCTAssertTrue(app.staticTexts["41 to go"].waitForExistence(timeout: 10))
+        XCTAssertNotEqual(board(), first)
+    }
+
     /// The pad button for a digit. Its label also says how many are left, which changes.
     private func pad(_ app: XCUIApplication, _ digit: Int) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(digit), ")).firstMatch
