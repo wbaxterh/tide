@@ -34,7 +34,7 @@ flowchart LR
   erase["Erase tapped"] --> write
   undo["Undo tapped"] --> restore["restore the last snapshot"]
   restore --> view
-  fresh["New game tapped"] --> deal["generate(seed + 1)"]
+  fresh["New game or level tapped"] --> deal["Find the next unseen solution"]
   select --> view["view: board, pad, status"]
   write --> view
   deal --> view
@@ -50,6 +50,15 @@ possibilities without checking them. Opening an older save keeps correct
 entries and clears wrong ones.
 
 ## A generated puzzle
+
+New and the difficulty buttons advance one shared sequence. A saved seed
+marks how far you got, including games you left unfinished. The generator
+rebuilds earlier completed grids without removing clues and compares all
+81 digits. A match skips the candidate, even if the clues differ. Every
+skipped seed already matched an earlier grid, so the seed alone records
+the history. The comparison cost grows with the number of games, but the
+save stays the same size. Opening an existing save resumes the current
+board. Clearing app data starts the same sequence over.
 
 Seed 1 on Easy always deals this board, with 40 givens and one solution:
 

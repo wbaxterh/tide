@@ -96,6 +96,8 @@ For Google Play, use the [Sudoku upload build](website/docs/sudoku.md#google-pla
 It requires a private upload key and checks the final bundle before export.
 Sudoku now checks each entry against the solution. A correct answer flashes
 green. A wrong guess leaves your progress, notes and undo history intact.
+New games and difficulty changes skip solutions already dealt in this save,
+even when a different set of clues would hide the repeat.
 
 ## Start with an example
 

@@ -128,8 +128,7 @@ pub fn generate(seed : Int32, clues~ : Int32 = 36) -> Array[Int32] {
 
 ///|
 /// Keep the completed grid before removing clues. No solving during taps.
-fn deal(seed : Int32, clues : Int32) -> (Array[Int32], Array[Int32]) {
-  let rng = Rng::{ state: seed.to_int64() + 1L, }
+fn completed_grid(rng : Rng) -> Array[Int32] {
   let digits = [1, 2, 3, 4, 5, 6, 7, 8, 9]
   rng.shuffle(digits)
   let rows = rng.lines()
@@ -141,7 +140,27 @@ fn deal(seed : Int32, clues : Int32) -> (Array[Int32], Array[Int32]) {
       cells[r * 9 + c] = digits[(3 * (source % 3) + source / 3 + cols[c]) % 9]
     }
   }
-  let solution = cells.copy()
+  cells
+}
+
+///|
+/// The seed is a high-water mark across levels. Every earlier seed was
+/// dealt or skipped as a duplicate. Recreate only the completed grids,
+/// never the expensive clue removal. Keep this ordering stable for saves.
+fn appeared_before(solution : Array[Int32], seed : Int32) -> Bool {
+  for earlier in 1..<seed {
+    if completed_grid(Rng::{ state: earlier.to_int64() + 1L, }) == solution {
+      return true
+    }
+  }
+  false
+}
+
+///|
+fn deal(seed : Int32, clues : Int32) -> (Array[Int32], Array[Int32]) {
+  let rng = Rng::{ state: seed.to_int64() + 1L, }
+  let solution = completed_grid(rng)
+  let cells = solution.copy()
   let order = Array::makei(81, fn(i) { i })
   rng.shuffle(order)
   let mut filled = 81
